@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { fijaciones } from "@/lib/agent";
 import { useT } from "@/lib/i18n";
 import { useMercado } from "@/lib/mercado";
-import { flete, granos, precioLocal } from "@/lib/precios";
+import { contratos, flete, fuentes, granos, precioLocal } from "@/lib/precios";
 import type { Grano } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -359,10 +359,36 @@ export function PriceChart({ className }: { className?: string }) {
       </div>
 
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-        <p className="max-w-xl text-xs leading-relaxed text-ink-soft">
-          {t.market.unidad}. {t.market.fuente}{" "}
-          {conFlete ? t.market.flete(flete[grano]) : t.market.sinFlete}
-        </p>
+        <div className="max-w-2xl text-xs leading-relaxed text-ink-soft">
+          <p>
+            {t.market.unidad}. {t.market.fuente}{" "}
+            {conFlete ? t.market.flete(flete[grano]) : t.market.sinFlete}
+          </p>
+          <p className="mt-2">
+            {t.market.fuentes}:{" "}
+            <a
+              href={fuentes.chicago(grano)}
+              target="_blank"
+              rel="noreferrer"
+              className="underline decoration-line underline-offset-4 transition-colors duration-200 ease-soft hover:text-ink"
+            >
+              {t.market.fuenteChicago(contratos[grano].simbolo)}
+            </a>
+            {conFlete ? (
+              <>
+                {" · "}
+                <a
+                  href={fuentes.flete}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline decoration-line underline-offset-4 transition-colors duration-200 ease-soft hover:text-ink"
+                >
+                  {t.market.fuenteFlete}
+                </a>
+              </>
+            ) : null}
+          </p>
+        </div>
         <button
           type="button"
           onClick={() => setTabla((v) => !v)}

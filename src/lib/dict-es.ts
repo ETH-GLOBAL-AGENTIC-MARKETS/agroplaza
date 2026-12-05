@@ -102,9 +102,13 @@ export const es: Dict = {
     unidad: "US$ por tonelada",
     vivo: "En vivo",
     cierre: (fecha: string) => `Cierres hasta el ${fecha}`,
-    fuente: "Cierres de futuros de Chicago, convertidos a dólares por tonelada.",
+    fuente:
+      "Cierres diarios del contrato de futuros más cercano de Chicago (CBOT), que cotiza en centavos de dólar por bushel, convertidos a dólares por tonelada.",
     flete: (n: number) =>
-      `El estimado local es el cierre de Chicago menos US$ ${n} de flete.`,
+      `La línea local es un estimado nuestro, no una cotización oficial: el cierre de Chicago menos US$ ${n}. Un analista boliviano ubica el precio local en Chicago menos un descuento logístico de US$ 80 a 100; usamos el punto medio.`,
+    fuentes: "Fuentes",
+    fuenteChicago: (simbolo: string) => `Futuros CBOT ${simbolo}, vía Yahoo Finance`,
+    fuenteFlete: "Descuento logístico: El Post, 12-ene-2026",
     sinFlete:
       "Para este grano no hay un descuento de flete documentado: se usa el cierre de Chicago tal cual.",
     tabla: "Ver como tabla",

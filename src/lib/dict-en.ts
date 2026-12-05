@@ -100,9 +100,13 @@ export const en = {
     unidad: "US$ per tonne",
     vivo: "Live",
     cierre: (fecha: string) => `Closes to ${fecha}`,
-    fuente: "Chicago futures closes, converted to US dollars per tonne.",
+    fuente:
+      "Daily closes of the front-month Chicago futures contract (CBOT), quoted in US cents per bushel and converted to US dollars per tonne.",
     flete: (n: number) =>
-      `The local estimate is the Chicago close minus US$ ${n} of freight.`,
+      `The local line is our own estimate, not an official quote: the Chicago close minus US$ ${n}. A Bolivian analyst puts the local price at Chicago minus a logistics discount of US$ 80 to 100; we use the midpoint.`,
+    fuentes: "Sources",
+    fuenteChicago: (simbolo: string) => `CBOT futures ${simbolo}, via Yahoo Finance`,
+    fuenteFlete: "Logistics discount: El Post, Jan 12, 2026",
     sinFlete:
       "No freight discount is documented for this grain, so the Chicago close is used as is.",
     tabla: "View as table",

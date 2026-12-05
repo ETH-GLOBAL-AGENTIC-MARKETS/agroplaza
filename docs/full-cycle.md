@@ -159,10 +159,10 @@ Insurance is on the roadmap. A promise can carry a flag saying it is insured, so
 | Wheat | Chicago futures, front month | Chicago close |
 
 - Closes are quoted in US cents per bushel and converted to US dollars per tonne: 36.74 bushels per tonne for soy and wheat, 39.37 for corn.
-- The freight discount for soy is an estimate. The documented range for Bolivia is US$ 80 to 100 per tonne.
+- The local soy price is our own estimate, not an official quote. A Bolivian analyst, quoted by El Post in January 2026, describes the local formula as Chicago minus a logistics discount of US$ 80 to 100. We use the midpoint, 90. The article does not state the unit of the discount; we read it as per tonne. A quote from a local buyer or a growers' association would replace this line.
 - No freight discount is documented for corn or wheat, so the Chicago close is used as is.
 - Sorghum is not shown. Its Chicago contract dates from August 2026 and has almost no history yet.
-- The series comes from a public, unofficial market data endpoint. It is suitable for a hackathon; production needs a licensed source.
+- The closes are the front-month CBOT contracts (`ZS=F`, `ZC=F`, `ZW=F`), read from Yahoo Finance's public chart endpoint, which is unofficial. It is suitable for a hackathon; production needs a licensed source.
 - The app bundles one year of real closes and refreshes them through [`src/app/api/precios/route.ts`](../src/app/api/precios/route.ts).
 
 ## What is built now and what comes next

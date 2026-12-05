@@ -19,9 +19,21 @@ export const contratos: Record<Grano, { simbolo: string; bushels: number }> = {
 
 /**
  * Freight discount from Chicago to a Santa Cruz price, in US dollars per tonne.
- * Documented for soy only (80 to 100). The others use the Chicago close as is.
+ * For soy, a Bolivian press report gives a logistics discount of 80 to 100
+ * against Chicago; 90 is the midpoint. It is our estimate, not an official
+ * quote. The others use the Chicago close as is.
  */
 export const flete: Record<Grano, number> = { soya: 90, maiz: 0, trigo: 0 };
+
+/** Where each number comes from. Shown under the chart. */
+export const fuentes = {
+  /** Quote page of the futures contract the closes are read from. */
+  chicago: (grano: Grano) =>
+    `https://finance.yahoo.com/quote/${encodeURIComponent(contratos[grano].simbolo)}`,
+  /** Press report of the logistics discount between Chicago and Bolivia. */
+  flete:
+    "https://elpost.com.bo/2026/01/12/cae-el-precio-internacional-de-la-soya-pero-tendra-leve-impacto-en-el-agro-boliviano/",
+};
 
 export const precioLocal = (grano: Grano, chicago: number) =>
   Math.round((chicago - flete[grano]) * 10) / 10;
