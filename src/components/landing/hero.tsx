@@ -1,0 +1,107 @@
+"use client";
+
+import { ArrowRight } from "lucide-react";
+import { motion, useScroll, useTransform } from "motion/react";
+import Link from "next/link";
+import { LangToggle } from "@/components/lang-toggle";
+import { LinkButton } from "@/components/ui";
+import { Wordmark } from "@/components/wordmark";
+import { useT } from "@/lib/i18n";
+import type { PrecioReferencia } from "@/lib/types";
+import { FieldCanvas } from "./field-canvas";
+import { useMounted } from "./hooks";
+
+/**
+ * Portada fija: el campo queda quieto en su lugar y el resto de la página
+ * sube y lo cubre. Mientras eso pasa, el título se aleja y el campo se acerca.
+ */
+export function Hero({ precios }: { precios: PrecioReferencia[] }) {
+  const mounted = useMounted();
+  const { t, fmt } = useT();
+  const { scrollY } = useScroll();
+  const opacity = useTransform(scrollY, [0, 520], [1, 0]);
+  const y = useTransform(scrollY, [0, 700], [0, -90]);
+  const scale = useTransform(scrollY, [0, 700], [1, 0.94]);
+  const campo = useTransform(scrollY, [0, 900], [1, 1.2]);
+
+  return (
+    <section className="atardecer sticky top-0 z-0 flex h-svh min-h-[40rem] flex-col overflow-hidden">
+      <motion.div
+        className="absolute inset-0 origin-bottom"
+        style={mounted ? { scale: campo } : undefined}
+      >
+        <FieldCanvas />
+      </motion.div>
+
+      <div className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-5">
+        <Wordmark />
+        <div className="flex items-center gap-3 sm:gap-5">
+          <Link
+            href="/agente"
+            className="etiqueta hidden min-h-11 items-center gap-2 text-ink-soft transition-colors duration-200 ease-soft hover:text-ink sm:inline-flex"
+          >
+            <span className="size-1.5 rounded-full bg-accent" />
+            {t.hero.agent}
+          </Link>
+          <LangToggle />
+        </div>
+      </div>
+
+      <motion.div
+        className="relative mx-auto w-full max-w-6xl flex-1 px-5 pt-[7svh] sm:pt-[9svh]"
+        style={mounted ? { opacity, y, scale } : undefined}
+      >
+        <p className="etiqueta animate-rise text-accent">
+          {t.hero.eyebrow}
+        </p>
+        <h1
+          className="titular mt-5 animate-rise text-[clamp(3.2rem,min(10.5vw,17svh),9.5rem)]"
+          style={{ animationDelay: "80ms" }}
+        >
+          {t.hero.line1}
+          <br />
+          <span className="text-accent">{t.hero.line2}</span>
+        </h1>
+        <div
+          className="mt-8 flex max-w-md animate-rise flex-col gap-5 md:max-w-none md:flex-row md:items-center md:gap-13"
+          style={{ animationDelay: "180ms" }}
+        >
+          <p className="text-lg text-ink/80 md:max-w-md">
+            {t.hero.body}
+          </p>
+          <div className="flex flex-wrap items-center gap-5">
+            <LinkButton href="/productor" variant="primary" className="px-6">
+              {t.hero.cta}
+              <ArrowRight className="size-4" aria-hidden />
+            </LinkButton>
+            <a
+              href="#como-funciona"
+              className="inline-flex min-h-11 items-center text-sm text-ink/70 underline-offset-4 hover:text-ink hover:underline"
+            >
+              {t.hero.how}
+            </a>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Cinta de precios: sigue corriendo mientras la portada queda fija. */}
+      <div
+        className="relative overflow-hidden border-t border-ink/10 bg-canvas/40 py-3 backdrop-blur-sm"
+        aria-hidden
+      >
+        <div className="flex w-max animate-marquee gap-13 pr-13">
+          {[...precios, ...precios, ...precios, ...precios].map((p, i) => (
+            <span key={i} className="etiqueta flex items-center gap-3 text-ink/70">
+              {t.granos[p.grano]}
+              <span className="text-ink">{fmt.usd(p.precio)} / t</span>
+              <span className={p.variacion >= 0 ? "text-ok" : "text-ink-soft"}>
+                {p.variacion >= 0 ? "▲" : "▼"} {Math.abs(p.variacion)}%
+              </span>
+              <span className="text-ink/40">{p.fuente}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

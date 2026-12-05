@@ -1,0 +1,128 @@
+import Link from "next/link";
+import type { ComponentProps, ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+const buttonBase =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-[background-color,color,transform] duration-200 ease-soft active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40";
+
+const buttonVariants = {
+  /** La acción principal de la vista. Usar una sola por pantalla. */
+  primary: "bg-accent text-canvas hover:bg-accent-deep",
+  secondary: "bg-ink text-canvas hover:bg-ink/85",
+  outline: "border border-line text-ink hover:bg-wash",
+  /** Acciones secundarias: discretas, sin competir con la principal. */
+  quiet: "px-3 text-ink-soft hover:bg-wash hover:text-ink",
+} as const;
+
+type Variant = keyof typeof buttonVariants;
+
+export function Button({
+  variant = "secondary",
+  className,
+  ...props
+}: ComponentProps<"button"> & { variant?: Variant }) {
+  return (
+    <button
+      className={cn(buttonBase, buttonVariants[variant], className)}
+      {...props}
+    />
+  );
+}
+
+export function LinkButton({
+  variant = "secondary",
+  className,
+  ...props
+}: ComponentProps<typeof Link> & { variant?: Variant }) {
+  return (
+    <Link
+      className={cn(buttonBase, buttonVariants[variant], className)}
+      {...props}
+    />
+  );
+}
+
+export function Card({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      className={cn("rounded-3xl bg-surface p-5 sm:p-8", className)}
+      {...props}
+    />
+  );
+}
+
+const badgeTones = {
+  neutral: "bg-wash text-ink-soft",
+  ok: "bg-ok/12 text-ok",
+  warn: "bg-accent/15 text-warn",
+  dark: "bg-ink text-canvas",
+} as const;
+
+export function Badge({
+  tone = "neutral",
+  className,
+  ...props
+}: ComponentProps<"span"> & { tone?: keyof typeof badgeTones }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap",
+        badgeTones[tone],
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function Eyebrow({ className, ...props }: ComponentProps<"p">) {
+  return <p className={cn("etiqueta text-ink-soft", className)} {...props} />;
+}
+
+export function PageHeader({
+  eyebrow,
+  title,
+  children,
+}: {
+  eyebrow: string;
+  title: string;
+  children?: ReactNode;
+}) {
+  return (
+    <header className="mb-13 animate-rise sm:mb-21">
+      <Eyebrow className="text-accent">{eyebrow}</Eyebrow>
+      <h1 className="titular mt-5 max-w-4xl text-5xl sm:text-7xl">{title}</h1>
+      {children ? (
+        <p className="mt-5 max-w-xl text-base text-ink-soft sm:text-lg">
+          {children}
+        </p>
+      ) : null}
+    </header>
+  );
+}
+
+export function SectionTitle({ className, ...props }: ComponentProps<"h2">) {
+  return <h2 className={cn("etiqueta text-ink-soft", className)} {...props} />;
+}
+
+/** Cifra grande con su unidad. */
+export function Cifra({
+  children,
+  unidad,
+  className,
+}: {
+  children: ReactNode;
+  unidad?: string;
+  className?: string;
+}) {
+  return (
+    <p className={cn("titular text-4xl sm:text-5xl", className)}>
+      {children}
+      {unidad ? (
+        <span className="ml-1.5 font-mono text-sm font-normal tracking-normal text-ink-soft">
+          {unidad}
+        </span>
+      ) : null}
+    </p>
+  );
+}

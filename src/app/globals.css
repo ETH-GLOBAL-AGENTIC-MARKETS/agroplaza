@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/*
+  Sistema visual de AgroPlaza.
+  Sensación: un campo al atardecer. Firme como un banco, vivo como una cosecha.
+  60% tierra oscura · 30% texto y superficies cálidas · 10% dorado de cosecha
+  (una sola acción principal por vista).
+  Escala de espacios: 4 · 8 · 12 · 20 · 32 · 52 · 84 · 136.
+*/
+@theme {
+  --color-canvas: #0b0f07;
+  --color-surface: #131a0d;
+  --color-wash: #1b2413;
+  --color-line: #29331d;
+  --color-ink: #f4f1e8;
+  --color-ink-soft: #a3aa95;
+  --color-brand: #8fa56b;
+  --color-accent: #fd9000;
+  --color-accent-deep: #ffa92e;
+  --color-ok: #93d17c;
+  --color-warn: #ffb65c;
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-rise: rise 0.7s var(--ease-soft) both;
+  --animate-marquee: marquee 38s linear infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-canvas);
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-canvas);
+}
+
+/* Cielo del atardecer detrás del campo. */
+.atardecer {
+  background:
+    radial-gradient(90% 55% at 72% 78%, rgba(253, 144, 0, 0.34), transparent 62%),
+    radial-gradient(60% 40% at 18% 86%, rgba(143, 165, 107, 0.2), transparent 70%),
+    linear-gradient(180deg, #070a04 0%, #0b0f07 46%, #1a1708 100%);
+}
+
+/* Títulos grandes: apretados y con peso. */
+.titular {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+/* Etiquetas y datos: mono, pequeñas, espaciadas. */
+.etiqueta {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Barra de avance de los pasos del diagrama. */
+@keyframes llenar {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
