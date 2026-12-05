@@ -189,7 +189,7 @@ export const en = {
       },
       {
         nombre: "REJECTS",
-        cuando: "A promise is past due, or the harvest is already fully pledged.",
+        cuando: "The credit check finds a debt, a promise is past due, or the harvest is already fully pledged.",
         hace: "Opens no new credit, at any supplier, until it is settled.",
       },
     ],

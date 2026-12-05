@@ -48,7 +48,7 @@ line in dollars   = line in tonnes × reference price ÷ (1 + margin)
 | WAITS | The close is under that mark, or it locked less than 30 days ago | Does not lock. Records the reason |
 | ASKS TO SIGN | The line is above the cap written in the contract | Prepares the transaction and waits for a person |
 | SURCHARGES | A promise is past due, or the delivery fell short | Rolls the missing tonnes to the next campaign with the surcharge agreed in the promise |
-| REJECTS | A promise is past due, or the harvest is fully pledged | Opens no new credit, at any supplier, until it is settled |
+| REJECTS | The credit check finds a debt, a promise is past due, or the harvest is fully pledged | Opens no new credit, at any supplier, until it is settled |
 
 ## Real prices
 

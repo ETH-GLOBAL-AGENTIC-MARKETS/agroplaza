@@ -192,7 +192,7 @@ export const es: Dict = {
       },
       {
         nombre: "RECHAZA",
-        cuando: "Hay una promesa vencida, o la cosecha ya está toda comprometida.",
+        cuando: "La consulta de crédito encuentra una deuda, hay una promesa vencida, o la cosecha ya está toda comprometida.",
         hace: "No abre crédito nuevo, en ninguna casa, hasta que se salde.",
       },
     ],
