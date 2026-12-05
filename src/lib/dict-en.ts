@@ -183,14 +183,14 @@ export const en = {
         hace: "Prepares the transaction and waits for a person.",
       },
       {
-        nombre: "PROPOSES",
+        nombre: "SURCHARGES",
         cuando: "A promise is past due, or the delivery fell short.",
-        hace: "Proposes rolling the balance to the next campaign. The supplier decides the terms and signs.",
+        hace: "Rolls the missing tonnes to the next campaign with the surcharge agreed in the promise.",
       },
       {
         nombre: "REJECTS",
-        cuando: "The harvest is already fully pledged, or a past-due promise has no terms agreed yet.",
-        hace: "Opens no new line on its own. Every supplier sees the open balance.",
+        cuando: "A promise is past due, or the harvest is already fully pledged.",
+        hace: "Opens no new credit, at any supplier, until it is settled or its supplier reopens it.",
       },
     ],
     sponsorsUso: [
@@ -240,7 +240,7 @@ export const en = {
         sigue: "Partner silos signing each delivery with their own account.",
       },
       {
-        hoy: "A missed delivery rolls to the next campaign, on terms the supplier decides.",
+        hoy: "A missed delivery rolls to the next campaign with a surcharge fixed in advance.",
         sigue: "Harvest insurance that covers the promise when the weather fails.",
       },
       {
@@ -292,7 +292,7 @@ export const en = {
     respuesta: (t: string, grano: string) =>
       `You can pledge up to ${t} tonnes of ${grano}.`,
     sinCupo: "Your harvest is already fully pledged. Settle a promise to free up credit.",
-    bloqueado: "You have a promise past due. Your supplier decides how it rolls over before a new line opens.",
+    bloqueado: "You have a promise past due. No new credit until it is settled.",
     titulo: "Credit line",
     aceptar: "Open credit line",
     aceptado: "Line open. Buy at any partner supplier.",
@@ -315,7 +315,7 @@ export const en = {
     boton: "Create promise",
     hecha: "Promise created. It settles on delivery.",
     sinCupo: "Not enough credit line for this amount.",
-    bloqueado: "This producer has a promise past due. Its supplier decides the terms first.",
+    bloqueado: "This producer has a promise past due. No new credit until it is settled.",
     promesas: "Promises in your favour",
     por: (monto: string) => `for a ${monto} sale`,
   },
@@ -344,16 +344,15 @@ export const en = {
   },
 
   vencida: {
-    propuesta: (t: string) =>
-      `Past due. The agent proposes rolling ${t} to the next campaign, with no surcharge.`,
-    nota: (pct: number) =>
-      `You decide, as you do today. A surcharge can go up to the ${pct}% cap written in the contract.`,
-    pasar: "Roll over as proposed",
-    recargo: (pct: number) => `Roll over with ${pct}%`,
-    pausar: "Pause credit",
-    hechoPasar: (t: string) => `Signed. ${t} roll to the next campaign.`,
-    hechoRecargo: (t: string) => `Signed. ${t} are owed in the next campaign.`,
-    hechoPausar: "Signed. No new credit for this producer until it is settled.",
+    aplicado: (de: string, a: string, pct: number) =>
+      `Past due. ${de} rolled to the next campaign as ${a}: the ${pct}% surcharge agreed in the promise.`,
+    sinRecargo: (t: string) => `Past due. ${t} rolled to the next campaign, surcharge waived.`,
+    sinCredito: "No new credit for this producer, at any supplier, until it is settled.",
+    creditoAbierto: "You reopened credit for this producer. The balance stays open.",
+    perdonar: "Waive the surcharge",
+    perdonado: "Surcharge waived",
+    reabrir: "Reopen credit",
+    reabierto: "Credit reopened",
   },
 
   tokens: {
@@ -406,7 +405,7 @@ export const en = {
       cupo: "Credit line",
       fijacion: "Lock",
       espera: "Wait",
-      recargo: "Proposal",
+      recargo: "Surcharge",
       precio: "Price",
     },
     esperaFirma: "Awaiting signature",
@@ -421,9 +420,9 @@ export const en = {
     cupoTitulo: "Prepared a 75 t credit line for productor-033",
     cupoMotivo:
       "The line is above the cap I can approve alone. It is waiting for a signature.",
-    recargoTitulo: (id: string) => `Proposed rolling promise ${id} to the next campaign`,
-    recargoMotivo: (t: string, casa: string) =>
-      `The due date passed with ${t} undelivered. I propose rolling them to the next campaign with no surcharge. ${casa} decides the terms and signs.`,
+    recargoTitulo: (id: string) => `Rolled promise ${id} to the next campaign`,
+    recargoMotivo: (de: string, a: string, pct: number) =>
+      `The due date passed with no delivery. ${de} become ${a}: the ${pct}% surcharge agreed in the promise. No new credit until it is settled.`,
     comparacion: "The lock rule, measured",
     comparacionNota:
       "Soy, last twelve months of Chicago closes. Average of the closes the rule locked, against the average close from March to May. The rule is not there to beat the market: it secures what the supplier collects. The debt is fixed in tonnes on the day of the sale, so each lock fixes what a quarter of that grain will be worth in dollars, with a rule anyone can read.",

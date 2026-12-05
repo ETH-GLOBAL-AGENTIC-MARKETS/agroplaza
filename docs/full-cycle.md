@@ -25,7 +25,7 @@ AgroPlaza is not a grain tokeniser. Tokenising is the last step. What it does is
 | **Producer** | Asks for a credit line, buys, delivers grain | — |
 | **Input supplier** | Gives the credit, in goods, as it does today | It does not publish its stock |
 | **Silo** | Receives the grain, holds it and certifies quantity and quality. Its record of a delivery is what mints the tokens | It is not the bank, and it does not have to buy the grain |
-| **Agent** | Assesses the producer, sets the line, locks the price, proposes what to do with a missed delivery | It does not have the last word on large amounts |
+| **Agent** | Assesses the producer, sets the line, locks the price, applies the surcharge on a missed delivery | It does not have the last word on large amounts |
 | **Wallet layer** | Sign-in, signatures, producer identity, sponsored network fees | It gives no credit and mints no tokens |
 | **Grain buyer** | A crusher, an exporter or a silo that buys. Deposits digital dollars in the buyers' fund and receives grain tokens | It gives no credit |
 
@@ -74,7 +74,7 @@ In Brazil the main documented risk is diversion: the producer sells the grain el
 
 - **A network of silos.** The more silos in an area take part, the fewer places there are to divert to.
 - **History.** Delivering raises the next credit line; missing a delivery lowers it with every supplier at once.
-- **The balance stays.** The debt does not disappear: it rolls to the next campaign, and the supplier can add a surcharge or pause credit.
+- **Surcharge.** The debt does not disappear. It rolls to the next campaign and grows by a rate agreed in advance.
 
 ## What the producer asks the agent for
 
@@ -126,7 +126,7 @@ The debt is written in grain, not in dollars. On the day of the sale the agent t
 - A US$ 3,000 purchase with soy at US$ 372 becomes a promise of 9 tonnes: 8.06 to cover the amount, and the margin on top.
 - On delivery the supplier receives the 9 tonnes, whatever the price is that day.
 - The producer knows from the first day exactly how much grain is owed. The supplier carries the price risk, up or down, and the margin is what it charges for the credit.
-- There is no interest during the season. A surcharge is possible only when a delivery is missed or falls short, and only if the supplier decides it; see below.
+- There is no interest during the season. A surcharge applies only when a delivery is missed or falls short; see below.
 
 ## How the agent locks the price
 
@@ -144,17 +144,17 @@ The code is in [`src/lib/agent.ts`](../src/lib/agent.ts), function `fijaciones`.
 
 ## If the producer does not deliver
 
-*(decision by the team, from how the trade works in Santa Cruz)*
+*(decision by the team)*
 
-Suppliers and producers have worked together for years. A producer depends on the supplier for the inputs of the next campaign, and a missed payment is settled in person, on trust, more often than with interest. Cases of non-payment exist too. AgroPlaza keeps that way of working and adds a record.
+The rule is written before anything goes wrong, so the supplier does not carry the risk of negotiating after the fact and the producer knows the cost from the first day.
 
-- **The balance rolls to the next campaign.** The promise is not cancelled.
-- **The agent proposes, the supplier decides.** The agent gathers what is known (how much is missing, the producer's history) and proposes rolling the balance over with no surcharge. The supplier that holds the promise signs one of three outcomes: roll over as proposed, roll over with a surcharge, or pause credit.
-- **The surcharge has a cap written in the contract.** The app uses 8% as a sample value. Nothing is added automatically.
-- **Credit can continue.** The supplier that holds the balance decides whether to keep selling, as it does today. Until it decides, the agent opens no new line on its own.
-- **Every supplier sees the open balance.** Nobody lends against that harvest without knowing.
+- **The surcharge is fixed when the promise is created.** The supplier sets it, under a cap written in the contract, and the producer sees it before buying. The app uses 8% as a sample value.
+- **It applies on its own.** At the due date, the tonnes that are missing roll to the next campaign with the surcharge. A producer who delivers part of the grain pays it only on what is missing.
+- **No new credit, at any supplier, until the balance is settled.** Every supplier in the network sees it.
+- **The supplier can only soften the rule.** It may waive the surcharge or reopen credit for a client it trusts, as it would in person today. It cannot raise the surcharge after the fact.
+- **The agent computes it and records it with its reason.**
 
-A short delivery works the same way: promises are covered in order, and the missing tonnes become the balance.
+There is no interest during the campaign: the surcharge exists only for a missed or short delivery.
 
 ### Field supervisors *(next step)*
 
@@ -198,7 +198,7 @@ Insurance is on the roadmap. A promise can carry a flag saying it is insured, so
 | Grain tokens and automatic split | ✔ | |
 | Swap of tokens for digital dollars, against a buyers' fund | ✔ | |
 | Withdrawal of grain by returning tokens | ✔ | |
-| Missed delivery: agent proposal, supplier decision | ✔ | |
+| Automatic surcharge on a missed or short delivery | ✔ | |
 | Field supervisor reports | | ✔ |
 | Price chart with real data | ✔ | |
 | Open market for the token on a Hedera exchange | | ✔ |

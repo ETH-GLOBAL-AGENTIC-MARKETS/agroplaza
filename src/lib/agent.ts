@@ -25,11 +25,11 @@ export const COMPROMETIBLE = { base: 0.3, porCampania: 0.05, techo: 0.5 };
 export const TOPE_AUTONOMO = 50;
 
 /**
- * Cap on the surcharge, in tonnes, a supplier may add when a past-due promise
- * rolls to the next campaign. Sample value. The supplier chooses anything
- * from zero up to this cap; nothing is added automatically.
+ * Surcharge on the tonnes missing at the due date, when they roll to the next
+ * campaign. Sample value. It is fixed when the promise is created, under a cap
+ * written in the contract, and applies on its own.
  */
-export const RECARGO_TOPE = 0.08;
+export const RECARGO = 0.08;
 
 /** Tonnes that back a purchase, margin included. */
 export function calcularToneladas(monto: number, precio: number) {
@@ -55,7 +55,7 @@ export interface Cupo {
   /** Credit line, in US dollars at today's reference price. */
   dolares: number;
   precio: number;
-  /** A promise is past due: the agent opens no new line until its supplier decides the terms. */
+  /** A promise is past due: no new credit until it is settled or its supplier reopens it. */
   bloqueado: boolean;
   requiereFirma: boolean;
 }

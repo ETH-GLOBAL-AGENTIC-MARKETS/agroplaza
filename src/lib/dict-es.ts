@@ -186,14 +186,14 @@ export const es: Dict = {
         hace: "Prepara la transacción y espera a una persona.",
       },
       {
-        nombre: "PROPONE",
+        nombre: "RECARGA",
         cuando: "Una promesa venció, o la entrega no alcanzó.",
-        hace: "Propone pasar el saldo a la campaña siguiente. La casa de insumos decide las condiciones y firma.",
+        hace: "Pasa las toneladas que faltan a la campaña siguiente, con el recargo acordado en la promesa.",
       },
       {
         nombre: "RECHAZA",
-        cuando: "La cosecha ya está toda comprometida, o hay una promesa vencida sin condiciones acordadas.",
-        hace: "No abre cupo nuevo por su cuenta. Todas las casas ven el saldo abierto.",
+        cuando: "Hay una promesa vencida, o la cosecha ya está toda comprometida.",
+        hace: "No abre crédito nuevo, en ninguna casa, hasta que se salde o su casa de insumos lo reabra.",
       },
     ],
     sponsorsUso: [
@@ -243,7 +243,7 @@ export const es: Dict = {
         sigue: "Silos asociados que firman cada entrega con su propia cuenta.",
       },
       {
-        hoy: "Una entrega incumplida pasa a la campaña siguiente, en las condiciones que decide la casa de insumos.",
+        hoy: "Una entrega incumplida pasa a la campaña siguiente con un recargo fijado de antemano.",
         sigue: "Seguro de cosecha que cubre la promesa cuando el clima falla.",
       },
       {
@@ -295,7 +295,7 @@ export const es: Dict = {
     respuesta: (t: string, grano: string) =>
       `Puedes comprometer hasta ${t} toneladas de ${grano}.`,
     sinCupo: "Tu cosecha ya está toda comprometida. Salda una promesa para liberar cupo.",
-    bloqueado: "Tienes una promesa vencida. Tu casa de insumos decide cómo se pasa antes de abrir un cupo nuevo.",
+    bloqueado: "Tienes una promesa vencida. No hay cupo nuevo hasta saldarla.",
     titulo: "Cupo",
     aceptar: "Abrir cupo",
     aceptado: "Cupo abierto. Compra en cualquier casa asociada.",
@@ -318,7 +318,7 @@ export const es: Dict = {
     boton: "Crear promesa",
     hecha: "Promesa creada. Se salda en la entrega.",
     sinCupo: "El cupo no alcanza para este monto.",
-    bloqueado: "Este productor tiene una promesa vencida. Su casa de insumos decide primero las condiciones.",
+    bloqueado: "Este productor tiene una promesa vencida. No hay cupo nuevo hasta que salde.",
     promesas: "Promesas a tu favor",
     por: (monto: string) => `por una venta de ${monto}`,
   },
@@ -347,16 +347,15 @@ export const es: Dict = {
   },
 
   vencida: {
-    propuesta: (t: string) =>
-      `Vencida. El agente propone pasar ${t} a la campaña siguiente, sin recargo.`,
-    nota: (pct: number) =>
-      `Tú decides, como lo haces hoy. Un recargo puede llegar hasta el tope de ${pct}% escrito en el contrato.`,
-    pasar: "Pasar como se propone",
-    recargo: (pct: number) => `Pasar con ${pct}%`,
-    pausar: "Pausar el crédito",
-    hechoPasar: (t: string) => `Firmado. ${t} pasan a la campaña siguiente.`,
-    hechoRecargo: (t: string) => `Firmado. Se deben ${t} en la campaña siguiente.`,
-    hechoPausar: "Firmado. Sin crédito nuevo para este productor hasta que salde.",
+    aplicado: (de: string, a: string, pct: number) =>
+      `Vencida. ${de} pasaron a la campaña siguiente como ${a}: el recargo de ${pct}% acordado en la promesa.`,
+    sinRecargo: (t: string) => `Vencida. ${t} pasaron a la campaña siguiente, con el recargo perdonado.`,
+    sinCredito: "Sin crédito nuevo para este productor, en ninguna casa, hasta que salde.",
+    creditoAbierto: "Reabriste el crédito de este productor. El saldo sigue abierto.",
+    perdonar: "Perdonar el recargo",
+    perdonado: "Recargo perdonado",
+    reabrir: "Reabrir el crédito",
+    reabierto: "Crédito reabierto",
   },
 
   tokens: {
@@ -409,7 +408,7 @@ export const es: Dict = {
       cupo: "Cupo",
       fijacion: "Fijación",
       espera: "Espera",
-      recargo: "Propuesta",
+      recargo: "Recargo",
       precio: "Precio",
     },
     esperaFirma: "Espera firma",
@@ -424,9 +423,9 @@ export const es: Dict = {
     cupoTitulo: "Preparé un cupo de 75 t para productor-033",
     cupoMotivo:
       "El cupo supera el tope que puedo aprobar solo. Queda esperando una firma.",
-    recargoTitulo: (id: string) => `Propuse pasar la promesa ${id} a la campaña siguiente`,
-    recargoMotivo: (t: string, casa: string) =>
-      `Venció con ${t} sin entregar. Propongo pasarlas a la campaña siguiente sin recargo. ${casa} decide las condiciones y firma.`,
+    recargoTitulo: (id: string) => `Pasé la promesa ${id} a la campaña siguiente`,
+    recargoMotivo: (de: string, a: string, pct: number) =>
+      `Venció sin entrega. ${de} pasan a ser ${a}: el recargo de ${pct}% acordado en la promesa. No hay cupo nuevo hasta saldarla.`,
     comparacion: "La regla de fijación, medida",
     comparacionNota:
       "Soya, últimos doce meses de cierres de Chicago. Promedio de los cierres en que la regla fijó, contra el promedio de marzo a mayo. La regla no está para ganarle al mercado: asegura el cobro de la casa de insumos. La deuda queda fija en toneladas el día de la venta, así que cada fijación asegura cuántos dólares va a valer un cuarto de ese grano, con una regla que cualquiera puede leer.",
