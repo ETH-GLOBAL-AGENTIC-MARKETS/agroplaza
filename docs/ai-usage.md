@@ -29,7 +29,9 @@ The pull request template asks for this on every pull request.
 | Home and docs pages (`src/components/views/`, `src/components/landing/docs.tsx`) | Wrote the sections and tables. | Cut the first long single page, moved the technical content to `/docs`, and decided what stays on the home page. |
 | Role views (`src/components/views/*-view.tsx`, `agent-chat.tsx`) | Wrote the four views and the sample chat. | Defined the four actors and what each one needs to see. |
 | Two languages (`src/lib/dict.ts`, `src/lib/i18n.ts`) | Wrote the English and Spanish texts and the language switch. | Decided English as the default with Spanish as a switch. |
-| Sample data (`src/lib/data.ts`) | Generated the sample agreements, prices and decisions. | Supplied the real-world shape: part names, how the credit is given and repaid. |
+| Sample data (`src/lib/data.ts`) | Generated the sample producers, promises and ledger. | Supplied the real-world shape: how the credit is given and repaid. |
+| Credit model (`src/lib/agent.ts`, `docs/full-cycle.md`) | Researched how input barter works in Brazil and drafted the cycle: credit line, harvest promise, grain token, surcharge. Wrote the formulas and the lock rule. | Asked the questions that shaped it: who lends, what backs the producer, why the agent should set a line instead of taking part orders, what happens on a missed delivery. Chose the three design options. |
+| Real prices (`src/lib/precios.ts`, `src/app/api/precios/route.ts`, `src/components/price-chart.tsx`) | Found a public source of Chicago closes, wrote the conversion to dollars per tonne and the chart. | Required real data instead of sample prices. |
 | README and this file | Drafted the text and tables. | Reviewed and corrected them. Decides what the project claims. |
 
 **Checks done by a person:** Dex reviewed the pages in the browser over several rounds and asked for changes each time; several AI drafts were rejected and redone.

@@ -16,5 +16,5 @@ Tick one. A pull request with neither box ticked is not ready for review.
 ## Before asking for review
 
 - [ ] `npm run lint` and `npm run build` pass.
-- [ ] New texts are in `src/lib/dict.ts`, in English and Spanish.
+- [ ] New texts are in `src/lib/dict-en.ts` and `src/lib/dict-es.ts`.
 - [ ] If something was deployed, its identifier is in `src/lib/docs.ts` and the README tables are updated.

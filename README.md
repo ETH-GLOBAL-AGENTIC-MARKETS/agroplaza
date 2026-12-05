@@ -1,6 +1,6 @@
 # AgroPlaza
 
-A producer takes the part or input when they need it and pays with the harvest. When the grain reaches the silo, each tonne becomes a token and the reserved tokens move to the input supplier on their own. An agent works out how much grain backs the purchase, locks the price in tranches and records every decision, with its reason, on Hedera.
+Buy now, pay at harvest. An agent sets a credit line backed by a producer's harvest. The producer buys parts and inputs at any partner supplier, and the debt is written as a promise of grain. When the grain reaches a silo, each tonne becomes a token and the promised tokens move to the supplier on their own. The agent locks the price in tranches and records every decision, with its reason, on Hedera.
 
 In Santa Cruz, Bolivia, this credit already exists: producers order at the start of the harvest and pay when they deliver it. AgroPlaza writes it into a contract so collection depends on no one.
 
@@ -9,6 +9,7 @@ Built at ETHGlobal Agentic Markets.
 | | |
 |---|---|
 | Repository | https://github.com/ETH-GLOBAL-AGENTIC-MARKETS/agroplaza |
+| How the whole cycle works | [`docs/full-cycle.md`](docs/full-cycle.md) |
 | Live app | Not published yet |
 | Demo video | Not published yet |
 | Barter contract | Not deployed yet |
@@ -24,21 +25,36 @@ Built at ETHGlobal Agentic Markets.
 
 ## How it works
 
-1. **Order.** The producer tells the agent what they need and which grain they pay with.
-2. **Quote.** The agent works out the tonnes that back the purchase and explains the number.
-3. **Approve.** The input supplier signs the agreement. Large amounts always wait for that signature.
-4. **Lock the price.** The agent locks the price in tranches and records the reason for each decision.
-5. **Deliver.** The silo records the tonnes. One token is minted per tonne and the contract splits them: the reserved part to the supplier, the rest to the producer.
+1. **Credit line.** The producer tells the agent how many hectares they farm and which crop. The agent sets a line in tonnes and explains the sum.
+2. **Purchase.** The producer buys at any partner supplier. The supplier enters only the amount; that creates a harvest promise.
+3. **Price lock.** During the season the agent locks the price in tranches and records the reason for each decision.
+4. **Delivery.** The producer delivers at any silo in the network. One token is minted per tonne and the contract splits them: the promised part to the supplier, the rest to the producer.
 
-Reserved tonnes = (purchase value ÷ reference price) × (1 + margin).
+There are two instruments. The **harvest promise** is a debt and exists before the harvest. The **grain token** is real grain and exists after delivery. Delivery turns one into the other. The full reasoning is in [`docs/full-cycle.md`](docs/full-cycle.md).
+
+```
+expected harvest  = hectares × expected yield
+line in tonnes    = expected harvest × pledgeable share − open promises
+line in dollars   = line in tonnes × reference price ÷ (1 + margin)
+```
 
 | Decision | When | What it does |
 |---|---|---|
-| PROPOSES | The estimated grain covers the purchase with margin | Creates the agreement, ready for approval |
-| LOCKS | The price is above its recent average | Locks the price for a tranche of the reserved grain |
-| WAITS | The price fell and the trend is still upward | Does not lock. Records the reason |
-| ASKS TO SIGN | The agreement exceeds the cap set in the contract | Prepares the transaction and waits for the supplier |
-| REJECTS | The grain needed exceeds the estimated harvest | Creates nothing and suggests splitting the purchase |
+| APPROVES | The expected harvest covers the line, within the cap | Opens the credit line |
+| LOCKS | The close is 3% or more above its 20-day average | Locks the price for a quarter of the promised grain |
+| WAITS | The close is under that mark, or it locked less than 30 days ago | Does not lock. Records the reason |
+| ASKS TO SIGN | The line is above the cap written in the contract | Prepares the transaction and waits for a person |
+| SURCHARGES | A promise is past due with no delivery | Rolls it to the next harvest cycle with more tonnes owed |
+| REJECTS | A promise is past due, or the harvest is fully pledged | Opens no new credit until it is settled |
+
+## Real prices
+
+Grain prices in the app are real: one year of daily Chicago futures closes for soy, corn and wheat, converted to US dollars per tonne. The lock rule runs on that series, so every lock on the chart and every lock in the agent's decision list follows the rule on real data.
+
+- The reference price for soy is the Chicago close minus US$ 90 of freight, an estimate inside the documented range of 80 to 100.
+- Corn and wheat use the Chicago close as is: no freight discount is documented for them.
+- The app bundles a snapshot of real closes and refreshes it through `/api/precios`.
+- The series comes from a public, unofficial market data endpoint. Production needs a licensed source.
 
 ## Architecture
 
@@ -48,14 +64,14 @@ flowchart LR
   C[Input supplier] --> APP
   S[Silo] --> APP
   APP --> AG[Barter agent<br/>Hedera Agent Kit]
-  F[Price sources<br/>EMAPA · ANAPO] --> AG
+  F[Chicago closes] --> AG
   AG --> K[Barter contract<br/>EVM]
   AG --> H[Public record<br/>HCS]
   K --> T[Grain token<br/>HTS]
   ENS[ENS names] -.-> APP
 ```
 
-The agent proposes and executes within the caps written in the contract. Anything above them comes back as an unsigned transaction for the input supplier to approve.
+The agent proposes and executes within the caps written in the contract. Anything above them comes back as an unsigned transaction for a person to approve.
 
 ---
 
@@ -65,7 +81,7 @@ The agent proposes and executes within the caps written in the contract. Anythin
 
 | Product | Used for | Status |
 |---|---|---|
-| Smart Contract Service (EVM) | Barter contract: agreements, price locks, delivery and split | In progress |
+| Smart Contract Service (EVM) | Barter contract: credit lines, promises, price locks, delivery and split | In progress |
 | Token Service (HTS) | Grain token: one unit per tonne stored in the silo | In progress |
 | Consensus Service (HCS) | Reference price and agent decisions, each with its reason | In progress |
 | Agent Kit | The agent acts within caps; large moves go back for a human signature | In progress |
@@ -75,7 +91,10 @@ The agent proposes and executes within the caps written in the contract. Anythin
 
 | What | Where |
 |---|---|
-| Quote calculation | [`src/lib/agent.ts`](src/lib/agent.ts) |
+| Credit line formula | [`src/lib/agent.ts`](src/lib/agent.ts), `calcularCupo` |
+| Lock rule on the real series | [`src/lib/agent.ts`](src/lib/agent.ts), `fijaciones` |
+| Rule against selling at harvest | [`src/lib/agent.ts`](src/lib/agent.ts), `comparar` |
+| Price source and conversion | [`src/app/api/precios/route.ts`](src/app/api/precios/route.ts), [`src/lib/precios.ts`](src/lib/precios.ts) |
 | Contract and record reads | [`src/lib/data.ts`](src/lib/data.ts) |
 | Deployed identifiers | [`src/lib/docs.ts`](src/lib/docs.ts) |
 
@@ -84,7 +103,9 @@ The agent proposes and executes within the caps written in the contract. Anythin
 | Hedera asks for | Where we meet it |
 |---|---|
 | An agent that decides and executes at least one DeFi action on testnet or mainnet | To be completed on deployment |
-| Public repository with a README: setup, architecture and how the agent decides | This document |
+| Reacts to live data | Real Chicago closes drive the reference price and the lock rule |
+| Guardrails such as spending limits or human approval | Cap on the line the agent can open alone; above it a person signs |
+| Public repository with a README: setup, architecture and how the agent decides | This document and [`docs/full-cycle.md`](docs/full-cycle.md) |
 | Demo video of five minutes or less | Not published yet |
 | The agent's own account, which earns and spends (Most Profitable Agent) | To be completed on deployment |
 | Revenue and cost ledger viewable on HashScan (Most Profitable Agent) | To be completed on deployment |
@@ -131,24 +152,28 @@ On deployment, put each identifier in `src/lib/docs.ts`: the docs page links it 
 
 | Real | Demo |
 |---|---|
-| Reference price taken from public sources (EMAPA, ANAPO) | The price is moved by hand in the demo to show the agent reacting |
+| Grain prices: daily Chicago futures closes, in US dollars per tonne | The freight discount for soy is an estimate; corn and wheat use Chicago as is |
+| The lock rule runs on those real closes; every lock on the chart follows it | Yields per hectare are sample values, pending zone averages |
 | Barter contract, grain token and records on Hedera | The grain: nobody weighs soy, the silo confirms with a button |
-| Agent decisions executed and recorded on the network | The producer and the silo are demo accounts |
-| A parts supplier with nearly 40 years in Santa Cruz as the first test site | The digital dollar the silo pays with is a test token |
+| A parts supplier with nearly 40 years in Santa Cruz as the first test site | Producers, promises and the agent's ledger are sample accounts |
+
+**One result worth stating.** Over the last twelve months of soy, the lock rule came out level with selling everything at harvest, about 0.1% below. The agent view shows that number as it is. The rule is a first version and its thresholds are parameters to tune against more seasons.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `src/app/` | Routes. Each page is thin and renders a view |
+| `src/app/api/precios/route.ts` | Real Chicago closes, in US dollars per tonne |
 | `src/components/views/` | The content of each page |
-| `src/components/landing/` | Hero, animated system diagram, calculator and docs sections |
-| `src/lib/dict.ts` | Every text in the app, in English and Spanish |
-| `src/lib/i18n.ts` | Language hook and number formats |
-| `src/lib/data.ts` | Data layer: sample data today |
-| `src/lib/agent.ts` | Conversation with the agent and quote calculation |
+| `src/components/landing/` | Hero, animated system diagram, credit line calculator and docs sections |
+| `src/components/price-chart.tsx` | Price chart with the agent's locks |
+| `src/lib/agent.ts` | The agent's rules: credit line, price locks, comparison |
+| `src/lib/precios.ts`, `src/lib/mercado.ts` | Price series, reference price and the hook that refreshes it |
+| `src/lib/data.ts` | Data layer: sample accounts and promises today |
+| `src/lib/dict-en.ts`, `src/lib/dict-es.ts` | Every text in the app, in English and Spanish |
 | `src/lib/docs.ts` | Technical facts and deployed identifiers |
-| `src/lib/config.ts` | Project name, explorer and repository |
+| `docs/full-cycle.md` | The whole cycle: who lends, what backs the producer, what the agent decides |
 | `docs/ai-usage.md` | Record of AI usage, per contributor |
 
 ## Run it
@@ -162,12 +187,12 @@ Open http://localhost:3000. Requires Node 20 or later.
 
 | Route | For |
 |---|---|
-| `/` | Home: how it works and the four actors |
+| `/` | Home: how it works, real prices and the four actors |
 | `/docs` | Technical docs: agent, sponsors, deployment and scope |
-| `/productor` | Producer: chat with the agent, agreements and grain |
-| `/insumos` | Input supplier: approve agreements, reserved grain |
+| `/productor` | Producer: ask for a credit line, see promises and grain |
+| `/insumos` | Input supplier: record a sale, see promises in its favour |
 | `/silo` | Silo: record deliveries and see the split |
-| `/agente` | Agent: reference price, decisions, income and costs |
+| `/agente` | Agent: price chart, decisions, comparison, income and costs |
 
 The app opens in English. The EN / ES switch in the header changes every text to Spanish and the choice is remembered on the device.
 
@@ -176,8 +201,8 @@ The app opens in English. The EN / ES switch in the header changes every text to
 | File | What to connect |
 |---|---|
 | `src/lib/data.ts` | Contract and record reads. Set `esDemo` to `false` once connected |
-| `src/lib/agent.ts` | `pedirPropuesta`: the conversation with the agent |
-| `src/components/aprobar-lista.tsx` | The input supplier's signature |
+| `src/lib/agent.ts` | `pedirCupo`: the conversation with the agent |
+| `src/components/registrar-venta.tsx` | Creating the promise in the contract |
 | `src/components/registrar-entrega.tsx` | Recording the delivery in the contract |
 | `src/components/views/productor-view.tsx`, `insumos-view.tsx` | The `CUENTA` constant: the session account |
 
@@ -185,10 +210,10 @@ The app opens in English. The EN / ES switch in the header changes every text to
 
 | Today | Next step |
 |---|---|
-| The token is worth what the silo actually holds | Partner silos signing each delivery with their own account |
+| The supplier funds the credit, as it does today | A pool that buys promises, so suppliers are paid on the day of the sale |
+| A grain token is worth what the silo actually holds | Partner silos signing each delivery with their own account |
+| A missed delivery rolls over with a surcharge | Harvest insurance that covers the promise when the weather fails |
 | Payments use a test digital dollar | Cash-out to bolivianos by QR |
-| The soy price is derived from the international quote | Direct quotes from Santa Cruz grain elevators |
-| Covers producers with their own grain | Harvest contractors, backed by what they are owed |
 
 ## How we used AI
 

@@ -12,7 +12,7 @@ If your pull request contains AI-assisted work, update your own section in [`doc
 
 ## Texts
 
-Every text shown in the app lives in `src/lib/dict.ts`, in English and Spanish. Add the English key first; the project does not compile until the Spanish one exists.
+Every text shown in the app lives in `src/lib/dict-en.ts` and `src/lib/dict-es.ts`. Add the English key first; the project does not compile until the Spanish one exists.
 
 ## Deployments
 
