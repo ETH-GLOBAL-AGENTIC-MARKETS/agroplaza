@@ -62,11 +62,12 @@ The next phase *(proposal)* is an open market on a Hedera exchange, with the age
 
 ## What backs the producer
 
-A silo does not need to certify each farmer. Three different things are certified by three different parties.
+A silo does not need to certify each farmer. Four different things are checked, each by the party that can vouch for it.
 
 1. **Who they are.** Verified once by the wallet layer. It holds for every silo and every supplier in the network.
-2. **What they promised.** Written to a record everyone can read. Before giving more credit, any supplier sees how much of that harvest is already pledged. This is the reason for a shared record: it stops the same harvest from being pledged twice.
-3. **What they delivered.** Certified by the silo. The producer can deliver at any silo in the network; on delivery, the silo sees the open promises and the promised grain is set aside automatically.
+2. **Whether they carry bad debt.** Before opening a line, the agent checks the producer's ID or tax number against the public registry of debts in execution and written off, kept by ASFI, Bolivia's financial regulator. Suppliers already run this check by hand. The agent records only the outcome and the date: the number is used once, is not stored, and never goes on the public record. The registry covers debts with regulated financial entities; debts between a producer and a supplier are what the shared record below adds. The producer agrees to the check when asking for the line. The rules for automated use of the registry are still to be reviewed before a pilot.
+3. **What they promised.** Written to a record everyone can read. Before giving more credit, any supplier sees how much of that harvest is already pledged. This is the reason for a shared record: it stops the same harvest from being pledged twice.
+4. **What they delivered.** Certified by the silo. The producer can deliver at any silo in the network; on delivery, the silo sees the open promises and the promised grain is set aside automatically.
 
 ### The main risk
 
@@ -151,7 +152,7 @@ The rule is written before anything goes wrong, so the supplier does not carry t
 - **The surcharge is fixed when the promise is created.** The supplier sets it, under a cap written in the contract, and the producer sees it before buying. The app uses 8% as a sample value.
 - **It applies on its own.** At the due date, the tonnes that are missing roll to the next campaign with the surcharge. A producer who delivers part of the grain pays it only on what is missing.
 - **No new credit, at any supplier, until the balance is settled.** Every supplier in the network sees it.
-- **The supplier can only soften the rule.** It may waive the surcharge or reopen credit for a client it trusts, as it would in person today. It cannot raise the surcharge after the fact.
+- **Nobody changes the rule after the fact.** Neither the supplier nor the agent can raise, waive or renegotiate it once the promise exists. That is what makes the promise worth the same to whoever holds it.
 - **The agent computes it and records it with its reason.**
 
 There is no interest during the campaign: the surcharge exists only for a missed or short delivery.
@@ -191,6 +192,7 @@ Insurance is on the roadmap. A promise can carry a flag saying it is insured, so
 |---|---|---|
 | Identity and sign-in through the wallet layer | ✔ | |
 | Credit line set by the agent | ✔ | |
+| Credit check against the public debt registry | ✔ | |
 | Harvest promise | ✔ | |
 | Sale entered by the supplier, by amount | ✔ | |
 | Price locks in tranches | ✔ | |

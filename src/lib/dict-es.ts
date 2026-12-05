@@ -167,7 +167,7 @@ export const es: Dict = {
     veredictos: [
       {
         nombre: "APRUEBA",
-        cuando: "La cosecha estimada cubre el cupo, dentro del tope.",
+        cuando: "La consulta de crédito sale limpia y la cosecha esperada cubre el cupo, dentro del tope.",
         hace: "Abre el cupo. El productor puede comprar en cualquier casa asociada.",
       },
       {
@@ -193,7 +193,7 @@ export const es: Dict = {
       {
         nombre: "RECHAZA",
         cuando: "Hay una promesa vencida, o la cosecha ya está toda comprometida.",
-        hace: "No abre crédito nuevo, en ninguna casa, hasta que se salde o su casa de insumos lo reabra.",
+        hace: "No abre crédito nuevo, en ninguna casa, hasta que se salde.",
       },
     ],
     sponsorsUso: [
@@ -292,8 +292,16 @@ export const es: Dict = {
     send: "Enviar",
     sugerencias: ["Siembro 60 hectáreas de soya", "120 hectáreas de maíz"],
     faltan: "Necesito dos datos: cuántas hectáreas, y qué cultivo (soya, maíz o trigo).",
+    pideDocumento:
+      "Listo. Una cosa más: tu número de carnet o NIT. Lo consulto una sola vez en el registro público de deudas en ejecución de la ASFI, y no lo guardo.",
+    documentoInvalido: "Eso no parece un carnet ni un NIT. Solo números, por favor.",
+    verificando: "Consultando el registro público de deudas…",
+    placeholderDoc: "Carnet o NIT",
+    asfiOk: "Consulta de crédito aprobada",
+    asfiNota:
+      "Sin deudas en ejecución ni castigadas en el registro público de la ASFI. Resultado de ejemplo: el número no se guarda y nunca va al registro público.",
     respuesta: (t: string, grano: string) =>
-      `Puedes comprometer hasta ${t} toneladas de ${grano}.`,
+      `Aprobado. Puedes comprometer hasta ${t} toneladas de ${grano}.`,
     sinCupo: "Tu cosecha ya está toda comprometida. Salda una promesa para liberar cupo.",
     bloqueado: "Tienes una promesa vencida. No hay cupo nuevo hasta saldarla.",
     titulo: "Cupo",
@@ -349,13 +357,7 @@ export const es: Dict = {
   vencida: {
     aplicado: (de: string, a: string, pct: number) =>
       `Vencida. ${de} pasaron a la campaña siguiente como ${a}: el recargo de ${pct}% acordado en la promesa.`,
-    sinRecargo: (t: string) => `Vencida. ${t} pasaron a la campaña siguiente, con el recargo perdonado.`,
     sinCredito: "Sin crédito nuevo para este productor, en ninguna casa, hasta que salde.",
-    creditoAbierto: "Reabriste el crédito de este productor. El saldo sigue abierto.",
-    perdonar: "Perdonar el recargo",
-    perdonado: "Recargo perdonado",
-    reabrir: "Reabrir el crédito",
-    reabierto: "Crédito reabierto",
   },
 
   tokens: {

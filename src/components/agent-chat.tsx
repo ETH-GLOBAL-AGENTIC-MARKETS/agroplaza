@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, Check } from "lucide-react";
+import { ArrowUp, Check, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { pedirCupo, type Cupo } from "@/lib/agent";
 import { useT } from "@/lib/i18n";
@@ -13,10 +13,18 @@ import { Button } from "./ui";
 /** A message keeps its data, not its text, so it follows the language. */
 type Mensaje =
   | { id: number; de: "productor"; texto: string }
-  | { id: number; de: "agente"; clase: "saludo" | "faltan" }
+  | { id: number; de: "agente"; clase: "saludo" | "faltan" | "documento" | "documento-invalido" }
   | { id: number; de: "agente"; clase: "cupo"; cupo: Cupo };
 
-/** The producer asks for a credit line; the agent answers with the sum behind it. */
+/** Shows only the last three digits: the document number is never kept. */
+const ocultar = (documento: string) => `••••• ${documento.slice(-3)}`;
+
+/**
+ * The producer asks for a credit line. The agent works out the sum, asks for
+ * the document number to check the public registry of debts in execution,
+ * and answers with the line. The check is a sample result today; the real
+ * query plugs into `enviar`. The number is used once and not stored.
+ */
 export function AgentChat({
   perfil,
   promesas,
@@ -32,6 +40,8 @@ export function AgentChat({
   const [texto, setTexto] = useState("");
   const [pensando, setPensando] = useState(false);
   const [aceptados, setAceptados] = useState<number[]>([]);
+  /** A line already worked out, waiting for the credit check. */
+  const [enEspera, setEnEspera] = useState<Cupo | null>(null);
   const fin = useRef<HTMLDivElement>(null);
   const siguienteId = useRef(1);
 
@@ -44,6 +54,31 @@ export function AgentChat({
     if (!limpio || pensando) return;
 
     setTexto("");
+
+    if (enEspera) {
+      const documento = limpio.replace(/\D/g, "");
+      const valido = documento.length >= 5;
+      setMensajes((prev) => [
+        ...prev,
+        {
+          id: siguienteId.current++,
+          de: "productor",
+          texto: valido ? ocultar(documento) : limpio,
+        },
+      ]);
+      setPensando(true);
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      setMensajes((prev) => [
+        ...prev,
+        valido
+          ? { id: siguienteId.current++, de: "agente", clase: "cupo", cupo: enEspera }
+          : { id: siguienteId.current++, de: "agente", clase: "documento-invalido" },
+      ]);
+      if (valido) setEnEspera(null);
+      setPensando(false);
+      return;
+    }
+
     setMensajes((prev) => [
       ...prev,
       { id: siguienteId.current++, de: "productor", texto: limpio },
@@ -59,15 +94,18 @@ export function AgentChat({
     setMensajes((prev) => [
       ...prev,
       respuesta.tipo === "cupo"
-        ? { id: siguienteId.current++, de: "agente", clase: "cupo", cupo: respuesta.cupo }
+        ? { id: siguienteId.current++, de: "agente", clase: "documento" }
         : { id: siguienteId.current++, de: "agente", clase: "faltan" },
     ]);
+    if (respuesta.tipo === "cupo") setEnEspera(respuesta.cupo);
     setPensando(false);
   }
 
   function textoDe(m: Mensaje) {
     if (m.de === "productor") return m.texto;
     if (m.clase !== "cupo") {
+      if (m.clase === "documento") return t.chat.pideDocumento;
+      if (m.clase === "documento-invalido") return t.chat.documentoInvalido;
       return m.clase === "saludo" ? t.chat.greeting : t.chat.faltan;
     }
     if (m.cupo.bloqueado) return t.chat.bloqueado;
@@ -117,6 +155,15 @@ export function AgentChat({
 
               {m.de === "agente" && m.clase === "cupo" && m.cupo.toneladas > 0 ? (
                 <div className="rounded-2xl border border-line p-4">
+                  <p className="mb-4 flex items-start gap-2 border-b border-line pb-4 text-sm">
+                    <ShieldCheck className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden />
+                    <span>
+                      <span className="block font-semibold">{t.chat.asfiOk}</span>
+                      <span className="mt-0.5 block text-xs text-ink-soft">
+                        {t.chat.asfiNota}
+                      </span>
+                    </span>
+                  </p>
                   <p className="etiqueta text-ink-soft">{t.chat.titulo}</p>
                   <div className="mt-2">
                     <CupoDetalle cupo={m.cupo} />
@@ -146,7 +193,7 @@ export function AgentChat({
         {pensando ? (
           <div className="flex justify-start">
             <p className="rounded-2xl rounded-bl-md bg-wash px-4 py-3 text-sm text-ink-soft">
-              {t.chat.thinking}
+              {enEspera ? t.chat.verificando : t.chat.thinking}
             </p>
           </div>
         ) : null}
@@ -182,7 +229,8 @@ export function AgentChat({
           id="mensaje"
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
-          placeholder={t.chat.placeholder}
+          placeholder={enEspera ? t.chat.placeholderDoc : t.chat.placeholder}
+          inputMode={enEspera ? "numeric" : "text"}
           autoComplete="off"
           className="min-h-11 flex-1 rounded-full bg-wash px-4 text-sm outline-none placeholder:text-ink-soft/70 focus-visible:ring-2 focus-visible:ring-brand"
         />

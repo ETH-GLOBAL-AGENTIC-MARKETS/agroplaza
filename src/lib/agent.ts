@@ -55,7 +55,7 @@ export interface Cupo {
   /** Credit line, in US dollars at today's reference price. */
   dolares: number;
   precio: number;
-  /** A promise is past due: no new credit until it is settled or its supplier reopens it. */
+  /** A promise is past due: no new credit until it is settled. */
   bloqueado: boolean;
   requiereFirma: boolean;
 }

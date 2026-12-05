@@ -164,7 +164,7 @@ export const en = {
     veredictos: [
       {
         nombre: "APPROVES",
-        cuando: "The expected harvest covers the line, within the cap.",
+        cuando: "The credit check is clean and the expected harvest covers the line, within the cap.",
         hace: "Opens the credit line. The producer can buy at any partner supplier.",
       },
       {
@@ -190,7 +190,7 @@ export const en = {
       {
         nombre: "REJECTS",
         cuando: "A promise is past due, or the harvest is already fully pledged.",
-        hace: "Opens no new credit, at any supplier, until it is settled or its supplier reopens it.",
+        hace: "Opens no new credit, at any supplier, until it is settled.",
       },
     ],
     sponsorsUso: [
@@ -289,8 +289,16 @@ export const en = {
     send: "Send",
     sugerencias: ["I farm 60 hectares of soy", "120 hectares of corn"],
     faltan: "I need two things: how many hectares, and which crop (soy, corn or wheat).",
+    pideDocumento:
+      "Got it. One more thing: your ID or tax number. I check it once against the financial regulator's public registry of debts in execution, and I don't keep it.",
+    documentoInvalido: "That doesn't look like an ID or tax number. Digits only, please.",
+    verificando: "Checking the public debt registry…",
+    placeholderDoc: "ID or tax number",
+    asfiOk: "Credit check passed",
+    asfiNota:
+      "No debts in execution or written off in ASFI's public registry. Sample result: the number is not stored and never goes on the public record.",
     respuesta: (t: string, grano: string) =>
-      `You can pledge up to ${t} tonnes of ${grano}.`,
+      `Approved. You can pledge up to ${t} tonnes of ${grano}.`,
     sinCupo: "Your harvest is already fully pledged. Settle a promise to free up credit.",
     bloqueado: "You have a promise past due. No new credit until it is settled.",
     titulo: "Credit line",
@@ -346,13 +354,7 @@ export const en = {
   vencida: {
     aplicado: (de: string, a: string, pct: number) =>
       `Past due. ${de} rolled to the next campaign as ${a}: the ${pct}% surcharge agreed in the promise.`,
-    sinRecargo: (t: string) => `Past due. ${t} rolled to the next campaign, surcharge waived.`,
     sinCredito: "No new credit for this producer, at any supplier, until it is settled.",
-    creditoAbierto: "You reopened credit for this producer. The balance stays open.",
-    perdonar: "Waive the surcharge",
-    perdonado: "Surcharge waived",
-    reabrir: "Reopen credit",
-    reabierto: "Credit reopened",
   },
 
   tokens: {
