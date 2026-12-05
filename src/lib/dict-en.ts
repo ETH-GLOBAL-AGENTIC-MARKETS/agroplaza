@@ -350,7 +350,7 @@ export const en = {
     promesa: (id: string) => `Promise ${id}`,
     resto: "Rest of the delivery",
     falta: (t: string) =>
-      `${t} short of what is promised. The balance stays open and the agent proposes how to cover it.`,
+      `${t} short of what is promised. The missing tonnes roll to the next campaign with the surcharge agreed in the promise, and there is no new credit until they are settled.`,
     sinPromesas: "No open promises: the whole delivery goes to the producer.",
     custodia: "Grain in custody",
     custodiaNota:

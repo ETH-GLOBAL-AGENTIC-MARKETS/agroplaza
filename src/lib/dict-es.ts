@@ -353,7 +353,7 @@ export const es: Dict = {
     promesa: (id: string) => `Promesa ${id}`,
     resto: "Resto de la entrega",
     falta: (t: string) =>
-      `Faltan ${t} para cubrir lo prometido. El saldo queda abierto y el agente propone cómo cubrirlo.`,
+      `Faltan ${t} para cubrir lo prometido. Las toneladas que faltan pasan a la campaña siguiente con el recargo acordado en la promesa, y no hay crédito nuevo hasta saldarlas.`,
     sinPromesas: "No hay promesas abiertas: toda la entrega va al productor.",
     custodia: "Grano en custodia",
     custodiaNota:
