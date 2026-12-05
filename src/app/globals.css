@@ -20,6 +20,10 @@
   --color-ok: #93d17c;
   --color-warn: #ffb65c;
 
+  /* Chart series. Checked for contrast and colour-blind separation on the canvas. */
+  --color-serie-local: #e07b00;
+  --color-serie-chicago: #3d9be0;
+
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
