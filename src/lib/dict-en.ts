@@ -87,7 +87,7 @@ export const en = {
 
   market: {
     chicago: "Chicago (CBOT)",
-    local: "Santa Cruz estimate",
+    local: "AgroPlaza estimate · Santa Cruz, Bolivia",
     lock: "Agent locks a tranche",
     unidad: "US$ per tonne",
     vivo: "Live",

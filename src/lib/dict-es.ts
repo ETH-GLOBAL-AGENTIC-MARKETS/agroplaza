@@ -89,7 +89,7 @@ export const es: Dict = {
 
   market: {
     chicago: "Chicago (CBOT)",
-    local: "Estimado Santa Cruz",
+    local: "Estimado AgroPlaza · Santa Cruz, Bolivia",
     lock: "El agente fija un tramo",
     unidad: "US$ por tonelada",
     vivo: "En vivo",
