@@ -6,7 +6,7 @@
  * and the docs page links it to the explorer.
  */
 
-export const veredictos = ["ok", "ok", "neutral", "warn", "warn"] as const;
+export const veredictos = ["ok", "ok", "neutral", "warn", "warn", "warn"] as const;
 
 export const sponsors: {
   sponsor: string;

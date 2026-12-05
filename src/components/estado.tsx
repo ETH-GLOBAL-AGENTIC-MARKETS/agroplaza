@@ -1,23 +1,22 @@
 "use client";
 
 import { useT } from "@/lib/i18n";
-import type { EstadoAcuerdo } from "@/lib/types";
+import type { EstadoPromesa } from "@/lib/types";
 import { Badge } from "./ui";
 
-const tonos: Record<EstadoAcuerdo, "neutral" | "ok" | "warn" | "dark"> = {
-  "por-aprobar": "warn",
-  activo: "neutral",
+const tonos: Record<EstadoPromesa, "neutral" | "ok" | "warn" | "dark"> = {
+  vigente: "neutral",
   "precio-fijado": "dark",
-  entregado: "ok",
-  "saldo-pendiente": "warn",
+  saldada: "ok",
+  vencida: "warn",
 };
 
-export function Estado({ estado }: { estado: EstadoAcuerdo }) {
+export function Estado({ estado }: { estado: EstadoPromesa }) {
   const { t } = useT();
   return <Badge tone={tonos[estado]}>{t.estado[estado]}</Badge>;
 }
 
-/** How much of an agreement's grain already has a locked price. */
+/** How much of a promise's grain already has a locked price. */
 export function Fijado({ porcentaje }: { porcentaje: number }) {
   const { t } = useT();
   return (

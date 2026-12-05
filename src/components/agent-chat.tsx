@@ -2,25 +2,36 @@
 
 import { ArrowUp, Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { pedirPropuesta, type Propuesta } from "@/lib/agent";
+import { pedirCupo, type Cupo } from "@/lib/agent";
 import { useT } from "@/lib/i18n";
+import { useMercado } from "@/lib/mercado";
+import type { Productor, Promesa } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { CupoDetalle } from "./cupo-detalle";
 import { Button } from "./ui";
 
 /** A message keeps its data, not its text, so it follows the language. */
 type Mensaje =
   | { id: number; de: "productor"; texto: string }
-  | { id: number; de: "agente"; clase: "saludo" | "poco" }
-  | { id: number; de: "agente"; clase: "propuesta"; propuesta: Propuesta };
+  | { id: number; de: "agente"; clase: "saludo" | "faltan" }
+  | { id: number; de: "agente"; clase: "cupo"; cupo: Cupo };
 
-export function AgentChat() {
+/** The producer asks for a credit line; the agent answers with the sum behind it. */
+export function AgentChat({
+  perfil,
+  promesas,
+}: {
+  perfil: Pick<Productor, "cumplidas">;
+  promesas: Promesa[];
+}) {
   const { t, fmt } = useT();
+  const { precios } = useMercado();
   const [mensajes, setMensajes] = useState<Mensaje[]>([
     { id: 0, de: "agente", clase: "saludo" },
   ]);
   const [texto, setTexto] = useState("");
   const [pensando, setPensando] = useState(false);
-  const [aceptadas, setAceptadas] = useState<number[]>([]);
+  const [aceptados, setAceptados] = useState<number[]>([]);
   const fin = useRef<HTMLDivElement>(null);
   const siguienteId = useRef(1);
 
@@ -39,36 +50,38 @@ export function AgentChat() {
     ]);
     setPensando(true);
 
-    const respuesta = await pedirPropuesta(limpio);
+    const respuesta = await pedirCupo(
+      limpio,
+      perfil,
+      promesas,
+      (grano) => precios.find((p) => p.grano === grano)?.precio ?? 0,
+    );
     setMensajes((prev) => [
       ...prev,
-      respuesta.tipo === "propuesta"
-        ? {
-            id: siguienteId.current++,
-            de: "agente",
-            clase: "propuesta",
-            propuesta: respuesta.propuesta,
-          }
-        : { id: siguienteId.current++, de: "agente", clase: "poco" },
+      respuesta.tipo === "cupo"
+        ? { id: siguienteId.current++, de: "agente", clase: "cupo", cupo: respuesta.cupo }
+        : { id: siguienteId.current++, de: "agente", clase: "faltan" },
     ]);
     setPensando(false);
   }
 
   function textoDe(m: Mensaje) {
     if (m.de === "productor") return m.texto;
-    if (m.clase !== "propuesta") {
-      return m.clase === "saludo" ? t.chat.greeting : t.chat.pocoTexto;
+    if (m.clase !== "cupo") {
+      return m.clase === "saludo" ? t.chat.greeting : t.chat.faltan;
     }
+    if (m.cupo.bloqueado) return t.chat.bloqueado;
+    if (m.cupo.toneladas <= 0) return t.chat.sinCupo;
     return t.chat.respuesta(
-      fmt.num(m.propuesta.toneladas),
-      t.granos[m.propuesta.grano].toLowerCase(),
+      fmt.num(m.cupo.toneladas),
+      t.granos[m.cupo.grano].toLowerCase(),
     );
   }
 
   return (
     <section
       aria-label={t.chat.label}
-      className="flex h-[70svh] min-h-112 flex-col overflow-hidden rounded-3xl bg-surface"
+      className="flex h-[72svh] min-h-112 flex-col overflow-hidden rounded-3xl bg-surface"
     >
       <div className="flex items-center gap-3 border-b border-line px-5 py-3">
         <span className="relative grid size-9 place-items-center rounded-full bg-accent text-sm font-semibold text-canvas">
@@ -90,24 +103,41 @@ export function AgentChat() {
               m.de === "productor" ? "justify-end" : "justify-start",
             )}
           >
-            <div className="max-w-[88%] space-y-2 sm:max-w-[75%]">
+            <div className="max-w-[92%] space-y-2 sm:max-w-[80%]">
               <p
                 className={cn(
-                  "rounded-2xl px-4 py-3 text-sm leading-relaxed",
+                  "w-fit rounded-2xl px-4 py-3 text-sm leading-relaxed",
                   m.de === "productor"
-                    ? "rounded-br-md bg-ink text-canvas"
+                    ? "ml-auto rounded-br-md bg-ink text-canvas"
                     : "rounded-bl-md bg-wash text-ink",
                 )}
               >
                 {textoDe(m)}
               </p>
 
-              {m.de === "agente" && m.clase === "propuesta" ? (
-                <PropuestaCard
-                  propuesta={m.propuesta}
-                  aceptada={aceptadas.includes(m.id)}
-                  onAceptar={() => setAceptadas((prev) => [...prev, m.id])}
-                />
+              {m.de === "agente" && m.clase === "cupo" && m.cupo.toneladas > 0 ? (
+                <div className="rounded-2xl border border-line p-4">
+                  <p className="etiqueta text-ink-soft">{t.chat.titulo}</p>
+                  <div className="mt-2">
+                    <CupoDetalle cupo={m.cupo} />
+                  </div>
+                  <div className="mt-4">
+                    {aceptados.includes(m.id) ? (
+                      <p className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ok">
+                        <Check className="size-4 shrink-0" aria-hidden />
+                        {m.cupo.requiereFirma ? t.chat.firma : t.chat.aceptado}
+                      </p>
+                    ) : (
+                      <Button
+                        variant="primary"
+                        onClick={() => setAceptados((prev) => [...prev, m.id])}
+                        className="w-full"
+                      >
+                        {t.chat.aceptar}
+                      </Button>
+                    )}
+                  </div>
+                </div>
               ) : null}
             </div>
           </div>
@@ -166,67 +196,5 @@ export function AgentChat() {
         </button>
       </form>
     </section>
-  );
-}
-
-function PropuestaCard({
-  propuesta,
-  aceptada,
-  onAceptar,
-}: {
-  propuesta: Propuesta;
-  aceptada: boolean;
-  onAceptar: () => void;
-}) {
-  const { t, fmt } = useT();
-  const grano = t.granos[propuesta.grano];
-  const margen = Math.round(propuesta.margen * 100);
-
-  return (
-    <div className="rounded-2xl border border-line p-4">
-      <p className="etiqueta text-ink-soft">{t.chat.propuesta}</p>
-      <p className="titular mt-2 text-3xl">
-        {fmt.ton(propuesta.toneladas)}
-        <span className="ml-2 font-sans text-sm font-normal tracking-normal text-ink-soft">
-          {t.chat.reservadas(grano.toLowerCase())}
-        </span>
-      </p>
-
-      <dl className="mt-4 space-y-2 text-sm">
-        <Fila etiqueta={t.chat.compra} valor={t.chat.productos[propuesta.producto]} />
-        <Fila etiqueta={t.chat.valor} valor={fmt.usd(propuesta.monto)} />
-        <Fila
-          etiqueta={t.chat.precio}
-          valor={`${fmt.usd(propuesta.precio)} / t · ${propuesta.fuente}`}
-        />
-        <Fila etiqueta={t.chat.margen} valor={`${margen}%`} />
-      </dl>
-
-      <p className="mt-4 border-t border-line pt-3 text-xs leading-relaxed text-ink-soft">
-        {t.chat.motivo(grano, fmt.usd(propuesta.precio), propuesta.fuente, margen)}
-      </p>
-
-      <div className="mt-4">
-        {aceptada ? (
-          <p className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-ok">
-            <Check className="size-4 shrink-0" aria-hidden />
-            {t.chat.aceptado}
-          </p>
-        ) : (
-          <Button variant="primary" onClick={onAceptar} className="w-full">
-            {t.chat.aceptar}
-          </Button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function Fila({ etiqueta, valor }: { etiqueta: string; valor: string }) {
-  return (
-    <div className="flex justify-between gap-5">
-      <dt className="text-ink-soft">{etiqueta}</dt>
-      <dd className="text-right font-medium">{valor}</dd>
-    </div>
   );
 }

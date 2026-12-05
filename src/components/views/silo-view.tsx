@@ -2,15 +2,13 @@
 
 import { RegistrarEntrega } from "@/components/registrar-entrega";
 import { PageHeader, SectionTitle } from "@/components/ui";
-import { getAcuerdos, getPrecios } from "@/lib/data";
+import { getProductores, getPromesas } from "@/lib/data";
 import { useT } from "@/lib/i18n";
+import { useMercado } from "@/lib/mercado";
 
 export function SiloView() {
   const { t, fmt } = useT();
-  const pendientes = getAcuerdos().filter(
-    (a) => a.estado === "activo" || a.estado === "precio-fijado",
-  );
-  const precios = getPrecios();
+  const { precios, mercado } = useMercado();
 
   return (
     <>
@@ -21,7 +19,7 @@ export function SiloView() {
       <section aria-labelledby="entrega" className="mb-21">
         <SectionTitle id="entrega">{t.silo.registrar}</SectionTitle>
         <div className="mt-3">
-          <RegistrarEntrega acuerdos={pendientes} />
+          <RegistrarEntrega productores={getProductores()} promesas={getPromesas()} />
         </div>
       </section>
 
@@ -39,7 +37,8 @@ export function SiloView() {
                 </span>
               </dd>
               <dd className="mt-2 font-mono text-xs text-ink-soft">
-                {t.silo.fuente}: {p.fuente} · {t.data.publicado}
+                {t.market.chicago} {fmt.usd(p.chicago)}
+                {p.flete > 0 ? ` − ${p.flete}` : ""} · {fmt.fecha(mercado.actualizado)}
               </dd>
             </div>
           ))}

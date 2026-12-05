@@ -1,9 +1,10 @@
 "use client";
 
-import { AprobarLista } from "@/components/aprobar-lista";
 import { Estado, Fijado } from "@/components/estado";
+import { RegistrarVenta } from "@/components/registrar-venta";
 import { PageHeader, SectionTitle } from "@/components/ui";
-import { getAcuerdos, getSaldos } from "@/lib/data";
+import { RECARGO } from "@/lib/agent";
+import { getProductores, getPromesas, getSaldos } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 
 /** Demo supplier account. */
@@ -11,15 +12,14 @@ const CUENTA = "rima";
 
 export function InsumosView() {
   const { t, fmt } = useT();
-  const acuerdos = getAcuerdos().filter((a) => a.casaInsumos === CUENTA);
-  const porAprobar = acuerdos.filter((a) => a.estado === "por-aprobar");
-  const enCurso = acuerdos.filter((a) => a.estado !== "por-aprobar");
+  const todas = getPromesas();
+  const promesas = todas.filter((p) => p.casaInsumos === CUENTA);
   const saldos = getSaldos(CUENTA);
 
-  const reservado = enCurso
-    .filter((a) => a.estado !== "entregado")
-    .reduce((total, a) => total + a.toneladasReservadas, 0);
-  const financiado = enCurso.reduce((total, a) => total + a.monto, 0);
+  const prometido = promesas
+    .filter((p) => p.estado !== "saldada")
+    .reduce((total, p) => total + p.toneladas, 0);
+  const ventas = promesas.reduce((total, p) => total + p.monto, 0);
   const recibido = saldos.reduce((total, s) => total + s.toneladas, 0);
 
   return (
@@ -29,42 +29,47 @@ export function InsumosView() {
       </PageHeader>
 
       <dl className="mb-21 grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-3">
-        <Dato etiqueta={t.insumos.reservado} valor={fmt.ton(reservado)} />
-        <Dato etiqueta={t.insumos.ventas} valor={fmt.usd(financiado)} />
+        <Dato etiqueta={t.insumos.prometido} valor={fmt.ton(prometido)} />
+        <Dato etiqueta={t.insumos.ventas} valor={fmt.usd(ventas)} />
         <Dato etiqueta={t.insumos.recibido} valor={fmt.ton(recibido)} />
       </dl>
 
-      <section aria-labelledby="por-aprobar" className="mb-21">
-        <SectionTitle id="por-aprobar">{t.insumos.porAprobar}</SectionTitle>
+      <section aria-labelledby="vender" className="mb-21">
+        <SectionTitle id="vender">{t.insumos.vender}</SectionTitle>
         <div className="mt-3">
-          <AprobarLista acuerdos={porAprobar} />
+          <RegistrarVenta productores={getProductores()} promesas={todas} />
         </div>
       </section>
 
-      <section aria-labelledby="en-curso">
-        <SectionTitle id="en-curso">{t.insumos.enCurso}</SectionTitle>
+      <section aria-labelledby="promesas">
+        <SectionTitle id="promesas">{t.insumos.promesas}</SectionTitle>
         <ul className="mt-3">
-          {enCurso.map((a) => (
+          {promesas.map((p) => (
             <li
-              key={a.id}
+              key={p.id}
               className="grid gap-5 border-t border-line py-5 last:border-b md:grid-cols-[1fr_auto_14rem] md:items-center md:gap-8"
             >
               <div>
                 <p className="font-mono text-xs text-ink-soft">
-                  {a.id} · {a.productor}
+                  {p.id} · {p.productor}
                 </p>
-                <p className="mt-1 font-semibold">
-                  {t.data.acuerdos[a.indice].producto}
+                <p className="mt-1 text-sm">
+                  {t.granos[p.grano]} · {t.insumos.por(fmt.usd(p.monto))}
                 </p>
-                <p className="mt-1 text-sm text-ink-soft">
-                  {t.insumos.por(fmt.usd(a.monto), t.data.acuerdos[a.indice].vence)}
-                </p>
+                {p.estado === "vencida" ? (
+                  <p className="mt-1 text-sm text-warn">
+                    {t.insumos.recargo(
+                      fmt.ton(p.toneladas),
+                      fmt.ton(Math.round(p.toneladas * (1 + RECARGO) * 10) / 10),
+                    )}
+                  </p>
+                ) : null}
               </div>
               <div className="flex items-center gap-5 md:justify-end">
-                <p className="titular text-3xl">{fmt.ton(a.toneladasReservadas)}</p>
-                <Estado estado={a.estado} />
+                <p className="titular text-3xl">{fmt.ton(p.toneladas)}</p>
+                <Estado estado={p.estado} />
               </div>
-              <Fijado porcentaje={a.fijado} />
+              <Fijado porcentaje={p.fijado} />
             </li>
           ))}
         </ul>

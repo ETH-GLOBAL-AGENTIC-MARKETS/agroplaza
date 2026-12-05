@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { useMdUp, useMounted } from "./hooks";
 
 type NodoId = "productor" | "agente" | "insumos" | "silo" | "contrato" | "registro";
-type Chip = "pedido" | "acuerdo" | "firma" | "precio" | "motivo";
+type Chip = "cupo" | "motivo" | "venta" | "promesa" | "precio";
 
 const nodos: {
   id: NodoId;
@@ -43,14 +43,17 @@ interface Envio {
 
 const pasos: { tecnico: string; envios: Envio[] }[] = [
   {
-    tecnico: "chat → agent",
-    envios: [{ de: "productor", a: "agente", etiqueta: "pedido" }],
+    tecnico: "abrirCupo() · HCS",
+    envios: [
+      { de: "productor", a: "agente", etiqueta: "cupo" },
+      { de: "agente", a: "registro", etiqueta: "motivo", espera: 0.35 },
+    ],
   },
   {
-    tecnico: "crearAcuerdo() · aprobar()",
+    tecnico: "crearPromesa()",
     envios: [
-      { de: "agente", a: "contrato", etiqueta: "acuerdo" },
-      { de: "insumos", a: "contrato", etiqueta: "firma", espera: 0.35 },
+      { de: "insumos", a: "contrato", etiqueta: "venta" },
+      { de: "contrato", a: "productor", etiqueta: "promesa", espera: 0.4 },
     ],
   },
   {

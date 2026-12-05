@@ -3,33 +3,41 @@
 import { ArrowRight, Check } from "lucide-react";
 import { useState } from "react";
 import { useT } from "@/lib/i18n";
-import type { Acuerdo } from "@/lib/types";
+import type { Productor, Promesa } from "@/lib/types";
 import { Button } from "./ui";
 
 /**
- * Recording a grain delivery at the silo.
- * Shows how the tokens are split before confirming.
+ * Recording a grain delivery at any silo of the network.
+ * The silo sees every open promise for that producer, from any supplier,
+ * and how the tokens are split before confirming.
  * Today the confirmation stays on screen; the contract call plugs in here.
  */
-export function RegistrarEntrega({ acuerdos }: { acuerdos: Acuerdo[] }) {
+export function RegistrarEntrega({
+  productores,
+  promesas,
+}: {
+  productores: Productor[];
+  promesas: Promesa[];
+}) {
   const { t, fmt } = useT();
-  const [acuerdoId, setAcuerdoId] = useState(acuerdos[0]?.id ?? "");
+  const [productorId, setProductorId] = useState(productores[0]?.id ?? "");
   const [toneladas, setToneladas] = useState("");
   const [registrada, setRegistrada] = useState(false);
 
-  const acuerdo = acuerdos.find((a) => a.id === acuerdoId);
+  const abiertas = promesas.filter(
+    (p) => p.productor === productorId && p.estado !== "saldada",
+  );
   const entregado = Number(toneladas.replace(",", ".")) || 0;
-  const paraInsumos = acuerdo
-    ? Math.min(entregado, acuerdo.toneladasReservadas)
-    : 0;
-  const paraProductor = Math.max(entregado - paraInsumos, 0);
-  const faltante = acuerdo
-    ? Math.max(acuerdo.toneladasReservadas - entregado, 0)
-    : 0;
 
-  if (!acuerdo) {
-    return <p className="border-t border-line py-5 text-sm text-ink-soft">{t.silo.vacio}</p>;
-  }
+  // Promises are covered in order until the delivery runs out.
+  const reparto = abiertas.map((p, i) => {
+    const antes = abiertas.slice(0, i).reduce((suma, q) => suma + q.toneladas, 0);
+    const cubierto = Math.min(Math.max(entregado - antes, 0), p.toneladas);
+    return { promesa: p, cubierto: Math.round(cubierto * 10) / 10 };
+  });
+  const prometido = abiertas.reduce((suma, p) => suma + p.toneladas, 0);
+  const restante = Math.round(Math.max(entregado - prometido, 0) * 10) / 10;
+  const faltante = Math.max(Math.round((prometido - entregado) * 10) / 10, 0);
 
   return (
     <form
@@ -41,21 +49,21 @@ export function RegistrarEntrega({ acuerdos }: { acuerdos: Acuerdo[] }) {
     >
       <div className="space-y-5">
         <div>
-          <label htmlFor="acuerdo" className="etiqueta text-ink-soft">
-            {t.silo.acuerdo}
+          <label htmlFor="productor-entrega" className="etiqueta text-ink-soft">
+            {t.silo.productor}
           </label>
           <select
-            id="acuerdo"
-            value={acuerdoId}
+            id="productor-entrega"
+            value={productorId}
             onChange={(e) => {
-              setAcuerdoId(e.target.value);
+              setProductorId(e.target.value);
               setRegistrada(false);
             }}
             className="mt-2 min-h-11 w-full rounded-xl border border-line bg-surface px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            {acuerdos.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.id} · {a.productor} · {fmt.ton(a.toneladasReservadas)}
+            {productores.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.id} · {t.granos[p.grano]}
               </option>
             ))}
           </select>
@@ -97,18 +105,26 @@ export function RegistrarEntrega({ acuerdos }: { acuerdos: Acuerdo[] }) {
 
       <div>
         <p className="etiqueta text-ink-soft">{t.silo.reparto}</p>
-        <Reparto
-          destino={acuerdo.casaInsumos}
-          detalle={t.silo.reservado}
-          toneladas={fmt.ton(paraInsumos)}
-        />
-        <Reparto
-          destino={acuerdo.productor}
+        {abiertas.length === 0 ? (
+          <p className="mt-3 border-t border-line pt-4 text-sm text-ink-soft">
+            {t.silo.sinPromesas}
+          </p>
+        ) : null}
+        {reparto.map(({ promesa, cubierto }) => (
+          <Fila
+            key={promesa.id}
+            destino={promesa.casaInsumos}
+            detalle={`${t.silo.promesa(promesa.id)} · ${fmt.ton(promesa.toneladas)}`}
+            toneladas={fmt.ton(cubierto)}
+          />
+        ))}
+        <Fila
+          destino={productorId}
           detalle={t.silo.resto}
-          toneladas={fmt.ton(paraProductor)}
+          toneladas={fmt.ton(restante)}
         />
         {entregado > 0 && faltante > 0 ? (
-          <p className="border-t border-line pt-4 text-sm text-warn">
+          <p className="mt-4 border-t border-line pt-4 text-sm text-warn">
             {t.silo.falta(fmt.ton(faltante))}
           </p>
         ) : null}
@@ -117,7 +133,7 @@ export function RegistrarEntrega({ acuerdos }: { acuerdos: Acuerdo[] }) {
   );
 }
 
-function Reparto({
+function Fila({
   destino,
   detalle,
   toneladas,
@@ -127,7 +143,7 @@ function Reparto({
   toneladas: string;
 }) {
   return (
-    <div className="mt-4 flex items-center justify-between gap-5 border-t border-line pt-4 first-of-type:mt-3">
+    <div className="mt-3 flex items-center justify-between gap-5 border-t border-line pt-4">
       <div className="flex items-center gap-3">
         <ArrowRight className="size-4 shrink-0 text-accent" aria-hidden />
         <div>

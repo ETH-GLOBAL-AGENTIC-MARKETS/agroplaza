@@ -47,10 +47,24 @@ export function useT() {
 function buildFormatters(locale: string) {
   const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+  const dia = new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const mes = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
   return {
     num: (value: number) => num.format(value),
     usd: (value: number) => `US$ ${whole.format(value)}`,
     ton: (value: number) => `${num.format(value)} t`,
+    /** A ratio as a signed percentage: 0.031 becomes "+3.1%". */
+    pct: (ratio: number) =>
+      `${ratio >= 0 ? "+" : "−"}${num.format(Math.abs(Math.round(ratio * 1000) / 10))}%`,
+    /** A day, from an ISO date. */
+    fecha: (iso: string) => dia.format(new Date(`${iso}T00:00:00Z`)),
+    /** A short month name, from an ISO date. */
+    mes: (iso: string) => mes.format(new Date(`${iso}T00:00:00Z`)),
   };
 }
 

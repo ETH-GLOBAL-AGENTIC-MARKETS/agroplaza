@@ -1,40 +1,55 @@
 export type Grano = "soya" | "maiz" | "trigo";
 
-export type EstadoAcuerdo =
-  | "por-aprobar"
-  | "activo"
-  | "precio-fijado"
-  | "entregado"
-  | "saldo-pendiente";
+export type EstadoPromesa = "vigente" | "precio-fijado" | "saldada" | "vencida";
+
+/** One day of the price series. */
+export interface Punto {
+  /** ISO date, YYYY-MM-DD. */
+  fecha: string;
+  /** Chicago futures close, in US dollars per tonne. */
+  chicago: number;
+}
+
+export interface Mercado {
+  /** Date of the last close in the series. */
+  actualizado: string;
+  /** True when the series was just fetched; false when it is the bundled snapshot. */
+  vivo: boolean;
+  series: Record<Grano, Punto[]>;
+}
 
 export interface PrecioReferencia {
   grano: Grano;
-  /** US dollars per tonne. */
+  /** Reference price used by the agent, in US dollars per tonne. */
   precio: number;
-  fuente: string;
+  /** Chicago futures close, in US dollars per tonne. */
+  chicago: number;
+  /** Freight discount applied to get the reference price. */
+  flete: number;
+  /** Change against the previous close, in percent. */
   variacion: number;
 }
 
-export interface Acuerdo {
+export interface Productor {
+  id: string;
+  hectareas: number;
+  grano: Grano;
+  /** Seasons delivered in full on this network. */
+  cumplidas: number;
+}
+
+/** A harvest promise: tonnes a producer owes a supplier for a purchase. */
+export interface Promesa {
   id: string;
   productor: string;
   casaInsumos: string;
-  silo: string;
   /** Purchase value in US dollars. */
   monto: number;
   grano: Grano;
-  toneladasReservadas: number;
-  /** Share of the reserved grain whose price is already locked. */
+  toneladas: number;
+  /** Share of the promised grain whose price is already locked. */
   fijado: number;
-  estado: EstadoAcuerdo;
-}
-
-export interface Decision {
-  id: string;
-  tipo: "cotizacion" | "fijacion" | "espera" | "rechazo" | "precio";
-  /** HCS message or transaction identifier. */
-  registro: string;
-  requiereFirma?: boolean;
+  estado: EstadoPromesa;
 }
 
 export interface Movimiento {

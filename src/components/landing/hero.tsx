@@ -7,7 +7,7 @@ import { LangToggle } from "@/components/lang-toggle";
 import { LinkButton } from "@/components/ui";
 import { Wordmark } from "@/components/wordmark";
 import { useT } from "@/lib/i18n";
-import type { PrecioReferencia } from "@/lib/types";
+import { useMercado } from "@/lib/mercado";
 import { FieldCanvas } from "./field-canvas";
 import { useMounted } from "./hooks";
 
@@ -15,7 +15,8 @@ import { useMounted } from "./hooks";
  * Portada fija: el campo queda quieto en su lugar y el resto de la página
  * sube y lo cubre. Mientras eso pasa, el título se aleja y el campo se acerca.
  */
-export function Hero({ precios }: { precios: PrecioReferencia[] }) {
+export function Hero() {
+  const { precios } = useMercado();
   const mounted = useMounted();
   const { t, fmt } = useT();
   const { scrollY } = useScroll();
@@ -95,9 +96,9 @@ export function Hero({ precios }: { precios: PrecioReferencia[] }) {
               {t.granos[p.grano]}
               <span className="text-ink">{fmt.usd(p.precio)} / t</span>
               <span className={p.variacion >= 0 ? "text-ok" : "text-ink-soft"}>
-                {p.variacion >= 0 ? "▲" : "▼"} {Math.abs(p.variacion)}%
+                {p.variacion >= 0 ? "▲" : "▼"} {fmt.num(Math.abs(p.variacion))}%
               </span>
-              <span className="text-ink/40">{p.fuente}</span>
+              <span className="text-ink/40">CBOT</span>
             </span>
           ))}
         </div>

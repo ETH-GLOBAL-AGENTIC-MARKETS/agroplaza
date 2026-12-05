@@ -6,22 +6,21 @@ import { Badge } from "@/components/ui";
 import { site } from "@/lib/config";
 import { despliegues, sponsors, veredictos } from "@/lib/docs";
 import { useT } from "@/lib/i18n";
-import type { PrecioReferencia } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Calculadora } from "./calculadora";
 
 export const seccionesDocs = ["agente", "sponsors", "despliegue", "alcance"] as const;
 
 /** Technical docs: how the agent decides, what is used and what is deployed. */
-export function Docs({ precios }: { precios: PrecioReferencia[] }) {
+export function Docs() {
   const { t } = useT();
   const d = t.docs;
 
   return (
     <>
       <Banda id="agente">
-        <Partida etiqueta={d.index.agente} titulo={d.cotiza}>
-          <Calculadora precios={precios} />
+        <Partida etiqueta={d.index.agente} titulo={d.cupoTitle}>
+          <Calculadora />
         </Partida>
 
         <div className="mt-21">

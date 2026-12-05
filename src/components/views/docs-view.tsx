@@ -6,9 +6,8 @@ import { Docs, seccionesDocs } from "@/components/landing/docs";
 import { LangToggle } from "@/components/lang-toggle";
 import { Wordmark } from "@/components/wordmark";
 import { useT } from "@/lib/i18n";
-import type { PrecioReferencia } from "@/lib/types";
 
-export function DocsView({ precios }: { precios: PrecioReferencia[] }) {
+export function DocsView() {
   const { t } = useT();
 
   return (
@@ -48,7 +47,7 @@ export function DocsView({ precios }: { precios: PrecioReferencia[] }) {
         <h1 className="titular mt-3 text-5xl sm:text-6xl">{t.docs.title}</h1>
       </div>
 
-      <Docs precios={precios} />
+      <Docs />
     </div>
   );
 }
