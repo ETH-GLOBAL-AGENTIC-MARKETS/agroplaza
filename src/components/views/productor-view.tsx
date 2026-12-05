@@ -4,7 +4,8 @@ import { AgentChat } from "@/components/agent-chat";
 import { Estado, Fijado } from "@/components/estado";
 import { PageHeader, SectionTitle } from "@/components/ui";
 import { calcularCupo } from "@/lib/agent";
-import { getProductor, getPromesasDe, getSaldos } from "@/lib/data";
+import { OperarTokens } from "@/components/operar-tokens";
+import { getFondo, getProductor, getPromesasDe, getSaldos } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 import { useMercado } from "@/lib/mercado";
 
@@ -100,6 +101,18 @@ export function ProductorView() {
           </section>
         </div>
       </div>
+
+      <section aria-labelledby="cambiar" className="mt-21">
+        <SectionTitle id="cambiar">{t.tokens.cambiar}</SectionTitle>
+        <p className="mt-2 max-w-2xl text-sm text-ink-soft">{t.tokens.cambiarNota}</p>
+        <div className="mt-3">
+          <OperarTokens
+            saldos={saldos}
+            modo="cambiar"
+            fondo={getFondo().reduce((suma, b) => suma + b.dolares, 0)}
+          />
+        </div>
+      </section>
     </>
   );
 }

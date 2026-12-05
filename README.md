@@ -1,6 +1,6 @@
 # AgroPlaza
 
-Buy now, pay at harvest. An agent sets a credit line backed by a producer's harvest. The producer buys parts and inputs at any partner supplier, and the debt is written as a promise of grain. When the grain reaches a silo, each tonne becomes a token and the promised tokens move to the supplier on their own. The agent locks the price in tranches and records every decision, with its reason, on Hedera.
+Buy now, pay at harvest. An agent sets a credit line backed by a producer's harvest. The producer buys parts and inputs at any partner supplier, and the debt is written as a promise of grain. When the grain reaches a silo, each tonne becomes a token and the promised tokens move to the supplier on their own. The supplier swaps them for digital dollars against a fund kept by grain buyers. The agent locks the price in tranches and records every decision, with its reason, on Hedera.
 
 In Santa Cruz, Bolivia, this credit already exists: producers order at the start of the harvest and pay when they deliver it. AgroPlaza writes it into a contract so collection depends on no one.
 
@@ -29,6 +29,9 @@ Built at ETHGlobal Agentic Markets.
 2. **Purchase.** The producer buys at any partner supplier. The supplier enters only the amount; that creates a harvest promise.
 3. **Price lock.** During the season the agent locks the price in tranches and records the reason for each decision.
 4. **Delivery.** The producer delivers at any silo in the network. One token is minted per tonne and the contract splits them: the promised part to the supplier, the rest to the producer.
+5. **Swap.** Grain buyers keep digital dollars in a fund and bid the reference price. Whoever holds tokens swaps them there, or keeps them. The buyer returns the tokens to a silo and takes the grain.
+
+Silos take part as they operate today: they hold the grain and certify each delivery. A silo that also buys grain bids in the fund like any other buyer.
 
 There are two instruments. The **harvest promise** is a debt and exists before the harvest. The **grain token** is real grain and exists after delivery. Delivery turns one into the other. The full reasoning is in [`docs/full-cycle.md`](docs/full-cycle.md).
 
@@ -61,6 +64,7 @@ Grain prices in the app are real: one year of daily Chicago futures closes for s
 ```mermaid
 flowchart LR
   P[Producer] --> APP[AgroPlaza app]
+  B[Grain buyer] --> APP
   C[Input supplier] --> APP
   S[Silo] --> APP
   APP --> AG[Barter agent<br/>Hedera Agent Kit]
@@ -68,6 +72,7 @@ flowchart LR
   AG --> K[Barter contract<br/>EVM]
   AG --> H[Public record<br/>HCS]
   K --> T[Grain token<br/>HTS]
+  T <--> BF[Buyers' fund<br/>EVM + digital dollar]
   ENS[ENS names] -.-> APP
 ```
 
@@ -81,8 +86,8 @@ The agent proposes and executes within the caps written in the contract. Anythin
 
 | Product | Used for | Status |
 |---|---|---|
-| Smart Contract Service (EVM) | Barter contract: credit lines, promises, price locks, delivery and split | In progress |
-| Token Service (HTS) | Grain token: one unit per tonne stored in the silo | In progress |
+| Smart Contract Service (EVM) | Barter contract: credit lines, promises, price locks, delivery and split. Buyers' fund: swap of grain tokens for digital dollars | In progress |
+| Token Service (HTS) | Grain token: one unit per tonne stored in the silo. Test digital dollar for the fund | In progress |
 | Consensus Service (HCS) | Reference price and agent decisions, each with its reason | In progress |
 | Agent Kit | The agent acts within caps; large moves go back for a human signature | In progress |
 | x402 | Selling the reference price per query to other agents | Planned |
@@ -141,6 +146,8 @@ Every participant and the agent get a subname under the project name. The agent'
 |---|---|---|---|
 | Barter contract | EVM contract | Hedera testnet | Not deployed yet |
 | Soy token | HTS token | Hedera testnet | Not deployed yet |
+| Buyers' fund | EVM contract | Hedera testnet | Not deployed yet |
+| Test digital dollar | HTS token | Hedera testnet | Not deployed yet |
 | Price record | HCS topic | Hedera testnet | Not deployed yet |
 | Decision record | HCS topic | Hedera testnet | Not deployed yet |
 | Agent account | Account | Hedera testnet | Not deployed yet |
@@ -155,7 +162,7 @@ On deployment, put each identifier in `src/lib/docs.ts`: the docs page links it 
 | Grain prices: daily Chicago futures closes, in US dollars per tonne | The freight discount for soy is an estimate; corn and wheat use Chicago as is |
 | The lock rule runs on those real closes; every lock on the chart follows it | Yields per hectare are sample values, pending zone averages |
 | Barter contract, grain token and records on Hedera | The grain: nobody weighs soy, the silo confirms with a button |
-| A parts supplier with nearly 40 years in Santa Cruz as the first test site | Producers, promises and the agent's ledger are sample accounts |
+| A parts supplier with nearly 40 years in Santa Cruz as the first test site | Producers, buyers, promises and the agent's ledger are sample accounts |
 
 **One result worth stating.** Over the last twelve months of soy, the lock rule came out level with selling everything at harvest, about 0.1% below. The agent view shows that number as it is. The rule is not there to beat the market: it takes the decision of when to sell off the producer, with a rule anyone can read. What the project adds is credit that collects itself. The thresholds are parameters to tune against more seasons.
 
@@ -187,11 +194,12 @@ Open http://localhost:3000. Requires Node 20 or later.
 
 | Route | For |
 |---|---|
-| `/` | Home: how it works, real prices and the four actors |
+| `/` | Home: how it works, real prices and the five actors |
 | `/docs` | Technical docs: agent, sponsors, deployment and scope |
-| `/productor` | Producer: ask for a credit line, see promises and grain |
-| `/insumos` | Input supplier: record a sale, see promises in its favour |
-| `/silo` | Silo: record deliveries and see the split |
+| `/productor` | Producer: ask for a credit line, see promises and grain, swap tokens |
+| `/insumos` | Input supplier: record a sale, swap tokens, see promises in its favour |
+| `/silo` | Silo: record deliveries, see the split and the grain in custody |
+| `/comprador` | Grain buyer: the buyers' fund, the bid and grain withdrawal |
 | `/agente` | Agent: price chart, decisions, comparison, income and costs |
 
 The app opens in English. The EN / ES switch in the header changes every text to Spanish and the choice is remembered on the device.
@@ -204,13 +212,15 @@ The app opens in English. The EN / ES switch in the header changes every text to
 | `src/lib/agent.ts` | `pedirCupo`: the conversation with the agent |
 | `src/components/registrar-venta.tsx` | Creating the promise in the contract |
 | `src/components/registrar-entrega.tsx` | Recording the delivery in the contract |
-| `src/components/views/productor-view.tsx`, `insumos-view.tsx` | The `CUENTA` constant: the session account |
+| `src/components/operar-tokens.tsx` | Swapping tokens against the buyers' fund, and withdrawing grain |
+| `src/components/views/productor-view.tsx`, `insumos-view.tsx`, `comprador-view.tsx` | The `CUENTA` constant: the session account |
 
 ## Scope and next steps
 
 | Today | Next step |
 |---|---|
 | The supplier funds the credit, as it does today | A pool that buys promises, so suppliers are paid on the day of the sale |
+| Tokens swap for digital dollars at the reference price, against a buyers' fund | An open market on a Hedera exchange, with the agent keeping its price near the reference |
 | A grain token is worth what the silo actually holds | Partner silos signing each delivery with their own account |
 | A missed delivery rolls over with a surcharge | Harvest insurance that covers the promise when the weather fails |
 | Payments use a test digital dollar | Cash-out to bolivianos by QR |

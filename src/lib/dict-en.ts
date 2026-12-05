@@ -20,7 +20,12 @@ export const en = {
     silo: {
       label: "Silo",
       short: "Silo",
-      detail: "Records deliveries and mints the grain tokens.",
+      detail: "Holds the grain and certifies every delivery.",
+    },
+    comprador: {
+      label: "Buyer",
+      short: "Buyer",
+      detail: "Bids for grain tokens in digital dollars.",
     },
     agente: {
       label: "Agent",
@@ -43,7 +48,7 @@ export const en = {
 
   home: {
     howLabel: "How it works",
-    howTitle: "Four steps, one promise.",
+    howTitle: "Five steps, one promise.",
     marketLabel: "The market",
     marketTitle: "Real prices, every day.",
     techLabel: "Under the hood",
@@ -55,7 +60,7 @@ export const en = {
       { titulo: "Deployment", dato: "Contracts, tokens and topics" },
       { titulo: "Scope", dato: "What's real and what's next" },
     ],
-    actorsLabel: "One plaza, four seats",
+    actorsLabel: "One plaza, five seats",
     footerNote: "Hackathon · Hedera testnet · sample accounts, real prices",
     repo: "Repository",
     docsCta: "Technical docs",
@@ -69,12 +74,14 @@ export const en = {
       silo: { nombre: "Silo", rol: "Records the delivery" },
       contrato: { nombre: "Barter contract", rol: "Hedera · EVM + HTS" },
       registro: { nombre: "Public record", rol: "Hedera · HCS" },
+      fondo: { nombre: "Buyers' fund", rol: "Pays in digital dollars" },
     },
     pasos: [
       "The agent approves a credit line",
       "The producer buys on credit",
       "The agent locks the price",
       "The silo records, grain is split",
+      "Tokens swap for digital dollars",
     ],
     chips: {
       cupo: "Credit line",
@@ -82,6 +89,7 @@ export const en = {
       venta: "Sale",
       promesa: "Promise",
       precio: "Price locked",
+      dolares: "Digital dollars",
     },
   },
 
@@ -183,7 +191,7 @@ export const en = {
     ],
     sponsorsUso: [
       "Barter contract: credit lines, promises, price locks, delivery and split.",
-      "Grain token: one unit per tonne stored in the silo.",
+      "Grain token: one unit per tonne stored in the silo. Digital dollars for the buyers' fund.",
       "Reference price and agent decisions, each with its reason.",
       "The agent acts within caps; large moves go back for a human signature.",
       "Selling the reference price per query to other agents.",
@@ -193,6 +201,8 @@ export const en = {
     despliegues: [
       { componente: "Barter contract", tipo: "EVM contract" },
       { componente: "Soy token", tipo: "HTS token" },
+      { componente: "Buyers' fund", tipo: "EVM contract" },
+      { componente: "Test digital dollar", tipo: "HTS token" },
       { componente: "Price record", tipo: "HCS topic" },
       { componente: "Decision record", tipo: "HCS topic" },
       { componente: "Agent account", tipo: "Account" },
@@ -213,7 +223,7 @@ export const en = {
       },
       {
         real: "A parts supplier with nearly 40 years in Santa Cruz as the first test site.",
-        demo: "Producers, promises and the agent's ledger are sample accounts.",
+        demo: "Producers, buyers, promises and the agent's ledger are sample accounts.",
       },
     ],
     limites: [
@@ -228,6 +238,10 @@ export const en = {
       {
         hoy: "A missed delivery rolls over with a surcharge.",
         sigue: "Harvest insurance that covers the promise when the weather fails.",
+      },
+      {
+        hoy: "Tokens swap for digital dollars at the reference price, against a buyers' fund.",
+        sigue: "An open market on a Hedera exchange, with the agent keeping its price near the reference.",
       },
       {
         hoy: "Payments use a test digital dollar.",
@@ -256,7 +270,7 @@ export const en = {
     promesa: (monto: string, casa: string) => `${monto} purchase at ${casa}`,
     grano: "My grain",
     granoNota:
-      "Your grain shows up here once a silo records the delivery. The promised part goes to the supplier and the rest stays with you.",
+      "Your grain shows up here once a silo records the delivery. The promised part goes to the supplier and the rest stays with you: swap it for digital dollars or keep it.",
   },
 
   chat: {
@@ -288,7 +302,7 @@ export const en = {
       "The producer arrives with a credit line already approved. Enter the amount of the sale; the promise is created and settles itself on delivery.",
     prometido: "Grain promised to you",
     ventas: "Sales on credit",
-    recibido: "Grain received",
+    recibido: "Grain tokens held",
     vender: "Record a sale",
     productor: "Producer",
     monto: "Sale amount, in US$",
@@ -320,8 +334,47 @@ export const en = {
     falta: (t: string) =>
       `${t} short of what is promised. The balance stays open and the agent proposes how to cover it.`,
     sinPromesas: "No open promises: the whole delivery goes to the producer.",
-    precioHoy: "Today's buying price",
-    precioNota: "Anyone holding grain tokens can sell them to you at the reference price.",
+    custodia: "Grain in custody",
+    custodiaNota:
+      "One token in circulation for every tonne you hold. Whoever returns tokens withdraws the grain. A silo that also buys grain bids in the buyers' fund like any other buyer.",
+    enCirculacion: (n: string) => `${n} tokens in circulation`,
+  },
+
+  tokens: {
+    cambiar: "Swap grain for digital dollars",
+    cambiarNota:
+      "Grain buyers keep dollars deposited in a fund and bid the reference price. Swap your tokens there at any time, or keep them and wait.",
+    grano: "Grain",
+    toneladas: "Tonnes",
+    tienes: (t: string) => `You hold ${t}`,
+    recibes: "You receive",
+    alPrecio: (precio: string) => `At the reference price, ${precio} per tonne.`,
+    botonCambiar: "Swap for digital dollars",
+    hechoCambiar: "Swapped. The dollars are in your account.",
+    sinFondo: "The fund does not hold enough dollars for this amount.",
+    excede: "That is more than you hold.",
+    liberas: "The silo releases",
+    retirarNota: "The tokens are burned and the grain leaves the silo.",
+    botonRetirar: "Withdraw grain",
+    hechoRetirar: "Tokens burned. The silo releases the grain.",
+    sinSaldo: "No grain tokens yet. They show up once a silo records a delivery.",
+  },
+
+  comprador: {
+    eyebrow: "Grain buyer",
+    title: "Buy grain that is already in a silo",
+    intro:
+      "A crusher, an exporter or a silo that buys. Deposit digital dollars, bid the reference price, and every token you receive is a tonne you can withdraw.",
+    depositado: "Your deposit",
+    oferta: "Your bid for soy",
+    porTonelada: "/ t",
+    tenencia: "Grain tokens held",
+    fondo: "The buyers' fund",
+    fondoNota:
+      "Whoever holds grain tokens swaps them here for digital dollars, at the reference price. The dollars come from the buyers, who end up with the grain.",
+    total: "Total in the fund",
+    alcanza: (t: string) => `enough for ${t} of soy today`,
+    retirar: "Withdraw grain",
   },
 
   agente: {

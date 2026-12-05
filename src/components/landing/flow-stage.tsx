@@ -2,6 +2,7 @@
 
 import {
   Bot,
+  Coins,
   FileCheck2,
   ScrollText,
   Store,
@@ -15,8 +16,15 @@ import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useMdUp, useMounted } from "./hooks";
 
-type NodoId = "productor" | "agente" | "insumos" | "silo" | "contrato" | "registro";
-type Chip = "cupo" | "motivo" | "venta" | "promesa" | "precio";
+type NodoId =
+  | "productor"
+  | "agente"
+  | "insumos"
+  | "silo"
+  | "contrato"
+  | "registro"
+  | "fondo";
+type Chip = "cupo" | "motivo" | "venta" | "promesa" | "precio" | "dolares";
 
 const nodos: {
   id: NodoId;
@@ -24,12 +32,13 @@ const nodos: {
   /** Centre position, in percent: [desktop, phone]. */
   pos: [[number, number], [number, number]];
 }[] = [
-  { id: "productor", icono: Tractor, pos: [[15, 24], [25, 14]] },
-  { id: "agente", icono: Bot, pos: [[50, 24], [75, 14]] },
-  { id: "insumos", icono: Store, pos: [[85, 76], [75, 86]] },
-  { id: "silo", icono: Warehouse, pos: [[15, 76], [25, 86]] },
-  { id: "contrato", icono: FileCheck2, pos: [[50, 76], [25, 50]] },
-  { id: "registro", icono: ScrollText, pos: [[85, 24], [75, 50]] },
+  { id: "productor", icono: Tractor, pos: [[13, 24], [25, 10]] },
+  { id: "agente", icono: Bot, pos: [[38, 24], [75, 10]] },
+  { id: "registro", icono: ScrollText, pos: [[63, 24], [75, 36]] },
+  { id: "silo", icono: Warehouse, pos: [[13, 76], [25, 62]] },
+  { id: "contrato", icono: FileCheck2, pos: [[38, 76], [25, 36]] },
+  { id: "insumos", icono: Store, pos: [[63, 76], [75, 62]] },
+  { id: "fondo", icono: Coins, pos: [[88, 50], [75, 88]] },
 ];
 
 interface Envio {
@@ -71,6 +80,13 @@ const pasos: { tecnico: string; envios: Envio[] }[] = [
       { de: "contrato", a: "productor", etiqueta: 5.5, espera: 0.5 },
     ],
   },
+  {
+    tecnico: "cambiar() · HTS",
+    envios: [
+      { de: "insumos", a: "fondo", etiqueta: 9 },
+      { de: "fondo", a: "insumos", etiqueta: "dolares", espera: 0.9 },
+    ],
+  },
 ];
 
 /** Every connection in the system, for the background lines. */
@@ -81,6 +97,7 @@ const conexiones: [NodoId, NodoId][] = [
   ["agente", "registro"],
   ["silo", "contrato"],
   ["contrato", "productor"],
+  ["insumos", "fondo"],
 ];
 
 /** Seconds a label takes to cross from one participant to another. */
@@ -130,7 +147,7 @@ export function FlowStage() {
   const vista = mdUp ? 0 : 1;
   const centro = (id: NodoId) => nodos.find((n) => n.id === id)!.pos[vista];
   /** Half width and half height of a participant, in percent of the stage. */
-  const [medioAncho, medioAlto] = mdUp ? [12.5, 10] : [22, 6.5];
+  const [medioAncho, medioAlto] = mdUp ? [11.5, 10] : [22, 6.5];
   /** Visible stretch between two participants: edge to edge. */
   const tramo = (de: NodoId, a: NodoId) => {
     const [x1, y1] = centro(de);
@@ -246,7 +263,7 @@ export function FlowStage() {
             <div
               key={nodo.id}
               className={cn(
-                "absolute flex w-[42%] -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-2xl border bg-canvas p-3 transition-[border-color,box-shadow] duration-500 ease-soft md:w-[23%] md:p-4",
+                "absolute flex w-[42%] -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-2xl border bg-canvas p-3 transition-[border-color,box-shadow] duration-500 ease-soft md:w-[22%] md:p-4",
                 activo
                   ? "border-accent shadow-[0_0_32px_-6px_rgba(253,144,0,0.55)]"
                   : "border-line",
@@ -275,7 +292,7 @@ export function FlowStage() {
       </div>
 
       {/* Steps */}
-      <ol className="mt-3 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="mt-3 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
         {pasos.map((p, i) => {
           const activo = i === paso;
           return (

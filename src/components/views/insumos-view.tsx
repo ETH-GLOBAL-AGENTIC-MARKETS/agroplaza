@@ -1,10 +1,11 @@
 "use client";
 
 import { Estado, Fijado } from "@/components/estado";
+import { OperarTokens } from "@/components/operar-tokens";
 import { RegistrarVenta } from "@/components/registrar-venta";
 import { PageHeader, SectionTitle } from "@/components/ui";
 import { RECARGO } from "@/lib/agent";
-import { getProductores, getPromesas, getSaldos } from "@/lib/data";
+import { getFondo, getProductores, getPromesas, getSaldos } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 
 /** Demo supplier account. */
@@ -38,6 +39,18 @@ export function InsumosView() {
         <SectionTitle id="vender">{t.insumos.vender}</SectionTitle>
         <div className="mt-3">
           <RegistrarVenta productores={getProductores()} promesas={todas} />
+        </div>
+      </section>
+
+      <section aria-labelledby="cambiar" className="mb-21">
+        <SectionTitle id="cambiar">{t.tokens.cambiar}</SectionTitle>
+        <p className="mt-2 max-w-2xl text-sm text-ink-soft">{t.tokens.cambiarNota}</p>
+        <div className="mt-3">
+          <OperarTokens
+            saldos={saldos}
+            modo="cambiar"
+            fondo={getFondo().reduce((suma, b) => suma + b.dolares, 0)}
+          />
         </div>
       </section>
 

@@ -6,7 +6,7 @@
  * call these functions. Prices are not here: they are real and come from
  * `mercado.ts`. Display texts for the sample rows live in `dict.ts`.
  */
-import type { Movimiento, Productor, Promesa, SaldoToken } from "./types";
+import type { Comprador, Grano, Movimiento, Productor, Promesa, SaldoToken } from "./types";
 
 export const esDemo = true;
 
@@ -70,12 +70,19 @@ const libro: Movimiento[] = [
 ];
 
 const saldos: Record<string, SaldoToken[]> = {
-  "productor-001": [{ grano: "soya", toneladas: 0 }],
+  "productor-001": [{ grano: "soya", toneladas: 4.5 }],
   rima: [
     { grano: "soya", toneladas: 0 },
     { grano: "maiz", toneladas: 5.2 },
   ],
+  "aceitera-01": [{ grano: "soya", toneladas: 12.4 }],
 };
+
+/** The buyers' fund: digital dollars deposited to buy grain tokens. */
+const fondo: Comprador[] = [
+  { id: "aceitera-01", dolares: 25000 },
+  { id: "exportador-02", dolares: 15000 },
+];
 
 export const getProductores = () => productores;
 export const getProductor = (id: string) =>
@@ -85,3 +92,13 @@ export const getPromesasDe = (productor: string) =>
   promesas.filter((p) => p.productor === productor);
 export const getLibro = () => libro;
 export const getSaldos = (cuenta: string) => saldos[cuenta] ?? [];
+export const getFondo = () => fondo;
+/** Grain held by the silos: one tonne for every token in circulation. */
+export const getCustodia = (): SaldoToken[] => {
+  const total = new Map<Grano, number>();
+  for (const s of Object.values(saldos).flat())
+    total.set(s.grano, (total.get(s.grano) ?? 0) + s.toneladas);
+  return [...total]
+    .filter(([, toneladas]) => toneladas > 0)
+    .map(([grano, toneladas]) => ({ grano, toneladas: Math.round(toneladas * 10) / 10 }));
+};

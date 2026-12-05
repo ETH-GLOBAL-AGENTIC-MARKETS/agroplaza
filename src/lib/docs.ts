@@ -32,6 +32,8 @@ export const despliegues: {
 }[] = [
   { red: "Hedera testnet", id: null, explorador: "contract" },
   { red: "Hedera testnet", id: null, explorador: "token" },
+  { red: "Hedera testnet", id: null, explorador: "contract" },
+  { red: "Hedera testnet", id: null, explorador: "token" },
   { red: "Hedera testnet", id: null, explorador: "topic" },
   { red: "Hedera testnet", id: null, explorador: "topic" },
   { red: "Hedera testnet", id: null, explorador: "account" },

@@ -58,6 +58,12 @@ export interface Movimiento {
   monto: number;
 }
 
+/** A grain buyer and the digital dollars it holds in the buyers' fund. */
+export interface Comprador {
+  id: string;
+  dolares: number;
+}
+
 export interface SaldoToken {
   grano: Grano;
   toneladas: number;

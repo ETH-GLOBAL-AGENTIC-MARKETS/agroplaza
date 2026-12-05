@@ -24,22 +24,41 @@ AgroPlaza is not a grain tokeniser. Tokenising is the last step. What it does is
 |---|---|---|
 | **Producer** | Asks for a credit line, buys, delivers grain | — |
 | **Input supplier** | Gives the credit, in goods, as it does today | It does not publish its stock |
-| **Silo** | Receives the grain, certifies quantity and quality, mints the tokens | It is not the bank |
+| **Silo** | Receives the grain, holds it and certifies quantity and quality. Its record of a delivery is what mints the tokens | It is not the bank, and it does not have to buy the grain |
 | **Agent** | Assesses the producer, sets the line, locks the price, applies surcharges | It does not have the last word on large amounts |
 | **Wallet layer** | Sign-in, signatures, producer identity, sponsored network fees | It gives no credit and mints no tokens |
-| **Grain buyer** | Buys the tokens: the silo itself, a crusher, an exporter | — |
+| **Grain buyer** | A crusher, an exporter or a silo that buys. Deposits digital dollars in the buyers' fund and receives grain tokens | It gives no credit |
 
 ### Is the silo the bank?
 
 No. In Brazil, where this model moves a large share of farm inputs, the input supplier gives the credit: it hands over the goods and receives a promise of grain. Since the supplier wants cash and not grain, it assigns that promise to a grain buyer, who pays it.
 
-In AgroPlaza the silo does two things: it certifies what was delivered, and it can buy the tokens, which is how the supplier ends up with cash.
+In AgroPlaza the silo does what silos in Santa Cruz already do: it holds the grain and certifies what was delivered. The cash comes from the grain buyers, through the buyers' fund described below.
 
-### Where does the liquidity come from?
+### How silos operate in Santa Cruz
 
-Today, from the input supplier, exactly as it works now. No pool is needed.
+Both models exist, depending on who owns the silo.
 
-A pool is the next phase *(proposal)*: investors, who may be silos, crushers or third parties, buy promises at a discount so the supplier is paid on the day of the sale instead of at harvest.
+- **Silos that buy.** Crushers and trading companies run their own collection centres and buy the grain they receive: [FINO](https://ibce.org.bo/noticias-detalle.php?idNot=448), [IASA](https://www.iasa-sa.com/contacto/), [Nutrioil](https://nutrioil.com.bo/nutrioil-agribusiness/).
+- **Silos that store for a fee.** [EMAPA](https://www.agendaminera.com/actualidad/sociedad/emapa-firma-convenio-para-facilitar-a-productores-de-santa-cruz-el-acceso-a-su-planta-de-almacenamiento-de-granos-en-san-pedro/) gives producers access to its plant at its current rates. [Incer](https://incersrl.com/) does both: it buys and sells, and offers cleaning, drying and storage.
+
+Which model is more common, and what storage and drying cost, was not found in public sources. AgroPlaza works with both: every silo holds and certifies, and a silo that also buys takes part as a grain buyer.
+
+### Where does the money come from?
+
+There are two moments.
+
+**The credit**, before the harvest, comes from the input supplier, exactly as it works now.
+
+**The cash**, after delivery, comes from the grain buyers. They are the ones who were going to pay for the grain anyway.
+
+- Buyers deposit digital dollars in a **buyers' fund** and bid the reference price.
+- Whoever holds grain tokens swaps them there for digital dollars at any time. The supplier does not negotiate with anyone and does not depend on a single silo.
+- The buyer ends up with the tokens. Returning them to a silo releases the grain, and the tokens are burned.
+
+That last step is what gives the token its value: one token can always be turned into one tonne at a silo.
+
+The next phase *(proposal)* is an open market on a Hedera exchange, with the agent keeping its price near the reference. A second pool, where investors buy promises at a discount so the supplier is paid on the day of the sale, is further out.
 
 ## What backs the producer
 
@@ -95,7 +114,8 @@ The code is in [`src/lib/agent.ts`](../src/lib/agent.ts), function `calcularCupo
 | 4 | During the season, the agent locks the price in tranches | Agent | Locks recorded, with their reason |
 | 5 | Delivers the grain at any silo in the network | Producer, silo | Grain tokens are minted |
 | 6 | The promised part goes to the supplier, the rest to the producer | Contract | Automatic split; the promise is settled |
-| 7 | Each party keeps its tokens or sells them | All | Sale at the reference price |
+| 7 | Each party swaps its tokens for digital dollars, or keeps them | Supplier, producer | Swap against the buyers' fund, at the reference price |
+| 8 | The buyer returns tokens to a silo and takes the grain | Buyer, silo | Tokens are burned |
 
 ## How the agent locks the price
 
@@ -107,7 +127,7 @@ The rule runs on real Chicago closes:
 
 The code is in [`src/lib/agent.ts`](../src/lib/agent.ts), function `fijaciones`. Every lock shown on the price chart follows this rule on the real series.
 
-**What the comparison shows.** The agent view compares the average of the locked closes with the average close from March to May, the harvest months. On the last twelve months of soy, the rule came out level with selling at harvest: about 0.1% below. The app shows that number as it is. The rule is a first version; the thresholds are parameters to tune against more seasons of data.
+**What the comparison shows.** The agent view compares the average of the locked closes with the average close from March to May, the harvest months. On the last twelve months of soy, the rule came out level with selling at harvest: about 0.1% below. The app shows that number as it is. The rule is not there to beat the market: it takes the decision of when to sell off the producer, with a rule anyone can read. The thresholds are parameters to tune against more seasons of data.
 
 ## If the producer does not deliver
 
@@ -156,9 +176,12 @@ Insurance is on the roadmap. A promise can carry a flag saying it is insured, so
 | Price locks in tranches | ✔ | |
 | Delivery at any silo in the network | ✔ | |
 | Grain tokens and automatic split | ✔ | |
+| Swap of tokens for digital dollars, against a buyers' fund | ✔ | |
+| Withdrawal of grain by returning tokens | ✔ | |
 | Surcharge on a missed delivery | ✔ | |
 | Price chart with real data | ✔ | |
-| Liquidity pool that buys promises | | ✔ |
+| Open market for the token on a Hedera exchange | | ✔ |
+| Pool that buys promises | | ✔ |
 | Harvest insurance | | ✔ |
 | Cash-out to bolivianos by QR | | ✔ |
 | Supplier catalogue and stock | | ✔ |
@@ -167,7 +190,7 @@ Insurance is on the roadmap. A promise can carry a flag saying it is insured, so
 
 1. When a supplier gives credit at the start of the harvest, what is signed: a note, a contract, nothing?
 2. What happens today to a client who does not pay at the end of the harvest?
-3. Would silos hold grain in favour of a third party? Do they do it today?
+3. Would silos hold grain in favour of a third party? Do they do it today, and what do they charge for storage?
 4. What price closes a soy sale at a grain elevator in Santa Cruz?
 5. Which discounts does the silo apply for moisture and quality?
 6. Are harvest contractors paid in grain or in cash?

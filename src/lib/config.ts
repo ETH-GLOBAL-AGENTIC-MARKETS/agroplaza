@@ -11,6 +11,7 @@ export const roles = [
   { key: "productor", href: "/productor" },
   { key: "insumos", href: "/insumos" },
   { key: "silo", href: "/silo" },
+  { key: "comprador", href: "/comprador" },
   { key: "agente", href: "/agente" },
 ] as const;
 

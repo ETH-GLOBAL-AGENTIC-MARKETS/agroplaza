@@ -22,7 +22,12 @@ export const es: Dict = {
     silo: {
       label: "Silo",
       short: "Silo",
-      detail: "Registra entregas y emite los tokens de grano.",
+      detail: "Guarda el grano y certifica cada entrega.",
+    },
+    comprador: {
+      label: "Comprador",
+      short: "Comprador",
+      detail: "Ofrece dólares digitales por tokens de grano.",
     },
     agente: {
       label: "Agente",
@@ -45,7 +50,7 @@ export const es: Dict = {
 
   home: {
     howLabel: "Cómo funciona",
-    howTitle: "Cuatro pasos, una sola promesa.",
+    howTitle: "Cinco pasos, una sola promesa.",
     marketLabel: "El mercado",
     marketTitle: "Precios reales, todos los días.",
     techLabel: "Lo técnico",
@@ -57,7 +62,7 @@ export const es: Dict = {
       { titulo: "Despliegue", dato: "Contratos, tokens y registros" },
       { titulo: "Alcance", dato: "Qué es real y qué sigue" },
     ],
-    actorsLabel: "Una plaza, cuatro lugares",
+    actorsLabel: "Una plaza, cinco lugares",
     footerNote: "Hackathon · red de pruebas de Hedera · cuentas de ejemplo, precios reales",
     repo: "Repositorio",
     docsCta: "Documentación técnica",
@@ -71,12 +76,14 @@ export const es: Dict = {
       silo: { nombre: "Silo", rol: "Registra la entrega" },
       contrato: { nombre: "Contrato de canje", rol: "Hedera · EVM + HTS" },
       registro: { nombre: "Registro público", rol: "Hedera · HCS" },
+      fondo: { nombre: "Fondo de compradores", rol: "Paga en dólares digitales" },
     },
     pasos: [
       "El agente aprueba un cupo",
       "El productor compra a crédito",
       "El agente fija el precio",
       "El silo registra y se reparte",
+      "Los tokens se cambian por dólares",
     ],
     chips: {
       cupo: "Cupo",
@@ -84,6 +91,7 @@ export const es: Dict = {
       venta: "Venta",
       promesa: "Promesa",
       precio: "Precio fijado",
+      dolares: "Dólares digitales",
     },
   },
 
@@ -186,7 +194,7 @@ export const es: Dict = {
     ],
     sponsorsUso: [
       "Contrato de canje: cupos, promesas, fijación de precio, entrega y reparto.",
-      "Token de grano: una unidad por tonelada guardada en el silo.",
+      "Token de grano: una unidad por tonelada guardada en el silo. Dólares digitales para el fondo de compradores.",
       "Precio de referencia y decisiones del agente, con su motivo.",
       "El agente ejecuta dentro de topes; lo grande vuelve para firma humana.",
       "Venta del precio de referencia por consulta a otros agentes.",
@@ -196,6 +204,8 @@ export const es: Dict = {
     despliegues: [
       { componente: "Contrato de canje", tipo: "Contrato EVM" },
       { componente: "Token de soya", tipo: "Token HTS" },
+      { componente: "Fondo de compradores", tipo: "Contrato EVM" },
+      { componente: "Dólar digital de prueba", tipo: "Token HTS" },
       { componente: "Registro de precios", tipo: "Tema HCS" },
       { componente: "Registro de decisiones", tipo: "Tema HCS" },
       { componente: "Cuenta del agente", tipo: "Cuenta" },
@@ -216,7 +226,7 @@ export const es: Dict = {
       },
       {
         real: "Una casa de repuestos con casi 40 años en Santa Cruz como primer lugar de prueba.",
-        demo: "Productores, promesas y el libro del agente son cuentas de ejemplo.",
+        demo: "Productores, compradores, promesas y el libro del agente son cuentas de ejemplo.",
       },
     ],
     limites: [
@@ -231,6 +241,10 @@ export const es: Dict = {
       {
         hoy: "Una entrega incumplida pasa al siguiente ciclo con recargo.",
         sigue: "Seguro de cosecha que cubre la promesa cuando el clima falla.",
+      },
+      {
+        hoy: "Los tokens se cambian por dólares digitales al precio de referencia, contra un fondo de compradores.",
+        sigue: "Un mercado abierto en un exchange de Hedera, con el agente manteniendo su precio cerca del de referencia.",
       },
       {
         hoy: "Los pagos son en un dólar digital de prueba.",
@@ -259,7 +273,7 @@ export const es: Dict = {
     promesa: (monto: string, casa: string) => `Compra de ${monto} en ${casa}`,
     grano: "Mi grano",
     granoNota:
-      "Tu grano aparece acá cuando un silo registra la entrega. Lo prometido pasa a la casa de insumos y el resto queda para ti.",
+      "Tu grano aparece acá cuando un silo registra la entrega. Lo prometido pasa a la casa de insumos y el resto queda para ti: cámbialo por dólares digitales o guárdalo.",
   },
 
   chat: {
@@ -291,7 +305,7 @@ export const es: Dict = {
       "El productor llega con su cupo ya aprobado. Cargas el monto de la venta; la promesa se crea y se salda sola en la entrega.",
     prometido: "Grano prometido a tu favor",
     ventas: "Ventas a crédito",
-    recibido: "Grano recibido",
+    recibido: "Tokens de grano en tu poder",
     vender: "Cargar una venta",
     productor: "Productor",
     monto: "Monto de la venta, en US$",
@@ -323,8 +337,47 @@ export const es: Dict = {
     falta: (t: string) =>
       `Faltan ${t} para cubrir lo prometido. El saldo queda abierto y el agente propone cómo cubrirlo.`,
     sinPromesas: "No hay promesas abiertas: toda la entrega va al productor.",
-    precioHoy: "Precio de compra de hoy",
-    precioNota: "Quien tiene tokens de grano puede vendértelos al precio de referencia.",
+    custodia: "Grano en custodia",
+    custodiaNota:
+      "Un token en circulación por cada tonelada que guardas. Quien devuelve tokens retira el grano. Un silo que además compra grano ofrece en el fondo de compradores, como cualquier otro comprador.",
+    enCirculacion: (n: string) => `${n} tokens en circulación`,
+  },
+
+  tokens: {
+    cambiar: "Cambiar grano por dólares digitales",
+    cambiarNota:
+      "Los compradores de grano dejan dólares depositados en un fondo y ofrecen el precio de referencia. Cambia tus tokens ahí cuando quieras, o guárdalos y espera.",
+    grano: "Grano",
+    toneladas: "Toneladas",
+    tienes: (t: string) => `Tienes ${t}`,
+    recibes: "Recibes",
+    alPrecio: (precio: string) => `Al precio de referencia, ${precio} por tonelada.`,
+    botonCambiar: "Cambiar por dólares digitales",
+    hechoCambiar: "Cambio hecho. Los dólares están en tu cuenta.",
+    sinFondo: "El fondo no tiene dólares suficientes para este monto.",
+    excede: "Es más de lo que tienes.",
+    liberas: "El silo entrega",
+    retirarNota: "Los tokens se queman y el grano sale del silo.",
+    botonRetirar: "Retirar grano",
+    hechoRetirar: "Tokens quemados. El silo entrega el grano.",
+    sinSaldo: "Todavía no tienes tokens de grano. Aparecen cuando un silo registra una entrega.",
+  },
+
+  comprador: {
+    eyebrow: "Comprador de grano",
+    title: "Compra grano que ya está en un silo",
+    intro:
+      "Una aceitera, un exportador o un silo que compra. Deposita dólares digitales, ofrece el precio de referencia, y cada token que recibes es una tonelada que puedes retirar.",
+    depositado: "Tu depósito",
+    oferta: "Tu oferta por la soya",
+    porTonelada: "/ t",
+    tenencia: "Tokens de grano en tu poder",
+    fondo: "El fondo de compradores",
+    fondoNota:
+      "Quien tiene tokens de grano los cambia acá por dólares digitales, al precio de referencia. Los dólares los ponen los compradores, que se quedan con el grano.",
+    total: "Total en el fondo",
+    alcanza: (t: string) => `alcanza para ${t} de soya hoy`,
+    retirar: "Retirar grano",
   },
 
   agente: {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, Store, Tractor, Warehouse } from "lucide-react";
+import { Bot, Coins, Store, Tractor, Warehouse } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -14,6 +14,7 @@ const icons = {
   productor: Tractor,
   insumos: Store,
   silo: Warehouse,
+  comprador: Coins,
   agente: Bot,
 } as const;
 
@@ -71,7 +72,7 @@ export function AppShell({
 
       <nav
         aria-label="Views"
-        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-line bg-canvas/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-canvas/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
       >
         {roles.map((role) => {
           const active = pathname.startsWith(role.href);
