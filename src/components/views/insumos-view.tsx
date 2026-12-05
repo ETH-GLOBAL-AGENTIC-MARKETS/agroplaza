@@ -3,8 +3,8 @@
 import { Estado, Fijado } from "@/components/estado";
 import { OperarTokens } from "@/components/operar-tokens";
 import { RegistrarVenta } from "@/components/registrar-venta";
+import { ResolverVencida } from "@/components/resolver-vencida";
 import { PageHeader, SectionTitle } from "@/components/ui";
-import { RECARGO } from "@/lib/agent";
 import { getFondo, getProductores, getPromesas, getSaldos } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 
@@ -69,14 +69,7 @@ export function InsumosView() {
                 <p className="mt-1 text-sm">
                   {t.granos[p.grano]} · {t.insumos.por(fmt.usd(p.monto))}
                 </p>
-                {p.estado === "vencida" ? (
-                  <p className="mt-1 text-sm text-warn">
-                    {t.insumos.recargo(
-                      fmt.ton(p.toneladas),
-                      fmt.ton(Math.round(p.toneladas * (1 + RECARGO) * 10) / 10),
-                    )}
-                  </p>
-                ) : null}
+                {p.estado === "vencida" ? <ResolverVencida promesa={p} /> : null}
               </div>
               <div className="flex items-center gap-5 md:justify-end">
                 <p className="titular text-3xl">{fmt.ton(p.toneladas)}</p>

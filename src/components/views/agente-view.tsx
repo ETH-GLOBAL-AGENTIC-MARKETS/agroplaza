@@ -3,7 +3,7 @@
 import { PenLine } from "lucide-react";
 import { PriceChart } from "@/components/price-chart";
 import { Badge, PageHeader, SectionTitle } from "@/components/ui";
-import { RECARGO, comparar, fijaciones, lecturaDeHoy } from "@/lib/agent";
+import { comparar, fijaciones, lecturaDeHoy } from "@/lib/agent";
 import { getLibro, getPromesas } from "@/lib/data";
 import { useT } from "@/lib/i18n";
 import { useMercado } from "@/lib/mercado";
@@ -72,11 +72,8 @@ export function AgenteView() {
             cuando: "",
             tipo: "recargo" as const,
             titulo: a.recargoTitulo(vencida.id),
-            motivo: a.recargoMotivo(
-              fmt.ton(vencida.toneladas),
-              fmt.ton(Math.round(vencida.toneladas * (1 + RECARGO) * 10) / 10),
-              Math.round(RECARGO * 100),
-            ),
+            motivo: a.recargoMotivo(fmt.ton(vencida.toneladas), vencida.casaInsumos),
+            firma: true,
           },
         ]
       : []),

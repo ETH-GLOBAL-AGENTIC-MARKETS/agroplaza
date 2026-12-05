@@ -47,8 +47,8 @@ line in dollars   = line in tonnes × reference price ÷ (1 + margin)
 | LOCKS | The close is 3% or more above its 20-day average | Locks the price for a quarter of the promised grain |
 | WAITS | The close is under that mark, or it locked less than 30 days ago | Does not lock. Records the reason |
 | ASKS TO SIGN | The line is above the cap written in the contract | Prepares the transaction and waits for a person |
-| SURCHARGES | A promise is past due with no delivery | Rolls it to the next harvest cycle with more tonnes owed |
-| REJECTS | A promise is past due, or the harvest is fully pledged | Opens no new credit until it is settled |
+| PROPOSES | A promise is past due, or the delivery fell short | Proposes rolling the balance to the next campaign. The supplier decides the terms and signs |
+| REJECTS | The harvest is fully pledged, or a past-due promise has no terms agreed yet | Opens no new line on its own. Every supplier sees the open balance |
 
 ## Real prices
 
@@ -222,7 +222,7 @@ The app opens in English. The EN / ES switch in the header changes every text to
 | The supplier funds the credit, as it does today | A pool that buys promises, so suppliers are paid on the day of the sale |
 | Tokens swap for digital dollars at the reference price, against a buyers' fund | An open market on a Hedera exchange, with the agent keeping its price near the reference |
 | A grain token is worth what the silo actually holds | Partner silos signing each delivery with their own account |
-| A missed delivery rolls over with a surcharge | Harvest insurance that covers the promise when the weather fails |
+| A missed delivery rolls to the next campaign, on terms the supplier decides | Harvest insurance that covers the promise when the weather fails |
 | Payments use a test digital dollar | Cash-out to bolivianos by QR |
 
 ## How we used AI
