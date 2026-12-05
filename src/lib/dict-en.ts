@@ -355,9 +355,9 @@ export const en = {
     recargoTitulo: (id: string) => `Rolled promise ${id} to the next cycle`,
     recargoMotivo: (de: string, a: string, pct: number) =>
       `The due date passed with no delivery. ${de} become ${a} (${pct}% surcharge). No new credit until it is settled.`,
-    comparacion: "The rule against selling at harvest",
+    comparacion: "The lock rule, measured",
     comparacionNota:
-      "Soy, last twelve months of Chicago closes. Average of the closes the rule locked, against the average close from March to May.",
+      "Soy, last twelve months of Chicago closes. Average of the closes the rule locked, against the average close from March to May. The rule is not there to beat the market: it takes the decision of when to sell off the producer, with a rule anyone can read.",
     sinAgente: "Selling everything at harvest",
     conAgente: (n: number) => `Locking in ${n} tranches`,
     porTonelada: "per tonne",

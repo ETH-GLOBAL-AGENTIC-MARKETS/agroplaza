@@ -358,9 +358,9 @@ export const es: Dict = {
     recargoTitulo: (id: string) => `Pasé la promesa ${id} al siguiente ciclo`,
     recargoMotivo: (de: string, a: string, pct: number) =>
       `Venció sin entrega. ${de} pasan a ser ${a} (recargo de ${pct}%). No hay cupo nuevo hasta saldarla.`,
-    comparacion: "La regla contra vender en cosecha",
+    comparacion: "La regla de fijación, medida",
     comparacionNota:
-      "Soya, últimos doce meses de cierres de Chicago. Promedio de los cierres en que la regla fijó, contra el promedio de marzo a mayo.",
+      "Soya, últimos doce meses de cierres de Chicago. Promedio de los cierres en que la regla fijó, contra el promedio de marzo a mayo. La regla no está para ganarle al mercado: le saca al productor la decisión de cuándo vender, con una regla que cualquiera puede leer.",
     sinAgente: "Vendiendo todo en cosecha",
     conAgente: (n: number) => `Fijando en ${n} tramos`,
     porTonelada: "por tonelada",

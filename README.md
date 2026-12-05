@@ -93,7 +93,7 @@ The agent proposes and executes within the caps written in the contract. Anythin
 |---|---|
 | Credit line formula | [`src/lib/agent.ts`](src/lib/agent.ts), `calcularCupo` |
 | Lock rule on the real series | [`src/lib/agent.ts`](src/lib/agent.ts), `fijaciones` |
-| Rule against selling at harvest | [`src/lib/agent.ts`](src/lib/agent.ts), `comparar` |
+| The lock rule measured against selling at harvest | [`src/lib/agent.ts`](src/lib/agent.ts), `comparar` |
 | Price source and conversion | [`src/app/api/precios/route.ts`](src/app/api/precios/route.ts), [`src/lib/precios.ts`](src/lib/precios.ts) |
 | Contract and record reads | [`src/lib/data.ts`](src/lib/data.ts) |
 | Deployed identifiers | [`src/lib/docs.ts`](src/lib/docs.ts) |
@@ -157,7 +157,7 @@ On deployment, put each identifier in `src/lib/docs.ts`: the docs page links it 
 | Barter contract, grain token and records on Hedera | The grain: nobody weighs soy, the silo confirms with a button |
 | A parts supplier with nearly 40 years in Santa Cruz as the first test site | Producers, promises and the agent's ledger are sample accounts |
 
-**One result worth stating.** Over the last twelve months of soy, the lock rule came out level with selling everything at harvest, about 0.1% below. The agent view shows that number as it is. The rule is a first version and its thresholds are parameters to tune against more seasons.
+**One result worth stating.** Over the last twelve months of soy, the lock rule came out level with selling everything at harvest, about 0.1% below. The agent view shows that number as it is. The rule is not there to beat the market: it takes the decision of when to sell off the producer, with a rule anyone can read. What the project adds is credit that collects itself. The thresholds are parameters to tune against more seasons.
 
 ## Repository layout
 
