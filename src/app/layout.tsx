@@ -20,7 +20,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: `${site.name} — Inputs today, paid with the harvest`,
+    default: `${site.name} — Buy now, pay at harvest`,
     template: `%s · ${site.name}`,
   },
   description:

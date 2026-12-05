@@ -5,7 +5,7 @@
 
 const en = {
   site: {
-    tagline: "Inputs today, paid with the harvest",
+    tagline: "Buy now, pay at harvest",
     home: "home",
     demo: "Demo",
     langSwitch: "Cambiar a español",
@@ -37,9 +37,9 @@ const en = {
   granos: { soya: "Soy", maiz: "Corn", trigo: "Wheat" },
 
   hero: {
-    eyebrow: "Grain-for-inputs barter — Bolivia",
-    line1: "Inputs today.",
-    line2: "The harvest pays.",
+    eyebrow: "Farm parts and inputs, paid in grain — Bolivia",
+    line1: "Buy now.",
+    line2: "Pay at harvest.",
     body: "Take the part when you need it. An agent works out how much grain backs it, and payment settles itself on delivery day.",
     cta: "Talk to the agent",
     how: "How it works",
@@ -401,7 +401,7 @@ export type Dict = typeof en;
 
 const es: Dict = {
   site: {
-    tagline: "Insumos hoy, se pagan con la cosecha",
+    tagline: "Compra hoy, paga con la cosecha",
     home: "inicio",
     demo: "Demo",
     langSwitch: "Switch to English",
@@ -433,9 +433,9 @@ const es: Dict = {
   granos: { soya: "Soya", maiz: "Maíz", trigo: "Trigo" },
 
   hero: {
-    eyebrow: "Canje de insumos por grano — Bolivia",
-    line1: "Insumos hoy.",
-    line2: "Paga la cosecha.",
+    eyebrow: "Repuestos e insumos, pagados en grano — Bolivia",
+    line1: "Compra hoy.",
+    line2: "Paga con la cosecha.",
     body: "Te llevas el repuesto cuando lo necesitas. Un agente calcula cuánto grano lo respalda y el pago se hace solo el día de la entrega.",
     cta: "Hablar con el agente",
     how: "Cómo funciona",
