@@ -294,6 +294,13 @@ export const en = {
     documentoInvalido: "That doesn't look like an ID or tax number. Digits only, please.",
     verificando: "Checking the public debt registry…",
     placeholderDoc: "ID or tax number",
+    sinRespuesta:
+      "The registry did not answer. I don't approve without an answer: send me your number again.",
+    rechazoDeuda:
+      "Not approved. The public registry shows a debt in execution or written off under that number, so I can't open a credit line.",
+    asfiDeuda: "Credit check not passed",
+    asfiDeudaNota:
+      "The rule has no exceptions: a debt in the ASFI public registry means no line. Once the registry shows it settled, ask again. Sample result: the number is not stored and never goes on the public record.",
     asfiOk: "Credit check passed",
     asfiNota:
       "No debts in execution or written off in ASFI's public registry. Sample result: the number is not stored and never goes on the public record.",

@@ -163,7 +163,7 @@ On deployment, put each identifier in `src/lib/docs.ts`: the docs page links it 
 | The lock rule runs on those real closes; every lock on the chart follows it | Yields per hectare are sample values, pending zone averages |
 | Barter contract, grain token and records on Hedera | The grain: nobody weighs soy, the silo confirms with a button |
 | A parts supplier with nearly 40 years in Santa Cruz as the first test site | Producers, buyers, promises and the agent's ledger are sample accounts |
-| | The credit check in the chat returns a sample result; the query to the registry is not connected |
+| | The credit check in the chat returns a sample result; the query to the registry is not connected. To see each outcome, a number ending in 999 comes back with a debt and one ending in 000 gets no answer |
 
 **One result worth stating.** Over the last twelve months of soy, the lock rule came out level with selling everything at harvest, about 0.1% below. The agent view shows that number as it is. The rule is not there to beat the market: it secures what the supplier collects. The debt is fixed in tonnes on the day of the sale, so each lock fixes what a quarter of that grain will be worth in dollars, with a rule anyone can read. What the project adds is credit that collects itself. The thresholds are parameters to tune against more seasons.
 

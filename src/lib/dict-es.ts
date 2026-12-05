@@ -297,6 +297,13 @@ export const es: Dict = {
     documentoInvalido: "Eso no parece un carnet ni un NIT. Solo números, por favor.",
     verificando: "Consultando el registro público de deudas…",
     placeholderDoc: "Carnet o NIT",
+    sinRespuesta:
+      "El registro no respondió. Sin respuesta no apruebo: envíame tu número otra vez.",
+    rechazoDeuda:
+      "No aprobado. El registro público muestra una deuda en ejecución o castigada con ese número, así que no puedo abrir un cupo.",
+    asfiDeuda: "Consulta de crédito no aprobada",
+    asfiDeudaNota:
+      "La regla no tiene excepciones: una deuda en el registro público de la ASFI significa que no hay cupo. Cuando el registro la muestre saldada, vuelve a pedirlo. Resultado de ejemplo: el número no se guarda y nunca va al registro público.",
     asfiOk: "Consulta de crédito aprobada",
     asfiNota:
       "Sin deudas en ejecución ni castigadas en el registro público de la ASFI. Resultado de ejemplo: el número no se guarda y nunca va al registro público.",

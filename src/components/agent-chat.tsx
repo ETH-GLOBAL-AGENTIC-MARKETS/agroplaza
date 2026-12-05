@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowUp, Check, ShieldCheck } from "lucide-react";
+import { ArrowUp, Check, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { pedirCupo, type Cupo } from "@/lib/agent";
+import { consultarCredito, pedirCupo, type Cupo } from "@/lib/agent";
 import { useT } from "@/lib/i18n";
 import { useMercado } from "@/lib/mercado";
 import type { Productor, Promesa } from "@/lib/types";
@@ -13,7 +13,11 @@ import { Button } from "./ui";
 /** A message keeps its data, not its text, so it follows the language. */
 type Mensaje =
   | { id: number; de: "productor"; texto: string }
-  | { id: number; de: "agente"; clase: "saludo" | "faltan" | "documento" | "documento-invalido" }
+  | {
+      id: number;
+      de: "agente";
+      clase: "saludo" | "faltan" | "documento" | "documento-invalido" | "sin-respuesta" | "deuda";
+    }
   | { id: number; de: "agente"; clase: "cupo"; cupo: Cupo };
 
 /** Shows only the last three digits: the document number is never kept. */
@@ -22,8 +26,9 @@ const ocultar = (documento: string) => `••••• ${documento.slice(-3)}`;
 /**
  * The producer asks for a credit line. The agent works out the sum, asks for
  * the document number to check the public registry of debts in execution,
- * and answers with the line. The check is a sample result today; the real
- * query plugs into `enviar`. The number is used once and not stored.
+ * and answers with the line, or with no line when the registry shows a debt.
+ * The check is a sample result today (`consultarCredito`). The number is
+ * used once and not stored.
  */
 export function AgentChat({
   perfil,
@@ -67,14 +72,24 @@ export function AgentChat({
         },
       ]);
       setPensando(true);
-      await new Promise((resolve) => setTimeout(resolve, 900));
+      const consulta = valido ? await consultarCredito(documento) : null;
       setMensajes((prev) => [
         ...prev,
-        valido
+        consulta === "limpio"
           ? { id: siguienteId.current++, de: "agente", clase: "cupo", cupo: enEspera }
-          : { id: siguienteId.current++, de: "agente", clase: "documento-invalido" },
+          : {
+              id: siguienteId.current++,
+              de: "agente",
+              clase:
+                consulta === "con-deuda"
+                  ? "deuda"
+                  : consulta === "sin-respuesta"
+                    ? "sin-respuesta"
+                    : "documento-invalido",
+            },
       ]);
-      if (valido) setEnEspera(null);
+      // A clean answer or a debt closes the request; anything else asks again.
+      if (consulta === "limpio" || consulta === "con-deuda") setEnEspera(null);
       setPensando(false);
       return;
     }
@@ -106,6 +121,8 @@ export function AgentChat({
     if (m.clase !== "cupo") {
       if (m.clase === "documento") return t.chat.pideDocumento;
       if (m.clase === "documento-invalido") return t.chat.documentoInvalido;
+      if (m.clase === "sin-respuesta") return t.chat.sinRespuesta;
+      if (m.clase === "deuda") return t.chat.rechazoDeuda;
       return m.clase === "saludo" ? t.chat.greeting : t.chat.faltan;
     }
     if (m.cupo.bloqueado) return t.chat.bloqueado;
@@ -152,6 +169,20 @@ export function AgentChat({
               >
                 {textoDe(m)}
               </p>
+
+              {m.de === "agente" && m.clase === "deuda" ? (
+                <div className="rounded-2xl border border-line p-4">
+                  <p className="flex items-start gap-2 text-sm">
+                    <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warn" aria-hidden />
+                    <span>
+                      <span className="block font-semibold">{t.chat.asfiDeuda}</span>
+                      <span className="mt-0.5 block text-xs text-ink-soft">
+                        {t.chat.asfiDeudaNota}
+                      </span>
+                    </span>
+                  </p>
+                </div>
+              ) : null}
 
               {m.de === "agente" && m.clase === "cupo" && m.cupo.toneladas > 0 ? (
                 <div className="rounded-2xl border border-line p-4">

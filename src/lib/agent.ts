@@ -126,6 +126,23 @@ export async function pedirCupo(
   };
 }
 
+export type ConsultaCredito = "limpio" | "con-deuda" | "sin-respuesta";
+
+/**
+ * The credit check against the public registry of debts in execution.
+ * Sample result today: a number ending in 999 comes back with a debt, one
+ * ending in 000 gets no answer, any other is clean. The real query replaces
+ * this function and must run on the server, so the number goes nowhere else.
+ * The rule on top of it does not change: only an explicit clean answer lets
+ * the line go ahead.
+ */
+export async function consultarCredito(documento: string): Promise<ConsultaCredito> {
+  await new Promise((resolve) => setTimeout(resolve, 900));
+  if (documento.endsWith("999")) return "con-deuda";
+  if (documento.endsWith("000")) return "sin-respuesta";
+  return "limpio";
+}
+
 /** Days of the moving average the agent compares against. */
 export const VENTANA = 20;
 /** How far above that average a close must be for the agent to lock a tranche. */
