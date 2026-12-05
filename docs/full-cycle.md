@@ -117,7 +117,20 @@ The code is in [`src/lib/agent.ts`](../src/lib/agent.ts), function `calcularCupo
 | 7 | Each party swaps its tokens for digital dollars, or keeps them | Supplier, producer | Swap against the buyers' fund, at the reference price |
 | 8 | The buyer returns tokens to a silo and takes the grain | Buyer, silo | Tokens are burned |
 
+## What the producer owes
+
+*(decision by the team)*
+
+The debt is written in grain, not in dollars. On the day of the sale the agent turns the amount into tonnes at the reference price, plus the margin, and that number does not change afterwards.
+
+- A US$ 3,000 purchase with soy at US$ 372 becomes a promise of 9 tonnes: 8.06 to cover the amount, and the margin on top.
+- On delivery the supplier receives the 9 tonnes, whatever the price is that day.
+- The producer knows from the first day exactly how much grain is owed. The supplier carries the price risk, up or down, and the margin is what it charges for the credit.
+- There is no interest during the season. A surcharge applies only when a delivery is missed or falls short; see below.
+
 ## How the agent locks the price
+
+Because the tonnes are fixed, a price lock fixes what that grain will be worth in dollars. It secures what the supplier collects.
 
 The rule runs on real Chicago closes:
 
@@ -127,7 +140,7 @@ The rule runs on real Chicago closes:
 
 The code is in [`src/lib/agent.ts`](../src/lib/agent.ts), function `fijaciones`. Every lock shown on the price chart follows this rule on the real series.
 
-**What the comparison shows.** The agent view compares the average of the locked closes with the average close from March to May, the harvest months. On the last twelve months of soy, the rule came out level with selling at harvest: about 0.1% below. The app shows that number as it is. The rule is not there to beat the market: it takes the decision of when to sell off the producer, with a rule anyone can read. The thresholds are parameters to tune against more seasons of data.
+**What the comparison shows.** The agent view compares the average of the locked closes with the average close from March to May, the harvest months. On the last twelve months of soy, the rule came out level with selling at harvest: about 0.1% below. The app shows that number as it is. The rule is not there to beat the market: it secures what the supplier collects. The debt is fixed in tonnes on the day of the sale, so each lock fixes what a quarter of that grain will be worth in dollars, with a rule anyone can read. The thresholds are parameters to tune against more seasons of data.
 
 ## If the producer does not deliver
 

@@ -414,7 +414,7 @@ export const en = {
       `The due date passed with no delivery. ${de} become ${a} (${pct}% surcharge). No new credit until it is settled.`,
     comparacion: "The lock rule, measured",
     comparacionNota:
-      "Soy, last twelve months of Chicago closes. Average of the closes the rule locked, against the average close from March to May. The rule is not there to beat the market: it takes the decision of when to sell off the producer, with a rule anyone can read.",
+      "Soy, last twelve months of Chicago closes. Average of the closes the rule locked, against the average close from March to May. The rule is not there to beat the market: it secures what the supplier collects. The debt is fixed in tonnes on the day of the sale, so each lock fixes what a quarter of that grain will be worth in dollars, with a rule anyone can read.",
     sinAgente: "Selling everything at harvest",
     conAgente: (n: number) => `Locking in ${n} tranches`,
     porTonelada: "per tonne",

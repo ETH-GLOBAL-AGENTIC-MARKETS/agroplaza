@@ -27,7 +27,7 @@ Built at ETHGlobal Agentic Markets.
 
 1. **Credit line.** The producer tells the agent how many hectares they farm and which crop. The agent sets a line in tonnes and explains the sum.
 2. **Purchase.** The producer buys at any partner supplier. The supplier enters only the amount; that creates a harvest promise.
-3. **Price lock.** During the season the agent locks the price in tranches and records the reason for each decision.
+3. **Price lock.** The debt is fixed in tonnes on the day of the sale. During the season the agent locks, in tranches, the dollar price of that grain, so the supplier knows what it will collect. Each decision is recorded with its reason.
 4. **Delivery.** The producer delivers at any silo in the network. One token is minted per tonne and the contract splits them: the promised part to the supplier, the rest to the producer.
 5. **Swap.** Grain buyers keep digital dollars in a fund and bid the reference price. Whoever holds tokens swaps them there, or keeps them. The buyer returns the tokens to a silo and takes the grain.
 
@@ -164,7 +164,7 @@ On deployment, put each identifier in `src/lib/docs.ts`: the docs page links it 
 | Barter contract, grain token and records on Hedera | The grain: nobody weighs soy, the silo confirms with a button |
 | A parts supplier with nearly 40 years in Santa Cruz as the first test site | Producers, buyers, promises and the agent's ledger are sample accounts |
 
-**One result worth stating.** Over the last twelve months of soy, the lock rule came out level with selling everything at harvest, about 0.1% below. The agent view shows that number as it is. The rule is not there to beat the market: it takes the decision of when to sell off the producer, with a rule anyone can read. What the project adds is credit that collects itself. The thresholds are parameters to tune against more seasons.
+**One result worth stating.** Over the last twelve months of soy, the lock rule came out level with selling everything at harvest, about 0.1% below. The agent view shows that number as it is. The rule is not there to beat the market: it secures what the supplier collects. The debt is fixed in tonnes on the day of the sale, so each lock fixes what a quarter of that grain will be worth in dollars, with a rule anyone can read. What the project adds is credit that collects itself. The thresholds are parameters to tune against more seasons.
 
 ## Repository layout
 

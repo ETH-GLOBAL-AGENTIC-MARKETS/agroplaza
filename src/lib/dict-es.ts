@@ -417,7 +417,7 @@ export const es: Dict = {
       `Venció sin entrega. ${de} pasan a ser ${a} (recargo de ${pct}%). No hay cupo nuevo hasta saldarla.`,
     comparacion: "La regla de fijación, medida",
     comparacionNota:
-      "Soya, últimos doce meses de cierres de Chicago. Promedio de los cierres en que la regla fijó, contra el promedio de marzo a mayo. La regla no está para ganarle al mercado: le saca al productor la decisión de cuándo vender, con una regla que cualquiera puede leer.",
+      "Soya, últimos doce meses de cierres de Chicago. Promedio de los cierres en que la regla fijó, contra el promedio de marzo a mayo. La regla no está para ganarle al mercado: asegura el cobro de la casa de insumos. La deuda queda fija en toneladas el día de la venta, así que cada fijación asegura cuántos dólares va a valer un cuarto de ese grano, con una regla que cualquiera puede leer.",
     sinAgente: "Vendiendo todo en cosecha",
     conAgente: (n: number) => `Fijando en ${n} tramos`,
     porTonelada: "por tonelada",
