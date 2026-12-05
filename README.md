@@ -10,7 +10,7 @@ Built at ETHGlobal Agentic Markets.
 |---|---|
 | Repository | https://github.com/ETH-GLOBAL-AGENTIC-MARKETS/agroplaza |
 | How the whole cycle works | [`docs/full-cycle.md`](docs/full-cycle.md) |
-| Live app | Not published yet |
+| Live app | https://agroplaza.vercel.app |
 | Demo video | Not published yet |
 | Barter contract | Not deployed yet |
 | Example transaction | Not deployed yet |
@@ -136,7 +136,7 @@ Every participant and the agent get a subname under the project name. The agent'
 | ENS improves the agent's identity or discoverability | To be completed |
 | Names registered on Sepolia or Mainnet that resolve | To be completed |
 | Functional demo, no hard-coded values | To be completed |
-| Link to a working live demo | Not published yet |
+| Link to a working live demo | https://agroplaza.vercel.app |
 
 ---
 
