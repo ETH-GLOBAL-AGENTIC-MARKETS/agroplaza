@@ -14,7 +14,6 @@ Built at ETHGlobal Agentic Markets, for Hedera's **Smartest DeFi Agent** prize.
 | Agent account | [`0.0.11754502`](https://hashscan.io/testnet/account/0.0.11754502) |
 | A decision the agent executed | [settling a past-due credit](https://hashscan.io/testnet/transaction/0x3acdd76becbf734af3fb40189deeee949811cc2d80b172252183386d06cd8303) |
 | Live app | https://agroplaza.vercel.app |
-| Demo video | Not published yet |
 
 ## The problem
 
@@ -136,7 +135,6 @@ Outcomes: `ejecuta` (done), `recorta` (granted less), `rechaza`, `pide-firma` (w
 |---|---|
 | An AI agent that decides on and executes at least one DeFi action on Hedera testnet | Credit origination, settlement of a past-due credit, price publication, cession and swap are contract calls signed by the agent account [`0.0.11754502`](https://hashscan.io/testnet/account/0.0.11754502); see its transactions and the [example above](https://hashscan.io/testnet/transaction/0x3acdd76becbf734af3fb40189deeee949811cc2d80b172252183386d06cd8303) |
 | README: setup, architecture, how the agent decides | This document |
-| Demo video of five minutes or less | Not published yet |
 | *Extra:* reacts to live data | Chicago futures closes fetched on every run, and the live state of the contract. When the market feed fails the agent is told so and may not publish a price |
 | *Extra:* guardrails such as spending limits or human approval | Three layers, above. The treasury pattern Hedera suggests: the agent proposes, the owner signs, the contract executes |
 | *Extra:* useful decision audit trail on HCS | One topic per desk, every decision and every blocked attempt, with reasons and figures |
