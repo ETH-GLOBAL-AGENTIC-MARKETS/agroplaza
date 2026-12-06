@@ -678,6 +678,14 @@ export const es: Dict = {
     invalido: "Escribe un monto y un plazo en días, los dos mayores que cero.",
     esperando: "La decisión aparecerá acá cuando preguntes.",
     sinDecision: "El agente no devolvió una decisión.",
+    ahora: {
+      titulo: "¿Y ahora?",
+      abierto:
+        "El crédito ya está abierto: el agente lo registró en tu contrato y no tienes que firmar nada. Míralo en Créditos; ahí registras lo que el cliente vaya pagando, en grano o en efectivo.",
+      firma:
+        "Falta tu firma. Es más de lo que el agente puede dar solo, así que quedó como propuesta: revísala en Hoy y apruébala o recházala con tu wallet.",
+      nada: "No se abrió ningún crédito. Puedes evaluar otro pedido.",
+    },
     irFirmar: "Ir a firmar",
     verCreditos: "Ver en Créditos",
     otro: "Evaluar otro",

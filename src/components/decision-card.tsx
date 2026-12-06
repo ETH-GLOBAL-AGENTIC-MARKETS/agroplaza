@@ -121,7 +121,17 @@ export function DecisionCard({
 
   const motivo = conNombres(lang === "en" && decision.motivoEn ? decision.motivoEn : decision.motivo);
   const largoTexto = motivo.length > 230;
-  const datos = Object.entries(decision.datos ?? {}).filter(([, v]) => typeof v === "number");
+  // The agent's own figures, without the ones already shown above and without
+  // the same number under two names (it often sends both "pedido" and "solicitado").
+  const vistos = new Set<string>();
+  const datos = Object.entries(decision.datos ?? {}).filter(([clave, v]) => {
+    if (typeof v !== "number") return false;
+    if (/^(monto|plazo|grano)[_ ]?(usd|dias|kg)?$/i.test(clave)) return false;
+    const igual = `${/usd|precio|capital/i.test(clave) ? "usd" : "n"}:${v}`;
+    if (vistos.has(igual)) return false;
+    vistos.add(igual);
+    return true;
+  });
   const hayDetalle = completa && (decision.condiciones || datos.length > 0);
 
   return (

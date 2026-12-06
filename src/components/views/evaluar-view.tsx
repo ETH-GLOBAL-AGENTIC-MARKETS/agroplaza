@@ -313,6 +313,12 @@ export function EvaluarView() {
                   ))}
                 </ul>
               )}
+              {respuesta.decisiones.length > 0 ? (
+                <p className="rounded-xl border border-line bg-wash px-4 py-3 text-sm">
+                  <span className="font-semibold">{a.ahora.titulo} </span>
+                  {pideFirma ? a.ahora.firma : otorgado ? a.ahora.abierto : a.ahora.nada}
+                </p>
+              ) : null}
               <div className="flex flex-wrap gap-3">
                 {pideFirma ? (
                   <LinkButton href="/today#firmas" variant="primary">

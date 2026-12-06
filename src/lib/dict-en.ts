@@ -673,6 +673,14 @@ export const en = {
     invalido: "Enter an amount and a term in days, both above zero.",
     esperando: "The decision will appear here when you ask.",
     sinDecision: "The agent did not return a decision.",
+    ahora: {
+      titulo: "What now?",
+      abierto:
+        "The credit is already open: the agent recorded it in your contract and there is nothing for you to sign. See it in Credits; that is where you record what the client pays, in grain or in cash.",
+      firma:
+        "Your signature is needed. It is more than the agent may grant alone, so it was left as a proposal: review it in Today and approve or reject it with your wallet.",
+      nada: "No credit was opened. You can evaluate another request.",
+    },
     irFirmar: "Go sign",
     verCreditos: "See in Credits",
     otro: "Evaluate another",
