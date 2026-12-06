@@ -15,7 +15,7 @@ import {
   Vacio,
 } from "@/components/panel";
 import { Recorrido } from "@/components/recorrido";
-import { Button, PageHeader, SectionTitle, Superficie } from "@/components/ui";
+import { Button, LinkButton, PageHeader, SectionTitle, Superficie } from "@/components/ui";
 import type { Decision, EstadoChain, Grano, PropuestaChain } from "@/lib/chain/types";
 import { enlaces } from "@/lib/config";
 import {
@@ -41,6 +41,8 @@ export function HoyView() {
   const decisiones = useDecisiones();
   const firma = useFirma();
   const a = t.hoy;
+  // What the owner just signed: stays on screen after the proposal leaves the pending list.
+  const [resuelta, setResuelta] = useState<Resuelta | null>(null);
 
   const c = estado
     ? cifras(estado, ahora, (g) => precioReferencia(estado, g, precios))
@@ -59,6 +61,29 @@ export function HoyView() {
 
       <Recorrido estado={estado} decisiones={decisiones.datos} puede={firma.puede} />
 
+      {resuelta ? (
+        <Superficie className="mb-4 border-ok/40">
+          <p className="font-semibold">
+            {resuelta.accion === "rechazar"
+              ? a.hecho.rechazada
+              : resuelta.funcion === "abrirPromesa"
+                ? a.hecho.credito
+                : a.hecho.caja}
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            {resuelta.accion === "aprobar" ? (
+              <LinkButton
+                href={resuelta.funcion === "abrirPromesa" ? "/creditos" : "/caja"}
+                variant="primary"
+              >
+                {resuelta.funcion === "abrirPromesa" ? a.hecho.verCredito : a.hecho.verCaja}
+              </LinkButton>
+            ) : null}
+            {resuelta.tx ? <Enlace href={enlaces.tx(resuelta.tx)}>{t.decision.comprobante}</Enlace> : null}
+          </div>
+        </Superficie>
+      ) : null}
+
       {estado && pendientes.length > 0 ? (
         <section id="firmas" aria-labelledby="firmas-t" className="mb-4 scroll-mt-24">
           <SectionTitle id="firmas-t" className="mb-2">
@@ -66,7 +91,15 @@ export function HoyView() {
           </SectionTitle>
           <ul className="space-y-3">
             {pendientes.map((p) => (
-              <Firma key={p.id} propuesta={p} estado={estado} alTerminar={() => recargar(true)} />
+              <Firma
+                key={p.id}
+                propuesta={p}
+                estado={estado}
+                alTerminar={async (hecho) => {
+                  setResuelta(hecho);
+                  await recargar(true);
+                }}
+              />
             ))}
           </ul>
           <PedirBilletera />
@@ -113,6 +146,12 @@ export function HoyView() {
 }
 
 /** One proposal waiting for the supplier: what it is, the facts that matter, Approve and Reject. */
+interface Resuelta {
+  accion: "aprobar" | "rechazar";
+  funcion: PropuestaChain["funcion"];
+  tx?: string;
+}
+
 function Firma({
   propuesta,
   estado,
@@ -120,7 +159,7 @@ function Firma({
 }: {
   propuesta: PropuestaChain;
   estado: EstadoChain;
-  alTerminar: () => Promise<void>;
+  alTerminar: (hecho: Resuelta) => Promise<void>;
 }) {
   const { t, fmt } = useT();
   const { puede, mesa, textoError } = useFirma();
@@ -198,7 +237,7 @@ function Firma({
     try {
       const tx = await (accion === "aprobar" ? aprobar : rechazar)(mesa, propuesta.id);
       setAviso({ ok: true, texto: accion === "aprobar" ? a.aprobada : a.rechazada, tx });
-      await alTerminar();
+      await alTerminar({ accion, funcion: propuesta.funcion, tx });
     } catch (falla) {
       setAviso({ ok: false, texto: textoError(falla) });
     } finally {
