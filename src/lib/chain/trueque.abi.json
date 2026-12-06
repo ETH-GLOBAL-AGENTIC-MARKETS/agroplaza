@@ -1,0 +1,1734 @@
+[
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "agente_",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "constructor"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "titular",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint8",
+        "name": "grano",
+        "type": "uint8"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "kg",
+        "type": "uint64"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "usd",
+        "type": "uint64"
+      }
+    ],
+    "name": "Canje",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "bytes32",
+        "name": "cliente",
+        "type": "bytes32"
+      },
+      {
+        "indexed": false,
+        "internalType": "bool",
+        "name": "bloqueado",
+        "type": "bool"
+      }
+    ],
+    "name": "ClienteBloqueado",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "bytes32",
+        "name": "cliente",
+        "type": "bytes32"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "capacidadKg",
+        "type": "uint64"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint8",
+        "name": "cumplidas",
+        "type": "uint8"
+      }
+    ],
+    "name": "ClienteFijado",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "comprador",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "usd",
+        "type": "uint64"
+      }
+    ],
+    "name": "Deposito",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "bytes32",
+        "name": "cliente",
+        "type": "bytes32"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint8",
+        "name": "grano",
+        "type": "uint8"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "kg",
+        "type": "uint64"
+      }
+    ],
+    "name": "Entrega",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "cuenta",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint8",
+        "name": "grano",
+        "type": "uint8"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "kg",
+        "type": "uint64"
+      }
+    ],
+    "name": "GranoRetirado",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "comprador",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "kg",
+        "type": "uint64"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "precioUsd",
+        "type": "uint64"
+      }
+    ],
+    "name": "PrecioFijado",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint8",
+        "name": "grano",
+        "type": "uint8"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "usd",
+        "type": "uint64"
+      }
+    ],
+    "name": "PrecioPublicado",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "internalType": "bytes32",
+        "name": "cliente",
+        "type": "bytes32"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint8",
+        "name": "grano",
+        "type": "uint8"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "kg",
+        "type": "uint64"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "montoUsd",
+        "type": "uint64"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "vence",
+        "type": "uint64"
+      }
+    ],
+    "name": "PromesaAbierta",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "hija",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "faltanteKg",
+        "type": "uint64"
+      },
+      {
+        "indexed": false,
+        "internalType": "bool",
+        "name": "bloqueado",
+        "type": "bool"
+      }
+    ],
+    "name": "PromesaArrastrada",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "comprador",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "kg",
+        "type": "uint64"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "usd",
+        "type": "uint64"
+      }
+    ],
+    "name": "PromesaCedida",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "faltanteKg",
+        "type": "uint64"
+      }
+    ],
+    "name": "PromesaIncumplida",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "PromesaSaldada",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "bytes4",
+        "name": "selector",
+        "type": "bytes4"
+      }
+    ],
+    "name": "PropuestaCreada",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "bool",
+        "name": "aprobada",
+        "type": "bool"
+      }
+    ],
+    "name": "PropuestaResuelta",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "cuenta",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint8",
+        "name": "grano",
+        "type": "uint8"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "kg",
+        "type": "uint64"
+      }
+    ],
+    "name": "RetiroTokens",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "cuenta",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "usd",
+        "type": "uint64"
+      }
+    ],
+    "name": "RetiroUsd",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint8",
+        "name": "tipo",
+        "type": "uint8"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "token",
+        "type": "address"
+      }
+    ],
+    "name": "TokenCreado",
+    "type": "event"
+  },
+  {
+    "inputs": [],
+    "name": "DIAS_TEMPRANO_MAX",
+    "outputs": [
+      {
+        "internalType": "uint32",
+        "name": "",
+        "type": "uint32"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "DOLAR",
+    "outputs": [
+      {
+        "internalType": "uint8",
+        "name": "",
+        "type": "uint8"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "MARGEN_MAX",
+    "outputs": [
+      {
+        "internalType": "uint16",
+        "name": "",
+        "type": "uint16"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "MARGEN_MIN",
+    "outputs": [
+      {
+        "internalType": "uint16",
+        "name": "",
+        "type": "uint16"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "MAX_ARRASTRES",
+    "outputs": [
+      {
+        "internalType": "uint8",
+        "name": "",
+        "type": "uint8"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "PLAZO_MAX",
+    "outputs": [
+      {
+        "internalType": "uint64",
+        "name": "",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "RECARGO_MAX",
+    "outputs": [
+      {
+        "internalType": "uint16",
+        "name": "",
+        "type": "uint16"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "UMBRAL_MAX",
+    "outputs": [
+      {
+        "internalType": "uint16",
+        "name": "",
+        "type": "uint16"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "UMBRAL_MIN",
+    "outputs": [
+      {
+        "internalType": "uint16",
+        "name": "",
+        "type": "uint16"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "VIGENCIA_PRECIO",
+    "outputs": [
+      {
+        "internalType": "uint64",
+        "name": "",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "cliente",
+        "type": "bytes32"
+      }
+    ],
+    "name": "abiertoDe",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "kg",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "cliente",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "uint8",
+        "name": "grano",
+        "type": "uint8"
+      },
+      {
+        "internalType": "uint64",
+        "name": "montoUsd",
+        "type": "uint64"
+      },
+      {
+        "internalType": "uint64",
+        "name": "vence",
+        "type": "uint64"
+      },
+      {
+        "components": [
+          {
+            "internalType": "uint16",
+            "name": "margenBps",
+            "type": "uint16"
+          },
+          {
+            "internalType": "uint16",
+            "name": "recargoTempranoBps",
+            "type": "uint16"
+          },
+          {
+            "internalType": "uint32",
+            "name": "diasTemprano",
+            "type": "uint32"
+          },
+          {
+            "internalType": "uint16",
+            "name": "recargoTardioBps",
+            "type": "uint16"
+          },
+          {
+            "internalType": "uint16",
+            "name": "umbralBps",
+            "type": "uint16"
+          }
+        ],
+        "internalType": "struct Trueque.Condiciones",
+        "name": "cond",
+        "type": "tuple"
+      }
+    ],
+    "name": "abrirPromesa",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "adeudadoDe",
+    "outputs": [
+      {
+        "internalType": "uint64",
+        "name": "",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "agente",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "aprobar",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "titular",
+        "type": "address"
+      },
+      {
+        "internalType": "uint8",
+        "name": "grano",
+        "type": "uint8"
+      },
+      {
+        "internalType": "uint64",
+        "name": "kg",
+        "type": "uint64"
+      }
+    ],
+    "name": "canjear",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "cederPromesa",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "",
+        "type": "bytes32"
+      }
+    ],
+    "name": "clientes",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "existe",
+        "type": "bool"
+      },
+      {
+        "internalType": "bool",
+        "name": "bloqueado",
+        "type": "bool"
+      },
+      {
+        "internalType": "uint8",
+        "name": "cumplidas",
+        "type": "uint8"
+      },
+      {
+        "internalType": "uint64",
+        "name": "capacidadKg",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "cotizarCesion",
+    "outputs": [
+      {
+        "internalType": "uint64",
+        "name": "",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint8",
+        "name": "tipo",
+        "type": "uint8"
+      },
+      {
+        "internalType": "string",
+        "name": "nombre",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "simbolo",
+        "type": "string"
+      }
+    ],
+    "name": "crearToken",
+    "outputs": [],
+    "stateMutability": "payable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint64",
+        "name": "usd",
+        "type": "uint64"
+      }
+    ],
+    "name": "depositar",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "descuentoAnualBps",
+    "outputs": [
+      {
+        "internalType": "uint16",
+        "name": "",
+        "type": "uint16"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "diasArrastre",
+    "outputs": [
+      {
+        "internalType": "uint32",
+        "name": "",
+        "type": "uint32"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "dolar",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "name": "esSilo",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "a",
+        "type": "address"
+      }
+    ],
+    "name": "fijarAgente",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "cliente",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "bool",
+        "name": "bloqueado",
+        "type": "bool"
+      }
+    ],
+    "name": "fijarBloqueo",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "cliente",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "uint64",
+        "name": "capacidadKg",
+        "type": "uint64"
+      },
+      {
+        "internalType": "uint8",
+        "name": "cumplidas",
+        "type": "uint8"
+      }
+    ],
+    "name": "fijarCliente",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint64",
+        "name": "topeKg",
+        "type": "uint64"
+      },
+      {
+        "internalType": "uint16",
+        "name": "descuentoBps",
+        "type": "uint16"
+      },
+      {
+        "internalType": "uint32",
+        "name": "diasArrastre_",
+        "type": "uint32"
+      }
+    ],
+    "name": "fijarParametros",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint64",
+        "name": "kg",
+        "type": "uint64"
+      }
+    ],
+    "name": "fijarPrecio",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "s",
+        "type": "address"
+      },
+      {
+        "internalType": "bool",
+        "name": "activo",
+        "type": "bool"
+      }
+    ],
+    "name": "fijarSilo",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "comprador",
+        "type": "address"
+      },
+      {
+        "internalType": "uint64",
+        "name": "usd",
+        "type": "uint64"
+      }
+    ],
+    "name": "fondearPrueba",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "pendienteDe",
+    "outputs": [
+      {
+        "internalType": "uint64",
+        "name": "",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint8",
+        "name": "",
+        "type": "uint8"
+      }
+    ],
+    "name": "precio",
+    "outputs": [
+      {
+        "internalType": "uint64",
+        "name": "usd",
+        "type": "uint64"
+      },
+      {
+        "internalType": "uint64",
+        "name": "fecha",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes",
+        "name": "llamada",
+        "type": "bytes"
+      }
+    ],
+    "name": "proponer",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "proveedor",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint8",
+        "name": "grano",
+        "type": "uint8"
+      },
+      {
+        "internalType": "uint64",
+        "name": "usd",
+        "type": "uint64"
+      }
+    ],
+    "name": "publicarPrecio",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "rechazar",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "cliente",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "uint8",
+        "name": "grano",
+        "type": "uint8"
+      },
+      {
+        "internalType": "uint64",
+        "name": "kg",
+        "type": "uint64"
+      }
+    ],
+    "name": "registrarEntrega",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "name": "reservadoUsd",
+    "outputs": [
+      {
+        "internalType": "uint64",
+        "name": "",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "resolver",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint8",
+        "name": "grano",
+        "type": "uint8"
+      },
+      {
+        "internalType": "uint64",
+        "name": "kg",
+        "type": "uint64"
+      }
+    ],
+    "name": "retirarGrano",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "retirarHbar",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint8",
+        "name": "grano",
+        "type": "uint8"
+      },
+      {
+        "internalType": "uint64",
+        "name": "kg",
+        "type": "uint64"
+      }
+    ],
+    "name": "retirarTokens",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint64",
+        "name": "usd",
+        "type": "uint64"
+      }
+    ],
+    "name": "retirarUsd",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      },
+      {
+        "internalType": "uint8",
+        "name": "",
+        "type": "uint8"
+      }
+    ],
+    "name": "saldoGrano",
+    "outputs": [
+      {
+        "internalType": "uint64",
+        "name": "",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "name": "saldoUsd",
+    "outputs": [
+      {
+        "internalType": "uint64",
+        "name": "",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint8",
+        "name": "",
+        "type": "uint8"
+      }
+    ],
+    "name": "tokenGrano",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "topeAgenteKg",
+    "outputs": [
+      {
+        "internalType": "uint64",
+        "name": "",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "totalPromesas",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "totalPropuestas",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "verClientes",
+    "outputs": [
+      {
+        "internalType": "bytes32[]",
+        "name": "ids",
+        "type": "bytes32[]"
+      },
+      {
+        "components": [
+          {
+            "internalType": "bool",
+            "name": "existe",
+            "type": "bool"
+          },
+          {
+            "internalType": "bool",
+            "name": "bloqueado",
+            "type": "bool"
+          },
+          {
+            "internalType": "uint8",
+            "name": "cumplidas",
+            "type": "uint8"
+          },
+          {
+            "internalType": "uint64",
+            "name": "capacidadKg",
+            "type": "uint64"
+          }
+        ],
+        "internalType": "struct Trueque.Cliente[]",
+        "name": "datos",
+        "type": "tuple[]"
+      },
+      {
+        "internalType": "uint256[]",
+        "name": "abiertoKg",
+        "type": "uint256[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "verFijaciones",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "address",
+            "name": "comprador",
+            "type": "address"
+          },
+          {
+            "internalType": "uint64",
+            "name": "kg",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "precioUsd",
+            "type": "uint64"
+          }
+        ],
+        "internalType": "struct Trueque.Fijacion[]",
+        "name": "",
+        "type": "tuple[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "verFondo",
+    "outputs": [
+      {
+        "internalType": "address[]",
+        "name": "cuentas",
+        "type": "address[]"
+      },
+      {
+        "internalType": "uint64[]",
+        "name": "libre",
+        "type": "uint64[]"
+      },
+      {
+        "internalType": "uint64[]",
+        "name": "reservado",
+        "type": "uint64[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      }
+    ],
+    "name": "verPromesa",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "bytes32",
+            "name": "cliente",
+            "type": "bytes32"
+          },
+          {
+            "internalType": "address",
+            "name": "tenedor",
+            "type": "address"
+          },
+          {
+            "internalType": "uint8",
+            "name": "grano",
+            "type": "uint8"
+          },
+          {
+            "internalType": "enum Trueque.Estado",
+            "name": "estado",
+            "type": "uint8"
+          },
+          {
+            "internalType": "uint8",
+            "name": "arrastres",
+            "type": "uint8"
+          },
+          {
+            "internalType": "uint64",
+            "name": "baseKg",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "entregadoKg",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "fijadoKg",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "montoUsd",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "vence",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "limiteTemprano",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint256",
+            "name": "origen",
+            "type": "uint256"
+          },
+          {
+            "components": [
+              {
+                "internalType": "uint16",
+                "name": "margenBps",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint16",
+                "name": "recargoTempranoBps",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint32",
+                "name": "diasTemprano",
+                "type": "uint32"
+              },
+              {
+                "internalType": "uint16",
+                "name": "recargoTardioBps",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint16",
+                "name": "umbralBps",
+                "type": "uint16"
+              }
+            ],
+            "internalType": "struct Trueque.Condiciones",
+            "name": "cond",
+            "type": "tuple"
+          }
+        ],
+        "internalType": "struct Trueque.Promesa",
+        "name": "p",
+        "type": "tuple"
+      },
+      {
+        "internalType": "uint64",
+        "name": "adeudadoKg",
+        "type": "uint64"
+      },
+      {
+        "internalType": "uint64",
+        "name": "pendienteKg",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "verPromesas",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "bytes32",
+            "name": "cliente",
+            "type": "bytes32"
+          },
+          {
+            "internalType": "address",
+            "name": "tenedor",
+            "type": "address"
+          },
+          {
+            "internalType": "uint8",
+            "name": "grano",
+            "type": "uint8"
+          },
+          {
+            "internalType": "enum Trueque.Estado",
+            "name": "estado",
+            "type": "uint8"
+          },
+          {
+            "internalType": "uint8",
+            "name": "arrastres",
+            "type": "uint8"
+          },
+          {
+            "internalType": "uint64",
+            "name": "baseKg",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "entregadoKg",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "fijadoKg",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "montoUsd",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "vence",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint64",
+            "name": "limiteTemprano",
+            "type": "uint64"
+          },
+          {
+            "internalType": "uint256",
+            "name": "origen",
+            "type": "uint256"
+          },
+          {
+            "components": [
+              {
+                "internalType": "uint16",
+                "name": "margenBps",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint16",
+                "name": "recargoTempranoBps",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint32",
+                "name": "diasTemprano",
+                "type": "uint32"
+              },
+              {
+                "internalType": "uint16",
+                "name": "recargoTardioBps",
+                "type": "uint16"
+              },
+              {
+                "internalType": "uint16",
+                "name": "umbralBps",
+                "type": "uint16"
+              }
+            ],
+            "internalType": "struct Trueque.Condiciones",
+            "name": "cond",
+            "type": "tuple"
+          }
+        ],
+        "internalType": "struct Trueque.Promesa[]",
+        "name": "lista",
+        "type": "tuple[]"
+      },
+      {
+        "internalType": "uint64[]",
+        "name": "adeudadoKg",
+        "type": "uint64[]"
+      },
+      {
+        "internalType": "uint64[]",
+        "name": "pendienteKg",
+        "type": "uint64[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "cliente",
+        "type": "bytes32"
+      }
+    ],
+    "name": "verPromesasDe",
+    "outputs": [
+      {
+        "internalType": "uint256[]",
+        "name": "",
+        "type": "uint256[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "verPropuestas",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "bytes",
+            "name": "llamada",
+            "type": "bytes"
+          },
+          {
+            "internalType": "enum Trueque.EstadoPropuesta",
+            "name": "estado",
+            "type": "uint8"
+          },
+          {
+            "internalType": "uint64",
+            "name": "fecha",
+            "type": "uint64"
+          }
+        ],
+        "internalType": "struct Trueque.Propuesta[]",
+        "name": "",
+        "type": "tuple[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "stateMutability": "payable",
+    "type": "receive"
+  }
+]

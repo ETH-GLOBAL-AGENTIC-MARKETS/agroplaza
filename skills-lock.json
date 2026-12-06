@@ -1,0 +1,61 @@
+{
+  "skills": {
+    "Hedera Hackathon Submission Validator": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "31a8c7204561bdec9240c96c9333fc9c405f340f82c848a17bba30258fe76b8a",
+      "skillPath": "plugins/hackathon-helper/skills/validate-submission/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "Hedera Hook Creation": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "b43217fce35de3d2fb787b9e2b18896c008631f5db26382738d7a6ca5a452c10",
+      "skillPath": "plugins/agent-kit-plugin/skills/agent-kit-hook/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "Hedera Policy Creation": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "a8e639a2a0ac09935d3675537c70f51803ac06d47def1c67a00f083daddd75d1",
+      "skillPath": "plugins/agent-kit-plugin/skills/agent-kit-policy/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "agent-kit-plugin": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "f4c0edc6a77167dec0994b6509b0e076873fbe1d6c4febe64c2cccc77b95e970",
+      "skillPath": "plugins/agent-kit-plugin/skills/agent-kit-plugin/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "hedera-consensus-service": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "d3294051c137444e589952a106a41c8df2004f36999a2110fc3763bf47178d84",
+      "skillPath": "plugins/native-services-js/skills/hedera-consensus-service/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "hedera-token-service": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "efdd9bf2d50de14cd8b290e32600c78ceeb7f62466bcbadc22169f02e312c466",
+      "skillPath": "plugins/native-services-js/skills/hedera-token-service/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "hts-system-contract": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "dfb38dc0dfcadffaacefb26563a4bb491ed1d57e50bcde58722e3c547669d7fb",
+      "skillPath": "plugins/system-contracts/skills/hts-system-contract/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    },
+    "x402-payments": {
+      "commit": "8b1fccd8ccbbe73e928037b76028caf79900b12e",
+      "computedHash": "7215a1f4f7417353a7d4f29624e97d7b1a03a3af9141a9165a4a6096df1d7813",
+      "skillPath": "plugins/native-services-js/skills/x402-payments/SKILL.md",
+      "source": "hedera-dev/hedera-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
