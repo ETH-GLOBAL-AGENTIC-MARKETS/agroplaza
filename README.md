@@ -1,6 +1,20 @@
-<img src="docs/brand/mark.svg" alt="AgroPlaza" width="72" />
+<p align="center">
+  <a href="https://agroplaza.vercel.app"><img src="docs/brand/mark.svg" alt="AgroPlaza" width="88" /></a>
+</p>
 
-# AgroPlaza
+<h1 align="center">AgroPlaza</h1>
+
+<p align="center">
+  <b>Sell on credit. Collect in grain.</b><br/>
+  <a href="https://agroplaza.vercel.app">Live app</a> ·
+  <a href="https://agroplaza.vercel.app/docs">Technical docs</a> ·
+  <a href="https://agroplaza.vercel.app/llms.txt">llms.txt</a> ·
+  <a href="https://hashscan.io/testnet/account/0.0.11754502">The agent on HashScan</a>
+</p>
+
+<p align="center">
+  <a href="https://agroplaza.vercel.app"><img src="src/app/opengraph-image.png" alt="AgroPlaza: sell on credit, collect in grain. An AI agent that runs a farm supplier's credit desk on Hedera." width="820" /></a>
+</p>
 
 **An AI agent that runs a farm supplier's credit desk on Hedera.** It decides who gets credit against the next harvest, how much and on what terms, what to do when a client pays only part, and when to turn open credits into cash. It acts by itself inside limits written in a contract, asks for the owner's wallet signature above them, and writes every decision, with its reason, to a public record.
 
@@ -16,6 +30,16 @@ Built at ETHGlobal Agentic Markets, for Hedera's **Smartest DeFi Agent** prize.
 | Agent account | [`0.0.11754502`](https://hashscan.io/testnet/account/0.0.11754502) |
 | A decision the agent executed | [settling a past-due credit](https://hashscan.io/testnet/transaction/0x3acdd76becbf734af3fb40189deeee949811cc2d80b172252183386d06cd8303) |
 | Live app | https://agroplaza.vercel.app |
+| For AI readers | [`/llms.txt`](https://agroplaza.vercel.app/llms.txt): the whole project in one plain-text file ([source](public/llms.txt)) |
+
+## At a glance
+
+- **What it is.** A web app and a set of Hedera smart contracts in which an AI agent (Claude, through the Hedera Agent Kit) operates a supplier's book of harvest-backed credit.
+- **Who uses it.** The owner of a business that sells farm inputs and parts on credit and is paid at harvest, in grain or in cash. Their clients never touch the app.
+- **What the agent does.** Grants, cuts or refuses credit and sets its terms per client; settles credits at their due date and rolls shortfalls; publishes the grain price; sells credits or grain for cash, or decides to wait.
+- **What keeps it safe.** Limits enforced by the contract, the supplier's own rules checked in code, the owner's wallet signature for anything above the agent's cap, and a public record of every decision on Hedera Consensus Service.
+- **How to try it.** Connect a browser wallet on the live app; in about a minute you own a desk on Hedera testnet with sample clients and credits, and six guided steps walk through a full credit cycle. No real money.
+- **What is not real.** Clients, the supplier's figures, the debt-registry answer, the silo and the buyers' fund are simulated; contracts, tokens, the agent's decisions and transactions, prices and signatures are real. See [the table below](#what-is-real-and-what-is-simulated).
 
 ## The problem
 
@@ -64,6 +88,7 @@ Fixed terms exist because the process is manual. An agent that has the client's 
 |---|---|
 | Who gets credit, and how much | Asked for US$ 25,000; the per-client limit is 18,000: cut down and sent for the owner's signature because it is above what the agent may grant alone |
 | Refuse | The debt registry shows a debt for this client: no credit, recorded with the reason |
+| A client's payment record counts | The contract knows how each client has paid on this desk: credits settled, rolled or past due, how much came in grain and how much in cash. The agent weighs that more than the declared history when the client asks again |
 | On what terms | 7% margin for a client with five settled campaigns; a higher margin and threshold for a newer one |
 | What happens when a client pays part | 85% of the grain delivered at the due date: the credit is closed and the shortfall rolls to the next campaign with the agreed surcharge |
 | When to turn credit or grain into cash | Sell a credit to the buyers' fund at a discount, swap grain for dollars, or wait: "holding 13 t of maize because the price is 3.2% under its three-month average" |
@@ -90,7 +115,7 @@ flowchart TD
 ```
 
 1. **Read.** One call reads the whole desk from the contract: every credit, what was delivered, client capacity and blocks, the buyers' fund, pending proposals, reference prices. A second fetches a year of daily Chicago closes.
-2. **Context.** The model receives numbers computed in code from that state, never numbers it has to trust itself for: capital out, capital left, exposure per client, the client's file (hectares, years as a client, campaigns settled in full and in part, debt-registry result), expected harvest, and for each grain the price against its 20- and 90-day averages. Clients are identified by an id; names never reach the model's output or the chain.
+2. **Context.** The model receives numbers computed in code from that state, never numbers it has to trust itself for: capital out, capital left, exposure per client, the client's file (hectares, years as a client, campaigns settled in full and in part, debt-registry result), how the client has paid on this desk according to the contract (credits settled, rolled or past due; paid in grain and in cash; share covered), expected harvest, and for each grain the price against its 20- and 90-day averages. Clients are identified by an id; names never reach the model's output or the chain.
 3. **Reason.** There is no formula. The prompt states the supplier's objective (collect as much as possible this campaign without exceeding available capital or concentrating the book in one client) and the model weighs history, pledged harvest against capacity, free capital, time to harvest and price trend. It chooses the amount and the terms: margin, early and late surcharge, early window, threshold, due date.
 4. **Act through tools.** Each contract operation is one tool built on the Hedera Agent Kit (`BaseTool`): `publicar_precio`, `fijar_capacidad`, `abrir_credito`, `rechazar_credito`, `fijar_precio_futuro`, `ceder_promesa`, `canjear_grano`, `resolver_promesa`, `cotizar_cesion`, `esperar`. Every acting tool requires a reason.
 5. **Guardrails, three layers** (next section).
@@ -109,6 +134,7 @@ flowchart TD
 | Terms of a credit | Margin 5–15%, surcharges up to 10%, threshold 70–90%, early window up to 90 days, term up to 400 days, one rollover |
 | Clients | Only the owner adds a client; the agent sets capacity for clients already in the book |
 | Selling a credit | Not if it is past due, rolled from a shortfall, or has a price lock |
+| Cash payments | Only the owner can record one, with their wallet; never on a credit sold to the fund or on the part with a locked price |
 | Blocks | A client who defaults is blocked until every other debt of theirs is settled; the owner's manual block is separate |
 
 **2. In code, before a tool runs** ([`src/agent/politicas.ts`](src/agent/politicas.ts), an `AbstractPolicy`). The supplier's own rules: total capital out, at most 30% of it in one client (credits waiting for signature count as used), no credit with a debt in the registry or no answer from it, one credit per request and never more than asked, a published price within 3% of the market reference, a budget of 8 transactions per run. A blocked attempt is itself written to the record.
@@ -149,7 +175,7 @@ Hedera services used: **Smart Contract Service** (credit contract per supplier, 
 
 ```mermaid
 flowchart LR
-  W[Supplier's wallet<br/>MetaMask] -->|signs approvals,<br/>sales, withdrawals| D
+  W[Supplier's wallet<br/>any browser EVM wallet] -->|signs approvals,<br/>sales, withdrawals| D
   UI[Panel · Next.js] --> API[Server routes]
   API --> AG[Agent<br/>Claude + Hedera Agent Kit<br/>own Hedera account]
   MK[Chicago futures] --> AG
@@ -170,9 +196,11 @@ flowchart LR
 | [`contracts/Trueque.sol`](contracts/Trueque.sol) | A supplier's credit desk: promises, terms, cap and proposals, price locks, cession, deliveries, rollover, swap |
 | [`contracts/Mesas.sol`](contracts/Mesas.sol) | Registry of desks and treasury of the HTS tokens |
 | [`src/agent/`](src/agent) | The agent: prompt and loop (`agente.ts`), tools (`herramientas.ts`), hard rules (`politicas.ts`), run state (`sesion.ts`), chain and HCS (`cadena.ts`), market (`mercado.ts`), sessions (`acceso.ts`), opening a desk (`mesa.ts`) |
-| [`src/app/api/`](src/app/api) | Routes: desk, state, agent request and review, decisions, wallet session, stand-in silo |
+| [`src/app/api/`](src/app/api) | Routes: `desk`, `state`, `agent/requests`, `agent/review`, `agent/decisions`, `session`, `prices`, `demo/delivery` (stand-in silo) |
 | [`src/lib/chain/`](src/lib/chain) | Reader of the contract, types, ABIs and deployed identifiers |
 | [`src/lib/exposicion.ts`](src/lib/exposicion.ts) | Capital out and concentration: one definition for the agent's rules and the screens |
+| [`src/lib/historial.ts`](src/lib/historial.ts) | How each client has paid on the desk, for the agent and the screens |
+| [`public/llms.txt`](public/llms.txt) | The project explained for an AI reader, served at `/llms.txt` |
 | [`src/components/`](src/components) | Panel (Today, Credits, Cash, Agent), landing and docs pages |
 | [`scripts/hedera.mts`](scripts/hedera.mts) | Compile, deploy, seed, and an end-to-end scenario that checks every balance on testnet |
 | [`scripts/agente.mts`](scripts/agente.mts) | Run the agent from the terminal |
@@ -192,14 +220,26 @@ flowchart LR
 
 Without a wallet the panel shows the sample desk, read-only.
 
-## Demo video: script
+| Screen | Address | What it is for |
+|---|---|---|
+| Home | [`/`](https://agroplaza.vercel.app/) | The problem, what the agent decides, why it can be trusted, how to try it |
+| Today | [`/today`](https://agroplaza.vercel.app/today) | The next step, what waits for the owner's signature, key figures, what the agent did |
+| Credits | [`/credits`](https://agroplaza.vercel.app/credits) | Every credit: delivered in grain, paid in cash, pending, due date; register a delivery or a cash payment |
+| New credit | [`/credits/new`](https://agroplaza.vercel.app/credits/new) | Pick a client, see their file and payment record, ask the agent |
+| Cash | [`/cash`](https://agroplaza.vercel.app/cash) | Dollars and grain held; sell a credit or grain to the fund; withdraw |
+| Agent | [`/agent`](https://agroplaza.vercel.app/agent) | Its objective, limits and account, and every decision with its reason |
+| Docs | [`/docs`](https://agroplaza.vercel.app/docs) | Agent, Hedera services, deployment, scope |
 
-Five minutes or less. Everything below happens on Hedera testnet and can be recorded from the live app. Record at 1440 px wide, in English (the EN / ES switch is at the top right).
+The interface is in English and Spanish (switch at the top right). Internal names in the code, the contract and the record are in Spanish; the glossary above maps them.
 
-**Before recording**
+## Five-minute walkthrough
+
+The whole product in eight scenes, in the order of the demo video. Everything happens on Hedera testnet, from the live app, in English (the EN / ES switch is at the top right).
+
+**To reproduce it**
 
 - Use a wallet that has never opened a desk. Open the desk at least 15 minutes before recording scene 5: the opening book has one maize credit, 85% delivered, that falls due 15 minutes after the desk is created, and the agent can only settle it after that.
-- Each agent run takes up to a minute. Cut the waiting in the edit; do not speed up the decision appearing.
+- Each agent run takes up to a minute; the screen shows its stages while it works.
 - Keep HashScan open in a second tab on the agent account and on the desk's topic (both linked from the **Agent** screen).
 
 | # | Time | On screen | What to say |
@@ -207,13 +247,13 @@ Five minutes or less. Everything below happens on Hedera testnet and can be reco
 | 1 | 0:00–0:30 | Landing page: headline, then "The problem" cards | A supplier of farm inputs in Bolivia sells today and is paid at harvest, in grain. Who gets credit and on what terms is decided from memory; terms are the same for everyone; the money is stuck until harvest. We built this with someone who runs that desk for a living |
 | 2 | 0:30–0:55 | Connect wallet → "Open my desk" → the **Today** screen with the guided steps and the four figures | Each supplier gets their own contract on Hedera, owned by their wallet. The server never holds the owner's key. An AI agent with its own Hedera account works this book inside limits written in the contract |
 | 3 | 0:55–1:55 | **Credits → New credit**. Pick the large contractor; point at the client file and its source labels; ask for US$ 25,000 at 90 days; the decision card | The agent reads the client's history, what they already owe, the supplier's free capital and the live grain price. It decides the amount and the terms itself: here it cuts the request to the per-client limit and sets a low margin because this client has five settled campaigns. Then show a second request for the client with a debt in the registry: refused, with the reason |
-| 4 | 1:55–2:35 | **Today**: the "waiting for your signature" card with all terms → Approve → MetaMask → the credit appears in **Credits** | That amount is above what the agent may commit alone, and that limit is enforced by the contract, not by the prompt. So the agent can only propose; the owner signs. This is the guardrail: spending limit plus human approval for large moves |
+| 4 | 1:55–2:35 | **Today**: the "waiting for your signature" card with all terms → Approve → sign in the wallet → the credit appears in **Credits** | That amount is above what the agent may commit alone, and that limit is enforced by the contract, not by the prompt. So the agent can only propose; the owner signs. This is the guardrail: spending limit plus human approval for large moves |
 | 5 | 2:35–3:25 | **Credits**: register a delivery (or a cash payment) for a client → **Today → Review now** → the decision "Closed the overdue credit… rolled the shortfall" → the rolled balance in **Credits** | A client delivered 85% of their grain. The agent settles the due credit and, because they passed their threshold, rolls the shortfall to the next campaign with the surcharge agreed up front. In the same review it decided to hold the maize it received, because the price is under its three-month average: waiting is a decision, and it is recorded |
 | 6 | 3:25–4:00 | **Cash**: what the fund pays for each credit → "Sell to the fund" → sign | When the supplier needs cash before harvest, a credit can be sold to the buyers' fund at a discount for the days left. The agent weighs this too: it sells only when what the freed capital earns beats the discount |
 | 7 | 4:00–4:40 | **Agent** screen: limits, the list of decisions with reasons → click "Public record" → HashScan topic message → agent account's transactions | Every decision, every refusal, and every time a limit stopped the agent is written to Hedera Consensus Service with its reason and its numbers. Nobody can edit it. This is the audit trail: you can see not only what the agent did but why |
 | 8 | 4:40–5:00 | The architecture diagram from this README, or the landing page's "Why it can be trusted" | An agent that makes credit decisions a person used to make by eye, executes them on Hedera, cannot exceed what the owner allowed, and leaves a public reason for each one |
 
-**The three things the video must make obvious** (they are what the prize judges): the agent *decides* (different clients get different answers and terms, and it explains why); the agent *acts* (its own account signs real transactions, shown on HashScan); the agent is *bounded* (contract limits, owner signature, public record).
+**The three things the walkthrough shows** (they are what the prize judges): the agent *decides* (different clients get different answers and terms, and it explains why); the agent *acts* (its own account signs real transactions, shown on HashScan); the agent is *bounded* (contract limits, owner signature, public record).
 
 ## Run it locally
 
@@ -261,7 +301,7 @@ The price series comes from a public, unofficial market data endpoint; productio
 | Sample directory of clients | Import the supplier's own book and history |
 | Debt-registry result is a fixture | Query the public registry of debts |
 | Stand-in silo | Partner silos signing each delivery with their own account |
-| MetaMask | Social login, for owners who have never used a wallet |
+| Browser EVM wallets | Social login and Hedera-native wallets, for owners who have never used a wallet |
 | The supplier funds the credit and can sell it to a test fund | A real pool that buys credits, so suppliers are paid on the day of the sale |
 | Test dollar | Cash-out to bolivianos |
 
