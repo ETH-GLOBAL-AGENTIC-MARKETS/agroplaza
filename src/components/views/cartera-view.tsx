@@ -1,19 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { EntregaInline } from "@/components/entrega";
-import { PagoEfectivo, cubribleToneladas } from "@/components/pago-efectivo";
+import { TarjetaCredito } from "@/components/tarjeta-credito";
 import {
-  BarraPartes,
   TarjetasEsqueleto,
   Cliente,
   ErrorLectura,
-  EstadoCredito,
   Vacio,
 } from "@/components/panel";
 import { useFirma } from "@/components/billetera";
-import { Badge, Button, LinkButton, PageHeader, SectionTitle, Superficie } from "@/components/ui";
-import { LIMITES, type EstadoChain, type PromesaChain } from "@/lib/chain/types";
+import { Badge, LinkButton, PageHeader, SectionTitle, Superficie } from "@/components/ui";
+import { type EstadoChain, type PromesaChain } from "@/lib/chain/types";
 import { historialCliente } from "@/lib/historial";
 import { precioReferencia, useAhora, useEstado } from "@/lib/estado";
 import { calcularLibro } from "@/lib/exposicion";
@@ -27,7 +24,6 @@ type Filtro = "todas" | PromesaChain["estado"] | "vencida";
 
 /** The state a credit is shown in: overdue wins over open. */
 const estadoVisible = (p: PromesaChain): Filtro => (p.vencida ? "vencida" : p.estado);
-const DIA = 86_400_000;
 
 export function CarteraView() {
   const alAbrir = useMarcarAlAbrir("cartera");
@@ -68,24 +64,11 @@ export function CarteraView() {
 }
 
 function Creditos({ estado }: { estado: EstadoChain }) {
-  const { t, fmt } = useT();
-  const { puede } = useFirma();
+  const { t } = useT();
+  const { puede, mesa } = useFirma();
   const ahora = useAhora();
   const [filtro, setFiltro] = useState<Filtro>("todas");
-  const [accion, setAccion] = useState<{ id: number; tipo: "entrega" | "pago" } | null>(null);
-  const { mesa } = useFirma();
-  const granoT = (p: PromesaChain) => Math.max(p.entregadoToneladas - (p.efectivoToneladas ?? 0), 0);
-  // Why cash cannot be recorded on this credit, or null when it can.
-  const razonSinPago = (p: PromesaChain): string | null => {
-    if (!estado.admiteEfectivo) return a.pago.razones.antigua;
-    if (p.cedida) return a.pago.razones.cedida;
-    if (cubribleToneladas(p) <= 0) return a.pago.razones.fijado;
-    const red = estado.precios[p.grano];
-    if (!red || ahora === null || ahora - new Date(red.fecha).getTime() > LIMITES.vigenciaPrecioDias * 86_400_000) {
-      return a.pago.razones.sinPrecio;
-    }
-    return null;
-  };
+  const [abierta, setAbierta] = useState<number | null>(null);
   const a = t.creditos;
 
   const presentes = (["vigente", "vencida", "saldada", "arrastrada", "incumplida"] as const).filter(
@@ -127,151 +110,20 @@ function Creditos({ estado }: { estado: EstadoChain }) {
         </Superficie>
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
-          {lista.map((p) => {
-            const origen = p.origen !== p.id ? estado.promesas[p.origen] : undefined;
-            const abierto = p.estado === "vigente" && !p.cedida && p.pendienteToneladas > 0;
-            const dias =
-              ahora === null ? null : Math.ceil((new Date(p.vence).getTime() - ahora) / DIA);
-            const atrasado = p.vencida || (dias !== null && dias < 0 && p.estado === "vigente");
-            return (
-              <li key={p.id}>
-                <Superficie className="h-full space-y-3">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <p className="font-semibold">
-                        <Cliente id={p.cliente} />
-                      </p>
-                      <p className="text-xs text-ink-soft">
-                        {t.granos[p.grano]}
-                        {p.montoUsd > 0 ? ` · ${a.venta} ${fmt.usd(p.montoUsd)}` : ""}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {p.arrastres > 0 ? <Badge tone="dark">{a.saldoPasado}</Badge> : null}
-                      <EstadoCredito vencida={p.vencida} estado={p.estado} />
-                      {p.cedida ? <Badge tone="dark">{a.cedida}</Badge> : null}
-                    </div>
-                  </div>
-
-                  {p.estado === "vigente" && p.pendienteToneladas > 0 ? (
-                    <p>
-                      <span className="text-xs text-ink-soft">{a.debeHoy} </span>
-                      <span className="font-display text-xl font-bold">
-                        {(estado.precios[p.grano]?.usd ?? 0) > 0
-                          ? fmt.usd(p.pendienteToneladas * (estado.precios[p.grano]?.usd ?? 0))
-                          : fmt.peso(p.pendienteToneladas)}
-                      </span>
-                      {(estado.precios[p.grano]?.usd ?? 0) > 0 ? (
-                        <span className="text-xs text-ink-soft">
-                          {" "}
-                          {a.debeEnGrano(fmt.peso(p.pendienteToneladas), t.granos[p.grano].toLowerCase())}
-                        </span>
-                      ) : null}
-                    </p>
-                  ) : null}
-
-                  <div>
-                    <BarraPartes
-                      etiqueta={a.progreso(
-                        fmt.peso(p.entregadoToneladas),
-                        fmt.peso(p.adeudadoToneladas),
-                      )}
-                      partes={[
-                        { valor: granoT(p), clase: "bg-ok" },
-                        { valor: p.efectivoToneladas ?? 0, clase: "bg-accent" },
-                        { valor: Math.max(p.adeudadoToneladas - p.entregadoToneladas, 0), clase: "bg-ink-soft/25" },
-                      ]}
-                    />
-                    <p className="mt-1.5 font-mono text-xs text-ink-soft">
-                      {a.leyenda(
-                        fmt.peso(p.efectivoToneladas ?? 0),
-                        fmt.usd(p.efectivoUsd ?? 0),
-                        fmt.peso(granoT(p)),
-                        fmt.peso(p.pendienteToneladas),
-                      )}
-                    </p>
-                  </div>
-
-                  <p className={cn("text-sm", atrasado && "font-semibold text-danger")}>
-                    {dias === null
-                      ? fmt.fecha(p.vence)
-                      : atrasado
-                        ? a.vencido(Math.abs(dias))
-                        : a.vence(dias)}{" "}
-                    <span className="font-normal text-ink-soft">({fmt.fecha(p.vence)})</span>
-                  </p>
-
-                  <p className="text-xs leading-relaxed text-ink-soft">
-                    {a.terminos(
-                      fmt.porc(p.condiciones.margen),
-                      fmt.porc(p.condiciones.recargoTemprano),
-                      p.condiciones.diasTemprano,
-                      fmt.porc(p.condiciones.recargoTardio),
-                      fmt.porc(p.condiciones.umbral),
-                    )}
-                  </p>
-                  {p.fijadoToneladas > 0 ? (
-                    <p className="text-xs text-ink-soft">{a.fijado(fmt.peso(p.fijadoToneladas))}</p>
-                  ) : null}
-                  {origen ? (
-                    <p className="text-xs text-ink-soft">
-                      {a.viene(fmt.usd(origen.montoUsd), fmt.fecha(origen.vence))}
-                    </p>
-                  ) : null}
-                  {p.arrastres > 0 && p.limiteTemprano ? (
-                    <p className="text-xs text-ink-soft">
-                      {a.recargo(
-                        fmt.porc(p.condiciones.recargoTemprano),
-                        fmt.fecha(p.limiteTemprano),
-                        fmt.porc(p.condiciones.recargoTardio),
-                      )}
-                    </p>
-                  ) : null}
-
-                  {abierto && puede && p.cliente ? (
-                    <div className="space-y-3">
-                      {accion?.id === p.id && accion.tipo === "entrega" ? (
-                        <EntregaInline
-                          cliente={p.cliente}
-                          pendiente={p.pendienteToneladas}
-                          alCerrar={() => setAccion(null)}
-                        />
-                      ) : accion?.id === p.id && accion.tipo === "pago" && mesa ? (
-                        <PagoEfectivo
-                          promesa={p}
-                          precio={estado.precios[p.grano]?.usd ?? 0}
-                          mesa={mesa}
-                          alCerrar={() => setAccion(null)}
-                        />
-                      ) : (
-                        <div className="flex flex-wrap gap-2">
-                          <Button
-                            variant="outline"
-                            className="min-h-10"
-                            onClick={() => setAccion({ id: p.id, tipo: "entrega" })}
-                          >
-                            {a.entrega}
-                          </Button>
-                          {razonSinPago(p) === null ? (
-                            <Button
-                              variant="outline"
-                              className="min-h-10"
-                              onClick={() => setAccion({ id: p.id, tipo: "pago" })}
-                            >
-                              {a.pagoEfectivo}
-                            </Button>
-                          ) : null}
-                        </div>
-                      )}
-                      {razonSinPago(p) ? (
-                        <p className="text-xs text-ink-soft">{razonSinPago(p)}</p>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </Superficie>
-              </li>
-            );
-          })}
+          {lista.map((p) => (
+            <li key={p.id}>
+              <TarjetaCredito
+                p={p}
+                estado={estado}
+                ahora={ahora}
+                puede={puede}
+                mesa={mesa}
+                abierta={abierta === p.id}
+                alAbrir={() => setAbierta(p.id)}
+                alCerrar={() => setAbierta(null)}
+              />
+            </li>
+          ))}
         </ul>
       )}
     </section>

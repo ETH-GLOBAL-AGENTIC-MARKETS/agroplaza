@@ -229,7 +229,6 @@ function Firma({
     );
   }
   if (!frase) frase = propuesta.funcion;
-  hechos.push([a.porque, a.porqueTexto(fmt.peso(estado.parametros.topeAgenteToneladas))]);
 
   async function firmar(accion: "aprobar" | "rechazar") {
     if (!mesa) return;
@@ -250,16 +249,16 @@ function Firma({
     <li>
       <Superficie tono="acento">
         <p className="font-semibold leading-snug">{frase}</p>
-        <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+        <dl className="mt-3 flex flex-wrap gap-2">
           {hechos.map(([e, v]) => (
-            <div key={e}>
+            <div key={e} className="rounded-xl bg-wash px-3 py-1.5">
               <dt className="text-[11px] text-ink-soft">{e}</dt>
-              <dd className="font-mono">{v}</dd>
+              <dd className="font-mono text-sm">{v}</dd>
             </div>
           ))}
         </dl>
 
-        {extra.length > 0 || propuesta.funcion === "abrirPromesa" ? (
+        {(
           <div className="mt-3">
             <button
               type="button"
@@ -271,6 +270,10 @@ function Firma({
             </button>
             {ver ? (
               <div className="mt-2 space-y-2">
+                <p className="text-sm">
+                  <span className="text-ink-soft">{a.porque}: </span>
+                  {a.porqueTexto(fmt.peso(estado.parametros.topeAgenteToneladas))}
+                </p>
                 <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
                   {extra.map(([e, v]) => (
                     <div key={e} className="flex justify-between gap-4">
@@ -283,7 +286,7 @@ function Firma({
               </div>
             ) : null}
           </div>
-        ) : null}
+        )}
 
         <p className="mt-2 font-mono text-[11px] text-ink-soft">{fmt.fechaHora(propuesta.fecha)}</p>
 

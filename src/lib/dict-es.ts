@@ -714,34 +714,52 @@ export const es: Dict = {
       `Recargo de ${temprano} si se salda hasta el ${limite}, ${tardio} después.`,
     cedida: "Vendido al fondo",
     fijado: (peso: string) => `${peso} con precio fijado`,
-    entrega: "Registrar entrega",
-    leyenda: (efT: string, usd: string, gT: string, pT: string) =>
-      `${efT} en efectivo (${usd}) · ${gT} en grano · ${pT} pendientes`,
-    pagoEfectivo: "Registrar pago en efectivo",
-    debeHoy: "Debe hoy",
-    debeEnGrano: (peso: string, grano: string) =>
-      `· son ${peso} de ${grano} al precio de hoy. La deuda está fijada en grano: en dólares sube o baja con el precio.`,
-    registroCliente: (n: number, saldados: number, usd: string | null) =>
-      `${n} ${n === 1 ? "crédito" : "créditos"} · ${saldados} ${saldados === 1 ? "saldado" : "saldados"}${usd ? ` · ${usd} en efectivo` : ""}`,
+    registrarPago: "Registrar pago",
+    cifras: { efectivo: "En efectivo", grano: "En grano", pendiente: "Pendiente", nada: "Aún no pagó nada" },
+    info: "La deuda está fijada en grano: su valor en dólares sube o baja con el precio.",
+    enToneladas: (peso: string, grano: string) => `son ${peso} de ${grano}`,
+    chips: {
+      margen: (p: string) => `Margen ${p}`,
+      recargo: (a: string, b: string) => `Recargo ${a} → ${b}`,
+      umbral: (p: string) => `Umbral ${p}`,
+      saldoDe: (m: string) => `Saldo pasado de un crédito de ${m}`,
+    },
     pago: {
-      nota: "Tú registras dinero que recibiste fuera del sistema. En la red solo baja la deuda, y queda escrito en el contrato con tu firma.",
-      monto: "Monto recibido, en US$",
-      todo: (usd: string) => `Todo lo pendiente (${usd})`,
-      cuenta: (usd: string, peso: string, grano: string, queda: string) =>
-        `${usd} = ${peso} de ${grano} al precio de hoy; quedarían ${queda}`,
-      invalido: "Escribe un monto mayor que cero.",
+      marco: "El cliente te paga a ti. Anótalo acá y baja su deuda.",
+      pregunta: "¿Cómo te pagó el cliente?",
+      efectivo: { titulo: "En efectivo", texto: "Te dio dinero. Lo anotas tú y lo firmas con tu wallet." },
+      grano: {
+        titulo: "En grano",
+        texto: "Entregó grano en el silo. El silo certifica las toneladas; en esta demo el servidor hace de silo.",
+      },
+      antigua: "Esta mesa es anterior a los pagos en efectivo; abre una mesa con otra wallet para probarlos.",
+      montoUsd: "Monto recibido, en US$",
+      toneladas: "Toneladas recibidas",
+      todo: (x: string) => `Todo lo pendiente (${x})`,
+      cuentaUsd: (usd: string, peso: string, grano: string, queda: string) =>
+        `${usd} = ${peso} de ${grano} al precio de hoy · quedarían ${queda}`,
+      cuentaT: (peso: string, usd: string, queda: string) =>
+        `${peso} = ${usd} al precio de hoy · quedarían ${queda}`,
+      cuentaTSinPrecio: (peso: string, queda: string) => `${peso} · quedarían ${queda}`,
+      invalido: "Escribe una cantidad mayor que cero.",
       boton: "Registrar pago",
+      enviar: "Enviar la entrega",
+      registrando: "Enviando…",
       cancelar: "Cancelar",
-      confirmar: (usd: string, peso: string, queda: string) =>
+      confirmarUsd: (usd: string, peso: string, queda: string) =>
         `Registras ${usd} recibidos en efectivo: cuentan como ${peso} y la deuda baja a ${queda}. Se escribe en el contrato con tu firma.`,
-      exito: "Pago registrado: la deuda de este crédito bajó. Mira el avance en la barra de arriba.",
+      exitoUsd: (usd: string, peso: string, quedaUsd: string) =>
+        `Registrado: ${usd} en efectivo, que cuentan como ${peso}. Ahora debe ${quedaUsd}.`,
+      exitoGrano: (peso: string, quedaUsd: string) =>
+        `Registrado: el silo certificó ${peso} de grano. Ahora debe ${quedaUsd}.`,
       razones: {
-        antigua: "Esta mesa se abrió antes de que existieran los pagos en efectivo. Abre una mesa con otra wallet para probarlos.",
-        cedida: "Este crédito se vendió al fondo: ya no se puede registrar un pago.",
         fijado: "Lo que falta tiene el precio fijado: no se puede cubrir con efectivo.",
-        sinPrecio: "No hay un precio de la red vigente para este grano, así que no se puede valorar el pago.",
+        sinPrecio: "No hay un precio de la red vigente para este grano, así que no se puede valorar el pago en efectivo.",
       },
     },
+    debeHoy: "Debe hoy",
+    registroCliente: (n: number, saldados: number, usd: string | null) =>
+      `${n} ${n === 1 ? "crédito" : "créditos"} · ${saldados} ${saldados === 1 ? "saldado" : "saldados"}${usd ? ` · ${usd} en efectivo` : ""}`,
     clientes: "Clientes y su capacidad",
     sinClientes: "Ningún cliente tiene una línea de crédito todavía.",
     capacidad: "Puede comprometer",

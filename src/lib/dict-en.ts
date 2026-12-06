@@ -708,34 +708,52 @@ export const en = {
       `Surcharge ${temprano} if settled by ${limite}, ${tardio} after.`,
     cedida: "Sold to the fund",
     fijado: (peso: string) => `${peso} with price locked`,
-    entrega: "Register delivery",
-    leyenda: (efT: string, usd: string, gT: string, pT: string) =>
-      `${efT} in cash (${usd}) · ${gT} in grain · ${pT} pending`,
-    pagoEfectivo: "Record cash payment",
-    debeHoy: "Owes today",
-    debeEnGrano: (peso: string, grano: string) =>
-      `· that is ${peso} of ${grano} at today's price. The debt is fixed in grain: in dollars it moves with the price.`,
-    registroCliente: (n: number, saldados: number, usd: string | null) =>
-      `${n} ${n === 1 ? "credit" : "credits"} · ${saldados} settled${usd ? ` · ${usd} in cash` : ""}`,
+    registrarPago: "Record payment",
+    cifras: { efectivo: "In cash", grano: "In grain", pendiente: "Pending", nada: "Nothing paid yet" },
+    info: "The debt is fixed in grain: its dollar value moves with the price.",
+    enToneladas: (peso: string, grano: string) => `that is ${peso} of ${grano}`,
+    chips: {
+      margen: (p: string) => `Margin ${p}`,
+      recargo: (a: string, b: string) => `Surcharge ${a} → ${b}`,
+      umbral: (p: string) => `Threshold ${p}`,
+      saldoDe: (m: string) => `Rolled from a ${m} credit`,
+    },
     pago: {
-      nota: "You record money you received outside the system. On the network only the debt goes down, and it is written into the contract under your signature.",
-      monto: "Amount received, in US$",
-      todo: (usd: string) => `All that is pending (${usd})`,
-      cuenta: (usd: string, peso: string, grano: string, queda: string) =>
-        `${usd} = ${peso} of ${grano} at today's price; ${queda} would be left`,
+      marco: "The client pays you. Write it down here and their debt goes down.",
+      pregunta: "How did the client pay?",
+      efectivo: { titulo: "In cash", texto: "They handed you money. You write it down and sign with your wallet." },
+      grano: {
+        titulo: "In grain",
+        texto: "They delivered grain to the silo. The silo certifies the tonnes; in this demo the server stands in for the silo.",
+      },
+      antigua: "This desk predates cash payments; open a desk with another wallet to try them.",
+      montoUsd: "Amount received, in US$",
+      toneladas: "Tonnes received",
+      todo: (x: string) => `All that is pending (${x})`,
+      cuentaUsd: (usd: string, peso: string, grano: string, queda: string) =>
+        `${usd} = ${peso} of ${grano} at today's price · ${queda} would be left`,
+      cuentaT: (peso: string, usd: string, queda: string) =>
+        `${peso} = ${usd} at today's price · ${queda} would be left`,
+      cuentaTSinPrecio: (peso: string, queda: string) => `${peso} · ${queda} would be left`,
       invalido: "Enter an amount above zero.",
       boton: "Record payment",
+      enviar: "Send the delivery",
+      registrando: "Sending…",
       cancelar: "Cancel",
-      confirmar: (usd: string, peso: string, queda: string) =>
+      confirmarUsd: (usd: string, peso: string, queda: string) =>
         `You record ${usd} received in cash: it counts as ${peso} and the debt goes down to ${queda}. It is written into the contract under your signature.`,
-      exito: "Payment recorded: this credit's debt went down. See the progress in the bar above.",
+      exitoUsd: (usd: string, peso: string, quedaUsd: string) =>
+        `Recorded: ${usd} in cash, counting as ${peso}. They now owe ${quedaUsd}.`,
+      exitoGrano: (peso: string, quedaUsd: string) =>
+        `Recorded: the silo certified ${peso} of grain. They now owe ${quedaUsd}.`,
       razones: {
-        antigua: "This desk was opened before cash payments existed. Open a desk with another wallet to try them.",
-        cedida: "This credit was sold to the fund: a payment can no longer be recorded.",
         fijado: "What is left has its price locked: it cannot be covered with cash.",
-        sinPrecio: "There is no current network price for this grain, so the payment cannot be valued.",
+        sinPrecio: "There is no current network price for this grain, so a cash payment cannot be valued.",
       },
     },
+    debeHoy: "Owes today",
+    registroCliente: (n: number, saldados: number, usd: string | null) =>
+      `${n} ${n === 1 ? "credit" : "credits"} · ${saldados} settled${usd ? ` · ${usd} in cash` : ""}`,
     clientes: "Clients and their capacity",
     sinClientes: "No client has a credit line yet.",
     capacidad: "Can pledge",
