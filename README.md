@@ -16,6 +16,11 @@
   <a href="https://agroplaza.vercel.app"><img src="src/app/opengraph-image.png" alt="AgroPlaza: sell on credit, collect in grain. An AI agent that runs a farm supplier's credit desk on Hedera." width="820" /></a>
 </p>
 
+<p align="center">
+  <a href="https://agroplaza.vercel.app/demo.mp4"><img src="docs/media/demo-video.jpg" alt="Watch the two-minute demo video of AgroPlaza" width="820" /></a><br/>
+  <a href="https://agroplaza.vercel.app/demo.mp4"><b>Watch the demo video</b></a> · 2 minutes
+</p>
+
 **An AI agent that runs a farm supplier's credit desk on Hedera.** It decides who gets credit against the next harvest, how much and on what terms, what to do when a client pays only part, and when to turn open credits into cash. It acts by itself inside limits written in a contract, asks for the owner's wallet signature above them, and writes every decision, with its reason, to a public record.
 
 Built at ETHGlobal Agentic Markets, for Hedera's **Smartest DeFi Agent** prize.
@@ -30,6 +35,7 @@ Built at ETHGlobal Agentic Markets, for Hedera's **Smartest DeFi Agent** prize.
 | Agent account | [`0.0.11754502`](https://hashscan.io/testnet/account/0.0.11754502) |
 | A decision the agent executed | [settling a past-due credit](https://hashscan.io/testnet/transaction/0x3acdd76becbf734af3fb40189deeee949811cc2d80b172252183386d06cd8303) |
 | Live app | https://agroplaza.vercel.app |
+| Demo video | https://agroplaza.vercel.app/demo.mp4 (2 minutes) |
 | For AI readers | [`/llms.txt`](https://agroplaza.vercel.app/llms.txt): the whole project in one plain-text file ([source](public/llms.txt)) |
 
 ## At a glance
