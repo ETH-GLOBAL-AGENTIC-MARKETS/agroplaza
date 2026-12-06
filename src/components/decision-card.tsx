@@ -1,42 +1,54 @@
 "use client";
 
-import { PenLine, ShieldAlert, TriangleAlert } from "lucide-react";
+import {
+  CircleCheck,
+  CircleX,
+  Clock,
+  PenLine,
+  ShieldAlert,
+  TriangleAlert,
+  type LucideIcon,
+} from "lucide-react";
+import { useState } from "react";
 import type { Condiciones, Decision, DecisionRegistrada } from "@/lib/chain/types";
 import { enlaces } from "@/lib/config";
+import { nombreCliente } from "@/lib/estado";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { Cliente, Enlace } from "./panel";
-import { Badge } from "./ui";
+import { Enlace } from "./panel";
+import { Superficie } from "./ui";
 
-const tonos = {
-  ejecuta: "ok",
-  recorta: "ok",
-  rechaza: "warn",
-  "pide-firma": "warn",
-  espera: "neutral",
-  bloqueada: "danger",
-} as const;
+type Tono = "ok" | "warn" | "danger" | "neutral";
 
-/** Result wording by type: a capacity set is not a credit granted. */
-function resultadoVisible(
-  decision: Decision,
-  d: ReturnType<typeof useT>["t"]["decision"],
-) {
-  const hecha = decision.resultado === "ejecuta" || decision.resultado === "recorta";
-  if (hecha && decision.tipo !== "credito") return d.hecho[decision.tipo];
-  if (decision.resultado === "espera" && decision.tipo !== "credito") return d.resultados.espera;
-  return d.resultados[decision.resultado];
-}
+const salida: Record<Decision["resultado"], { tono: Tono; icono: LucideIcon }> = {
+  ejecuta: { tono: "ok", icono: CircleCheck },
+  recorta: { tono: "ok", icono: CircleCheck },
+  rechaza: { tono: "warn", icono: CircleX },
+  "pide-firma": { tono: "warn", icono: PenLine },
+  espera: { tono: "neutral", icono: Clock },
+  bloqueada: { tono: "danger", icono: ShieldAlert },
+};
 
-/** The key as a short phrase, when the dictionary does not know it. */
-const frase = (clave: string) =>
-  clave
-    .replace(/([a-z])([A-Z0-9])/g, "$1 $2")
-    .replace(/([0-9])([A-Za-z])/g, "$1 $2")
-    .replace(/[_-]+/g, " ")
-    .toLowerCase();
+const claseTono: Record<Tono, string> = {
+  ok: "bg-ok/12 text-ok",
+  warn: "bg-accent/15 text-warn",
+  danger: "bg-danger/15 text-danger",
+  neutral: "bg-wash text-ink-soft",
+};
 
-/** One decision of the agent, with its reason and the numbers behind it. */
+/** Replace directory ids (c-101) in the agent's prose by the client's name. */
+export const conNombres = (texto: string) =>
+  texto.replace(/\bc-\d{3}\b/g, (id) => nombreCliente(id) ?? id);
+
+/** First number in `datos` whose key matches. */
+const dato = (d: Decision, patron: RegExp) => {
+  const par = Object.entries(d.datos ?? {}).find(
+    ([k, v]) => patron.test(k) && typeof v === "number",
+  );
+  return par ? par[1] : undefined;
+};
+
+/** One decision of the agent: what it did in plain words, the facts, and why. */
 export function DecisionCard({
   decision,
   tema,
@@ -47,124 +59,201 @@ export function DecisionCard({
   /** Topic id, to link the message in the record. */
   tema?: string | null;
   plazoDias?: number;
-  /** Terms and numbers too, not only the headline and the reason. */
+  /** Offer the terms and numbers on request. */
   completa?: boolean;
 }) {
   const { t, fmt } = useT();
   const d = t.decision;
+  const [largo, setLargo] = useState(false);
+  const [detalle, setDetalle] = useState(false);
   const registrada = "secuencia" in decision ? decision : null;
-  const c = decision.condiciones;
-  // The result already names the type when it says what was done.
-  const hecha = decision.resultado === "ejecuta" || decision.resultado === "recorta";
-  const mostrarTipo =
-    decision.tipo === "credito" || !(hecha || decision.tipo === "esperar");
+  const { tono, icono: Icono } = salida[decision.resultado];
 
-  // The agent names its numbers freely, so the unit is read from the key.
-  const numero = (clave: string, valor: number) => {
-    if (/usd|monto|capital|precio/i.test(clave)) return fmt.usd(valor);
-    if (/(toneladas|tonel\w*|[a-z]T)$/.test(clave)) return fmt.peso(valor);
-    if (/(pct|porc\w*|ratio)$/i.test(clave)) return `${fmt.num(valor)}%`;
-    if (/(margen|recargo|umbral|concentr\w*)$/i.test(clave) && Math.abs(valor) <= 1) {
-      return fmt.porc(valor);
-    }
-    return fmt.num(valor);
-  };
+  const cliente = nombreCliente(decision.cliente ?? null) ?? d.cliente;
+  const monto = decision.montoUsd !== undefined ? fmt.usd(decision.montoUsd) : null;
+  const peso = decision.toneladas !== undefined ? fmt.peso(decision.toneladas) : null;
+  const grano = decision.grano ? t.granos[decision.grano] : "";
+  const pedido = dato(decision, /(pedid|solicit)/i);
+
+  const hecha = decision.resultado === "ejecuta" || decision.resultado === "recorta";
+  const accion = {
+    credito: d.accion.credito(monto, cliente),
+    capacidad: d.accion.capacidad(cliente),
+    precio: d.accion.precio,
+    fijar: d.accion.fijar,
+    ceder: d.accion.ceder(cliente),
+    canjear: d.accion.canjear,
+    resolver: d.accion.resolver(cliente),
+    esperar: d.accion.esperar,
+  }[decision.tipo];
+  const hechoTexto = {
+    credito:
+      decision.resultado === "recorta"
+        ? d.ok.recorta(monto ?? "", pedido !== undefined ? fmt.usd(pedido) : null)
+        : d.ok.credito(monto ?? "", cliente),
+    capacidad: d.ok.capacidad(peso ?? "", cliente),
+    precio: d.ok.precio(grano),
+    fijar: d.ok.fijar(peso ?? ""),
+    ceder: d.ok.ceder(cliente),
+    canjear: d.ok.canjear(peso ?? "", grano),
+    resolver: d.ok.resolver(cliente, peso),
+    esperar: d.ok.esperar,
+  }[decision.tipo];
+  const verdicto =
+    decision.resultado === "espera"
+      ? d.espera
+      : hecha
+        ? hechoTexto
+        : decision.resultado === "pide-firma"
+          ? d.firma(accion)
+          : decision.resultado === "bloqueada"
+            ? d.bloqueada(accion)
+            : d.rechaza(accion);
+
+  // Up to four facts the decision carries.
+  const plazo = plazoDias ?? dato(decision, /(plazo|dias)/i);
+  const hechos: [string, string][] = [];
+  if (monto && decision.tipo !== "capacidad") hechos.push([d.hechos.monto, monto]);
+  if (peso) hechos.push([d.hechos.toneladas, peso]);
+  if (decision.condiciones) hechos.push([d.hechos.margen, fmt.porc(decision.condiciones.margen)]);
+  if (plazo) hechos.push([d.hechos.plazo, d.dias(Math.round(plazo))]);
+  const principales = hechos.slice(0, 4);
+
+  const motivo = conNombres(decision.motivo);
+  const largoTexto = motivo.length > 230;
+  const datos = Object.entries(decision.datos ?? {}).filter(([, v]) => typeof v === "number");
+  const hayDetalle = completa && (decision.condiciones || datos.length > 0);
 
   return (
-    <article>
-      <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-soft">
-        {mostrarTipo ? <Badge>{d.tipos[decision.tipo]}</Badge> : null}
-        <Badge tone={tonos[decision.resultado]}>
-          {decision.resultado === "pide-firma" ? (
-            <PenLine className="size-3" aria-hidden />
-          ) : decision.resultado === "bloqueada" ? (
-            <ShieldAlert className="size-3" aria-hidden />
-          ) : null}
-          {resultadoVisible(decision, d)}
-        </Badge>
-        <span>{fmt.fechaHora(decision.fecha)}</span>
-      </div>
-
-      {decision.cliente || decision.montoUsd !== undefined || decision.toneladas !== undefined ? (
-        <p className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          {decision.cliente ? (
-            <span className="font-semibold">
-              <Cliente id={decision.cliente} />
-            </span>
-          ) : null}
-          {decision.montoUsd !== undefined ? (
-            <span className="titular text-2xl">{fmt.usd(decision.montoUsd)}</span>
-          ) : null}
-          {decision.toneladas !== undefined ? (
-            <span className="font-mono text-sm text-ink-soft">
-              {decision.tipo === "capacidad"
-                ? d.capacidad(fmt.peso(decision.toneladas))
-                : `${decision.tipo === "credito" ? d.toneladas : d.tonelada}: ${fmt.peso(decision.toneladas)}`}
-            </span>
-          ) : null}
-          {plazoDias ? (
-            <span className="font-mono text-xs text-ink-soft">{d.plazo(plazoDias)}</span>
-          ) : null}
-        </p>
-      ) : null}
-
-      <p className="mt-3 text-sm leading-relaxed">{decision.motivo}</p>
-
-      {decision.resultado === "pide-firma" ? (
-        <p className="mt-2 text-sm text-warn">{d.firma}</p>
-      ) : null}
-      {decision.resultado === "bloqueada" ? (
-        <p className="mt-2 text-sm text-danger">{d.bloqueadaNota}</p>
-      ) : null}
-      {decision.sinRegistro ? (
-        <p className="mt-2 flex items-center gap-1.5 text-xs text-warn">
-          <TriangleAlert className="size-3.5" aria-hidden />
-          {d.sinRegistro}
-        </p>
-      ) : null}
-
-      {completa && c ? (
-        <div className="mt-5">
-          <p className="etiqueta text-ink-soft">{d.condiciones}</p>
-          <ul className="mt-2 space-y-1.5 text-sm text-ink-soft">
-            {terminos(c, d, fmt).map((linea) => (
-              <li key={linea} className="flex gap-2">
-                <span className="mt-2 size-1 shrink-0 rounded-full bg-brand" aria-hidden />
-                {linea}
-              </li>
-            ))}
-          </ul>
+    <Superficie
+      tono={decision.resultado === "pide-firma" ? "acento" : "normal"}
+      className="space-y-3"
+    >
+      <article className="space-y-3">
+        <div className="flex items-start gap-3">
+          <span
+            className={cn("mt-0.5 grid size-8 shrink-0 place-items-center rounded-full", claseTono[tono])}
+          >
+            <Icono className="size-4" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <p className="font-semibold leading-snug">{verdicto}</p>
+            <p className="mt-0.5 text-xs text-ink-soft">{fmt.fechaHora(decision.fecha)}</p>
+          </div>
         </div>
-      ) : null}
 
-      {completa && decision.datos && Object.keys(decision.datos).length > 0 ? (
-        <div className="mt-5">
-          <p className="etiqueta text-ink-soft">{d.numeros}</p>
-          <dl className="mt-2 grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-3">
-            {Object.entries(decision.datos)
-              .filter(([, valor]) => typeof valor === "number")
-              .map(([clave, valor]) => (
-              <div key={clave}>
-                <dt className="text-xs text-ink-soft">{d.claves[clave] ?? frase(clave)}</dt>
-                <dd className="font-mono text-sm">{numero(clave, valor)}</dd>
+        {principales.length > 0 ? (
+          <dl className="flex flex-wrap gap-x-6 gap-y-2 rounded-xl bg-wash/60 px-3 py-2">
+            {principales.map(([e, v]) => (
+              <div key={e}>
+                <dt className="text-[11px] text-ink-soft">{e}</dt>
+                <dd className="font-mono text-sm">{v}</dd>
               </div>
             ))}
           </dl>
-        </div>
-      ) : null}
+        ) : null}
 
-      {decision.tx || (registrada && tema) ? (
-        <p className={cn("mt-4 flex flex-wrap gap-x-5 gap-y-1")}>
-          {decision.tx ? <Enlace href={enlaces.tx(decision.tx)}>{d.comprobante}</Enlace> : null}
-          {registrada && tema ? (
-            <Enlace href={`${enlaces.tema(tema)}/message/${registrada.secuencia}`}>
-              {d.mensaje}
-            </Enlace>
+        <div>
+          <p className="text-xs font-medium text-ink-soft">{d.por}</p>
+          <p className={cn("mt-1 text-sm leading-relaxed", !largo && "line-clamp-3")}>{motivo}</p>
+          {largoTexto ? (
+            <button
+              type="button"
+              onClick={() => setLargo(!largo)}
+              className="mt-1 text-xs text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              {largo ? d.verMenos : d.verMas}
+            </button>
           ) : null}
-        </p>
-      ) : null}
-    </article>
+        </div>
+
+        {decision.resultado === "pide-firma" ? (
+          <p className="text-sm text-warn">{d.firmaNota}</p>
+        ) : null}
+        {decision.resultado === "bloqueada" ? (
+          <p className="text-sm text-danger">{d.bloqueadaNota}</p>
+        ) : null}
+        {decision.sinRegistro ? (
+          <p className="flex items-center gap-1.5 text-xs text-warn">
+            <TriangleAlert className="size-3.5" aria-hidden />
+            {d.sinRegistro}
+          </p>
+        ) : null}
+
+        {hayDetalle ? (
+          <div>
+            <button
+              type="button"
+              aria-expanded={detalle}
+              onClick={() => setDetalle(!detalle)}
+              className="text-xs text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              {detalle ? d.ocultar : d.detalle}
+            </button>
+            {detalle ? (
+              <div className="mt-3 space-y-4">
+                {decision.condiciones ? (
+                  <div>
+                    <p className="text-xs font-medium text-ink-soft">{d.condiciones}</p>
+                    <ul className="mt-1.5 space-y-1 text-sm text-ink-soft">
+                      {terminos(decision.condiciones, d, fmt).map((linea) => (
+                        <li key={linea}>{linea}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                {datos.length > 0 ? (
+                  <div>
+                    <p className="text-xs font-medium text-ink-soft">{d.numeros}</p>
+                    <dl className="mt-1.5 grid grid-cols-2 gap-x-5 gap-y-2 sm:grid-cols-3">
+                      {datos.map(([clave, valor]) => (
+                        <div key={clave}>
+                          <dt className="text-[11px] text-ink-soft">
+                            {d.claves[clave] ?? frase(clave)}
+                          </dt>
+                          <dd className="font-mono text-sm">{numero(clave, valor, fmt)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {decision.tx || (registrada && tema) ? (
+          <p className="flex flex-wrap gap-x-5 gap-y-1 border-t border-line pt-3">
+            {decision.tx ? <Enlace href={enlaces.tx(decision.tx)}>{d.comprobante}</Enlace> : null}
+            {registrada && tema ? (
+              <Enlace href={`${enlaces.tema(tema)}/message/${registrada.secuencia}`}>
+                {d.registro}
+              </Enlace>
+            ) : null}
+          </p>
+        ) : null}
+      </article>
+    </Superficie>
   );
+}
+
+/** The key as a short phrase, when the dictionary does not know it. */
+const frase = (clave: string) =>
+  clave
+    .replace(/([a-z])([A-Z0-9])/g, "$1 $2")
+    .replace(/([0-9])([A-Za-z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .toLowerCase();
+
+/** The agent names its numbers freely, so the unit is read from the key. */
+function numero(clave: string, valor: number, fmt: ReturnType<typeof useT>["fmt"]) {
+  if (/usd|monto|capital|precio/i.test(clave)) return fmt.usd(valor);
+  if (/(toneladas|tonel\w*|[a-z]T)$/.test(clave)) return fmt.peso(valor);
+  if (/(pct|porc\w*|ratio)$/i.test(clave)) return `${fmt.num(valor)}%`;
+  if (/(margen|recargo|umbral|concentr\w*)$/i.test(clave) && Math.abs(valor) <= 1) {
+    return fmt.porc(valor);
+  }
+  return fmt.num(valor);
 }
 
 function terminos(

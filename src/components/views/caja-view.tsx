@@ -1,30 +1,15 @@
 "use client";
 
-import { useEffect } from "react";
-import { useMarcarAlAbrir } from "@/lib/recorrido";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AccionFirmada } from "@/components/accion-firmada";
 import { PedirBilletera, useFirma } from "@/components/billetera";
-import {
-  Aviso,
-  Cargando,
-  Cliente,
-  Dato,
-  Enlace,
-  ErrorLectura,
-  Vacio,
-  campo,
-} from "@/components/panel";
-import { Button, PageHeader, SectionTitle } from "@/components/ui";
+import { Aviso, Cargando, Cliente, Dato, ErrorLectura, Vacio, campo } from "@/components/panel";
+import { PageHeader, SectionTitle, Superficie } from "@/components/ui";
 import { GRANO_DE_ID, LIMITES, type Grano } from "@/lib/chain/types";
-import { enlaces } from "@/lib/config";
-import {
-  abiertasDelProveedor,
-  cotizarCesion,
-  useAhora,
-  useEstado,
-} from "@/lib/estado";
+import { abiertasDelProveedor, cotizarCesion, useAhora, useEstado } from "@/lib/estado";
 import { useT } from "@/lib/i18n";
-import { ErrorBilletera, retirarTokens, retirarUsd } from "@/lib/wallet";
+import { useMarcarAlAbrir } from "@/lib/recorrido";
+import { canjear, cederPromesa, retirarTokens, retirarUsd } from "@/lib/wallet";
 
 const numero = (texto: string) => Number(texto.replace(",", "."));
 
@@ -33,6 +18,7 @@ export function CajaView() {
   useEffect(alAbrir, []); // eslint-disable-line react-hooks/exhaustive-deps
   const { t, fmt } = useT();
   const { datos: estado, error, cargando, recargar } = useEstado();
+  const { puede, mesa } = useFirma();
   const ahora = useAhora();
   const a = t.caja;
 
@@ -63,12 +49,10 @@ export function CajaView() {
 
   return (
     <>
-      <PageHeader eyebrow={a.eyebrow} title={a.title}>
-        {a.intro}
-      </PageHeader>
+      <PageHeader title={a.titulo}>{a.sub}</PageHeader>
 
       {error ? (
-        <div className="mb-8">
+        <div className="mb-4">
           <ErrorLectura alReintentar={() => void recargar()} />
         </div>
       ) : null}
@@ -77,74 +61,72 @@ export function CajaView() {
         <Cargando />
       ) : estado ? (
         <>
-          <section aria-labelledby="tuya" className="mb-21">
-            <SectionTitle id="tuya">{a.tuya}</SectionTitle>
-            <dl className="mt-5 grid grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4">
-              <Dato etiqueta={a.dolares} valor={fmt.usd(estado.proveedor.cajaUsd)} />
-              {(Object.keys(estado.proveedor.grano) as Grano[]).map((g) => (
-                <Dato
-                  key={g}
-                  etiqueta={t.granos[g]}
-                  valor={
-                    estado.proveedor.grano[g] > 0 ? fmt.peso(estado.proveedor.grano[g]) : a.sinGrano
-                  }
-                />
-              ))}
-            </dl>
-            <Retiros
-              cajaUsd={estado.proveedor.cajaUsd}
-              grano={estado.proveedor.grano}
-              alTerminar={() => recargar(true)}
-            />
+          {!puede ? <PedirBilletera /> : null}
+          <section aria-label={a.titulo} className="mb-8 mt-3 grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <TarjetaDolares cajaUsd={estado.proveedor.cajaUsd} alTerminar={() => recargar(true)} />
+            {GRANO_DE_ID.map((g) => (
+              <TarjetaGrano
+                key={g}
+                grano={g}
+                tenencia={estado.proveedor.grano[g]}
+                precio={estado.precios[g]?.usd ?? 0}
+                alTerminar={() => recargar(true)}
+              />
+            ))}
           </section>
 
-          <section aria-labelledby="fondo" className="mb-21">
-            <SectionTitle id="fondo">{a.fondo}</SectionTitle>
-            <p className="mt-2 max-w-2xl text-sm text-ink-soft">{a.fondoNota}</p>
-            {estado.fondo.length === 0 ? (
-              <Vacio>{a.sinFondo}</Vacio>
-            ) : (
-              <dl className="mt-5 grid grid-cols-2 gap-x-8 gap-y-8 sm:max-w-xl">
-                <Dato etiqueta={a.libre} valor={fmt.usd(fondoLibre)} />
-                <Dato etiqueta={a.reservado} valor={fmt.usd(fondoReservado)} />
-              </dl>
-            )}
-          </section>
-
-          <section aria-labelledby="cesion">
-            <SectionTitle id="cesion">{a.cesion}</SectionTitle>
-            <p className="mt-2 max-w-2xl text-sm text-ink-soft">{a.cesionNota}</p>
+          <section aria-labelledby="convertir" className="mb-8">
+            <SectionTitle id="convertir">{a.convertir}</SectionTitle>
+            <p className="mb-3 mt-1 max-w-2xl text-xs text-ink-soft">{a.convertirNota}</p>
             {ahora === null ? (
               <Cargando />
             ) : cedibles.length === 0 ? (
-              <Vacio>{a.sinCesion}</Vacio>
+              <Superficie>
+                <Vacio>{a.sinCesion}</Vacio>
+              </Superficie>
             ) : (
-              <ul className="mt-3">
+              <ul className="grid gap-3 lg:grid-cols-2">
                 {cedibles.map(({ p, usd, descuento }) => (
-                  <li
-                    key={p.id}
-                    className="grid gap-3 border-t border-line py-5 last:border-b sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8"
-                  >
-                    <div>
+                  <li key={p.id}>
+                    <Superficie className="h-full">
                       <p className="font-semibold">
                         <Cliente id={p.cliente} />
                       </p>
-                      <p className="mt-1 text-sm text-ink-soft">
-                        {t.granos[p.grano]} · {fmt.peso(p.pendienteToneladas)} ·{" "}
-                        {fmt.fecha(p.vence)}
+                      <p className="text-xs text-ink-soft">
+                        {t.granos[p.grano]} · {fmt.peso(p.pendienteToneladas)} · {fmt.fecha(p.vence)}
                       </p>
+                      <p className="mt-3 text-xs text-ink-soft">{a.paga}</p>
+                      <p className="titular text-3xl">{fmt.usd(usd)}</p>
+                      <p className="text-xs text-ink-soft">{a.descuento(fmt.porc(descuento))}</p>
                       {usd > fondoLibre ? (
-                        <p className="mt-1 text-xs text-warn">{a.fondoCorto}</p>
-                      ) : null}
-                    </div>
-                    <div className="sm:text-right">
-                      <p className="etiqueta text-ink-soft">{a.paga}</p>
-                      <p className="titular mt-1 text-3xl">{fmt.usd(usd)}</p>
-                      <p className="mt-1 text-xs text-ink-soft">{a.descuento(fmt.porc(descuento))}</p>
-                    </div>
+                        <p className="mt-2 text-xs text-warn">{a.fondoCorto}</p>
+                      ) : (
+                        <AccionFirmada
+                          etiqueta={a.vender}
+                          resumen={a.confirmCredito(fmt.usd(usd))}
+                          firmar={() => cederPromesa(mesa!, p.id)}
+                          alTerminar={() => recargar(true)}
+                        />
+                      )}
+                    </Superficie>
                   </li>
                 ))}
               </ul>
+            )}
+          </section>
+
+          <section aria-labelledby="fondo">
+            <SectionTitle id="fondo">{a.fondo}</SectionTitle>
+            <p className="mb-3 mt-1 text-xs text-ink-soft">{a.fondoNota}</p>
+            {estado.fondo.length === 0 ? (
+              <Superficie>
+                <Vacio>{a.sinFondo}</Vacio>
+              </Superficie>
+            ) : (
+              <dl className="grid grid-cols-2 gap-3 sm:max-w-xl">
+                <Dato etiqueta={a.libre} valor={fmt.usd(fondoLibre)} />
+                <Dato etiqueta={a.reservado} valor={fmt.usd(fondoReservado)} />
+              </dl>
             )}
           </section>
         </>
@@ -153,145 +135,134 @@ export function CajaView() {
   );
 }
 
-/** Withdraw dollars, or grain as tokens, to the supplier's wallet. */
-function Retiros({
+function TarjetaDolares({
   cajaUsd,
-  grano,
   alTerminar,
 }: {
   cajaUsd: number;
-  grano: Record<Grano, number>;
   alTerminar: () => Promise<void>;
 }) {
-  const { t } = useT();
-  const { puede, mesa, textoError } = useFirma();
+  const { t, fmt } = useT();
+  const { mesa, puede } = useFirma();
   const [usd, setUsd] = useState("");
-  const [cual, setCual] = useState<Grano>("soya");
-  const [toneladas, setToneladas] = useState("");
-  const [haciendo, setHaciendo] = useState<"usd" | "grano" | null>(null);
-  const [aviso, setAviso] = useState<{ ok: boolean; texto: string; tx?: string } | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
   const a = t.caja;
-
-  async function retirar(que: "usd" | "grano") {
-    if (!mesa) return;
-    const cantidad = numero(que === "usd" ? usd : toneladas);
-    const maximo = que === "usd" ? cajaUsd : grano[cual];
-    if (!(cantidad > 0) || cantidad > maximo) {
-      setAviso({ ok: false, texto: a.invalido });
-      return;
-    }
-    setHaciendo(que);
-    setAviso(null);
-    try {
-      const tx =
-        que === "usd"
-          ? await retirarUsd(mesa, cantidad)
-          : await retirarTokens(mesa, cual, cantidad);
-      setAviso({ ok: true, texto: a.hecho, tx });
-      if (que === "usd") setUsd("");
-      else setToneladas("");
-      await alTerminar();
-    } catch (falla) {
-      const texto = textoError(falla);
-      // A token the account has not accepted yet makes the transfer fail.
-      const clase = falla instanceof ErrorBilletera ? falla.clase : "";
-      setAviso({
-        ok: false,
-        texto: que === "grano" && clase === "falla" ? `${texto} ${a.asociar}` : texto,
-      });
-    } finally {
-      setHaciendo(null);
-    }
-  }
-
-  if (!puede) {
-    return (
-      <div className="mt-13">
-        <PedirBilletera />
-      </div>
-    );
-  }
+  const cantidad = numero(usd);
+  const valida = cantidad > 0 && cantidad <= cajaUsd;
 
   return (
-    <div className="mt-13 grid gap-13 md:grid-cols-2">
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void retirar("usd");
-        }}
-      >
-        <p className="etiqueta text-ink-soft">{a.retirarUsd}</p>
-        <label htmlFor="retirar-usd" className="mt-3 block text-sm text-ink-soft">
-          {a.cantidadUsd}
-        </label>
-        <input
-          id="retirar-usd"
-          inputMode="decimal"
-          value={usd}
-          onChange={(e) => setUsd(e.target.value)}
-          className={campo}
-        />
-        {puede ? (
-          <Button type="submit" variant="outline" className="mt-4" disabled={haciendo !== null}>
-            {haciendo === "usd" ? a.firmando : a.retirarBoton}
-          </Button>
-        ) : null}
-      </form>
+    <Dato etiqueta={a.dolares} valor={fmt.usd(cajaUsd)} nota={a.dolaresNota}>
+      {puede && cajaUsd > 0 ? (
+        <div className="mt-3">
+          <label htmlFor="retirar-usd" className="text-xs text-ink-soft">
+            {a.cantidadUsd}
+          </label>
+          <input
+            id="retirar-usd"
+            inputMode="decimal"
+            value={usd}
+            onChange={(e) => {
+              setUsd(e.target.value);
+              setAviso(null);
+            }}
+            className={campo}
+          />
+          <AccionFirmada
+            etiqueta={a.retirar}
+            valida={valida}
+            alInvalida={() => setAviso(a.invalido)}
+            resumen={a.confirmRetiro(fmt.usd(cantidad))}
+            firmar={() => retirarUsd(mesa!, cantidad)}
+            alTerminar={async () => {
+              setUsd("");
+              await alTerminar();
+            }}
+          />
+          {aviso ? (
+            <div className="mt-2">
+              <Aviso>{aviso}</Aviso>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+    </Dato>
+  );
+}
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void retirar("grano");
-        }}
-      >
-        <p className="etiqueta text-ink-soft">{a.retirarGrano}</p>
-        <div className="mt-3 grid grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="retirar-grano" className="block text-sm text-ink-soft">
-              {a.grano}
-            </label>
-            <select
-              id="retirar-grano"
-              value={cual}
-              onChange={(e) => setCual(e.target.value as Grano)}
-              className={campo}
-            >
-              {GRANO_DE_ID.map((g) => (
-                <option key={g} value={g}>
-                  {t.granos[g]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="retirar-t" className="block text-sm text-ink-soft">
-              {a.cantidadT}
-            </label>
-            <input
-              id="retirar-t"
-              inputMode="decimal"
-              value={toneladas}
-              onChange={(e) => setToneladas(e.target.value)}
-              className={campo}
+function TarjetaGrano({
+  grano,
+  tenencia,
+  precio,
+  alTerminar,
+}: {
+  grano: Grano;
+  tenencia: number;
+  precio: number;
+  alTerminar: () => Promise<void>;
+}) {
+  const { t, fmt } = useT();
+  const { mesa, puede } = useFirma();
+  const [toneladas, setToneladas] = useState("");
+  const [aviso, setAviso] = useState<string | null>(null);
+  const a = t.caja;
+  const cantidad = numero(toneladas);
+  const valida = cantidad > 0 && cantidad <= tenencia;
+  const nombre = t.granos[grano];
+
+  return (
+    <Dato
+      etiqueta={`${a.grano} · ${nombre}`}
+      valor={tenencia > 0 ? fmt.peso(tenencia) : "—"}
+      nota={tenencia > 0 ? undefined : a.sinGrano}
+    >
+      {puede && tenencia > 0 ? (
+        <div className="mt-3">
+          <label htmlFor={`t-${grano}`} className="text-xs text-ink-soft">
+            {a.cantidadT}
+          </label>
+          <input
+            id={`t-${grano}`}
+            inputMode="decimal"
+            value={toneladas}
+            onChange={(e) => {
+              setToneladas(e.target.value);
+              setAviso(null);
+            }}
+            className={campo}
+          />
+          <div className="flex flex-wrap gap-x-3">
+            <AccionFirmada
+              etiqueta={a.venderGrano}
+              valida={valida && precio > 0}
+              alInvalida={() => setAviso(precio > 0 ? a.invalido : a.sinPrecio)}
+              resumen={a.confirmGrano(fmt.peso(cantidad), nombre, fmt.usd(cantidad * precio))}
+              firmar={() => canjear(mesa!, grano, cantidad)}
+              alTerminar={async () => {
+                setToneladas("");
+                await alTerminar();
+              }}
+              esGrano
+            />
+            <AccionFirmada
+              etiqueta={a.retirarTokens}
+              valida={valida}
+              alInvalida={() => setAviso(a.invalido)}
+              resumen={a.confirmTokens(fmt.peso(cantidad), nombre)}
+              firmar={() => retirarTokens(mesa!, grano, cantidad)}
+              alTerminar={async () => {
+                setToneladas("");
+                await alTerminar();
+              }}
+              esGrano
             />
           </div>
+          {aviso ? (
+            <div className="mt-2">
+              <Aviso>{aviso}</Aviso>
+            </div>
+          ) : null}
         </div>
-        {puede ? (
-          <Button type="submit" variant="outline" className="mt-4" disabled={haciendo !== null}>
-            {haciendo === "grano" ? a.firmando : a.retirarBoton}
-          </Button>
-        ) : null}
-      </form>
-
-      <div className="md:col-span-2">
-        <PedirBilletera />
-        {aviso ? (
-          <div className="mt-3 space-y-2">
-            <Aviso tono={aviso.ok ? "ok" : "error"}>{aviso.texto}</Aviso>
-            {aviso.tx ? <Enlace href={enlaces.tx(aviso.tx)}>{t.decision.comprobante}</Enlace> : null}
-          </div>
-        ) : null}
-      </div>
-    </div>
+      ) : null}
+    </Dato>
   );
 }

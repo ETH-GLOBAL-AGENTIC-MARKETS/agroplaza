@@ -65,6 +65,7 @@ function buildFormatters(locale: string) {
     hour: "2-digit",
     minute: "2-digit",
   });
+  const hora = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
   const mes = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
   return {
     num: (value: number) => num.format(value),
@@ -84,6 +85,8 @@ function buildFormatters(locale: string) {
     fecha: (iso: string) => dia.format(new Date(`${iso.slice(0, 10)}T00:00:00Z`)),
     /** A day and the time, from an ISO date-time, in the reader's time zone. */
     fechaHora: (iso: string) => momento.format(new Date(iso)),
+    /** The time of day of a moment, in the reader's zone. */
+    hora: (iso: string) => hora.format(new Date(iso)),
     /** A short month name, from an ISO date. */
     mes: (iso: string) => mes.format(new Date(`${iso.slice(0, 10)}T00:00:00Z`)),
   };

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { AgenteView } from "@/components/views/agente-view";
 
-export const metadata: Metadata = { title: "Agent" };
+export const metadata: Metadata = { title: "Agente" };
 
-export default function AgentePage() {
+export default function Page() {
   return <AgenteView />;
 }

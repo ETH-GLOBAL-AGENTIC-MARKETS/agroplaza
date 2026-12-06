@@ -1,19 +1,38 @@
 "use client";
 
-import { DecisionCard } from "@/components/decision-card";
+import { useState } from "react";
+import { ListaDecisiones } from "@/components/lista-decisiones";
 import { Aviso, Cargando, Enlace, Vacio } from "@/components/panel";
 import { PriceChart } from "@/components/price-chart";
-import { PageHeader, SectionTitle } from "@/components/ui";
+import { PageHeader, SectionTitle, Superficie } from "@/components/ui";
+import type { DecisionRegistrada, TipoDecision } from "@/lib/chain/types";
 import { LIMITES } from "@/lib/chain/types";
 import { enlaces } from "@/lib/config";
 import { useDecisiones, useEstado } from "@/lib/estado";
 import { useT } from "@/lib/i18n";
 import { objetivo, proveedor } from "@/lib/proveedor";
+import { cn } from "@/lib/utils";
+
+type Filtro = "todo" | "creditos" | "cajaPrecios" | "vencimientos" | "frenadas";
+
+const tipos: Record<Exclude<Filtro, "todo" | "frenadas">, TipoDecision[]> = {
+  creditos: ["credito", "capacidad"],
+  cajaPrecios: ["precio", "fijar", "ceder", "canjear"],
+  vencimientos: ["resolver"],
+};
+
+const pasa = (d: DecisionRegistrada, f: Filtro) =>
+  f === "todo"
+    ? true
+    : f === "frenadas"
+      ? d.resultado === "bloqueada"
+      : tipos[f].includes(d.tipo);
 
 export function AgenteView() {
   const { t, fmt } = useT();
   const { datos: estado } = useEstado();
   const { datos: decisiones, error, cargando, recargar } = useDecisiones();
+  const [filtro, setFiltro] = useState<Filtro>("todo");
   const a = t.agente;
   const l = a.lim;
 
@@ -21,32 +40,41 @@ export function AgenteView() {
     estado ? l.tope(fmt.peso(estado.parametros.topeAgenteToneladas)) : null,
     l.margen(fmt.porc(LIMITES.margen[0]), fmt.porc(LIMITES.margen[1])),
     l.recargo(fmt.porc(LIMITES.recargoMaximo)),
-    l.umbral(fmt.porc(LIMITES.umbral[0]), fmt.porc(LIMITES.umbral[1])),
-    l.temprano(LIMITES.diasTempranoMaximo),
     l.plazo(LIMITES.plazoMaximoDias),
-    l.arrastres(LIMITES.arrastresMaximos),
-    l.precio(LIMITES.vigenciaPrecioDias),
     l.capital(fmt.usd(proveedor.capitalParaCredito), fmt.porc(proveedor.concentracionMaxima)),
-    estado ? l.descuento(fmt.porc(estado.parametros.descuentoAnual)) : null,
-    estado ? l.arrastre(estado.parametros.diasArrastre) : null,
-  ].filter((linea): linea is string => linea !== null);
+  ].filter((x): x is string => x !== null);
+
+  const filtradas = decisiones?.filter((d) => pasa(d, filtro)) ?? [];
 
   return (
     <>
-      <PageHeader eyebrow={a.eyebrow} title={a.title}>
-        {a.intro}
-      </PageHeader>
+      <PageHeader title={a.titulo}>{a.sub}</PageHeader>
 
-      <div className="mb-21 grid gap-21 lg:grid-cols-[1fr_1fr] lg:gap-13">
-        <section aria-labelledby="objetivo">
-          <SectionTitle id="objetivo">{a.objetivo}</SectionTitle>
-          <p className="mt-4 text-lg leading-snug sm:text-xl">{objetivo}</p>
+      <div className="mb-8 grid gap-3 lg:grid-cols-3">
+        <Superficie>
+          <SectionTitle>{a.objetivo}</SectionTitle>
+          <p className="mt-2 text-sm leading-relaxed text-ink-soft">{objetivo}</p>
+        </Superficie>
 
-          <SectionTitle className="mt-13">{a.cuenta}</SectionTitle>
-          <p className="mt-2 text-sm text-ink-soft">{a.cuentaNota}</p>
+        <Superficie>
+          <SectionTitle>{a.limites}</SectionTitle>
+          <p className="mt-1 text-xs text-ink-soft">{a.limitesNota}</p>
+          <ul className="mt-2 space-y-1.5 text-sm">
+            {limites.map((linea) => (
+              <li key={linea} className="flex gap-2">
+                <span className="mt-2 size-1 shrink-0 rounded-full bg-brand" aria-hidden />
+                {linea}
+              </li>
+            ))}
+          </ul>
+        </Superficie>
+
+        <Superficie>
+          <SectionTitle>{a.cuenta}</SectionTitle>
+          <p className="mt-1 text-xs text-ink-soft">{a.cuentaNota}</p>
           {estado ? (
-            <dl className="mt-4 space-y-3 text-sm">
-              <Fila etiqueta={a.cuenta}>
+            <dl className="mt-3 space-y-2 text-sm">
+              <Fila etiqueta={a.cuentaEtiqueta}>
                 <Enlace href={enlaces.cuenta(estado.cuentas.agente.id)}>
                   {estado.cuentas.agente.id}
                 </Enlace>
@@ -63,51 +91,53 @@ export function AgenteView() {
           ) : (
             <Cargando />
           )}
-        </section>
-
-        <section aria-labelledby="limites">
-          <SectionTitle id="limites">{a.limites}</SectionTitle>
-          <p className="mt-2 text-sm text-ink-soft">{a.limitesNota}</p>
-          <ul className="mt-4 space-y-2.5 text-sm">
-            {limites.map((linea) => (
-              <li key={linea} className="flex gap-3 border-t border-line pt-2.5">
-                <span className="mt-2 size-1 shrink-0 rounded-full bg-brand" aria-hidden />
-                {linea}
-              </li>
-            ))}
-          </ul>
-        </section>
+        </Superficie>
       </div>
 
-      <section aria-labelledby="mercado" className="mb-21">
-        <SectionTitle id="mercado">{a.mercado}</SectionTitle>
-        <PriceChart className="mt-5" />
-      </section>
-
-      <section aria-labelledby="decisiones">
-        <SectionTitle id="decisiones">{a.decisiones}</SectionTitle>
+      <section aria-labelledby="decisiones" className="mb-8">
+        <SectionTitle id="decisiones" className="mb-3">
+          {a.decisiones}
+        </SectionTitle>
+        <div role="group" aria-label={a.decisiones} className="mb-3 flex flex-wrap gap-2">
+          {(Object.keys(a.filtros) as Filtro[]).map((f) => (
+            <button
+              key={f}
+              type="button"
+              aria-pressed={filtro === f}
+              onClick={() => setFiltro(f)}
+              className={cn(
+                "min-h-9 rounded-full px-4 text-sm font-medium transition-colors duration-200 ease-soft focus-visible:outline-2 focus-visible:outline-accent",
+                filtro === f ? "bg-ink text-canvas" : "bg-surface text-ink-soft hover:text-ink",
+              )}
+            >
+              {a.filtros[f]}
+            </button>
+          ))}
+        </div>
         {cargando && !decisiones ? (
           <Cargando />
         ) : error && !decisiones ? (
-          <div className="mt-3">
-            <Aviso alReintentar={() => void recargar()}>{t.comun.errorAgente.servidor}</Aviso>
-          </div>
+          <Aviso alReintentar={() => void recargar()}>{t.comun.errorAgente.servidor}</Aviso>
         ) : decisiones && decisiones.length === 0 ? (
-          <Vacio>{a.sinDecisiones}</Vacio>
+          <Superficie>
+            <Vacio>{a.sinDecisiones}</Vacio>
+          </Superficie>
+        ) : decisiones && filtradas.length === 0 ? (
+          <Superficie>
+            <Vacio>{a.sinFiltro}</Vacio>
+          </Superficie>
         ) : decisiones ? (
-          <ol className="mt-5 space-y-10 border-l border-line pl-5">
-            {decisiones.map((d) => (
-              <li key={d.secuencia} className="relative">
-                <span
-                  className={`absolute top-1.5 -left-[25px] size-2.5 rounded-full ${
-                    d.resultado === "pide-firma" ? "bg-accent" : "bg-brand"
-                  }`}
-                />
-                <DecisionCard decision={d} tema={estado?.tema} />
-              </li>
-            ))}
-          </ol>
+          <ListaDecisiones decisiones={filtradas} tema={estado?.tema} />
         ) : null}
+      </section>
+
+      <section aria-labelledby="mercado">
+        <SectionTitle id="mercado" className="mb-3">
+          {a.mercado}
+        </SectionTitle>
+        <Superficie>
+          <PriceChart />
+        </Superficie>
       </section>
     </>
   );
@@ -115,7 +145,7 @@ export function AgenteView() {
 
 function Fila({ etiqueta, children }: { etiqueta: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
+    <div className="flex items-baseline justify-between gap-3">
       <dt className="text-ink-soft">{etiqueta}</dt>
       <dd className="font-mono">{children}</dd>
     </div>

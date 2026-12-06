@@ -1,38 +1,54 @@
 "use client";
 
-import { useEffect } from "react";
-import { useMarcarAlAbrir } from "@/lib/recorrido";
-import { useState } from "react";
-import { Cargando, Cliente, EstadoCredito, ErrorLectura, Vacio } from "@/components/panel";
-import { Badge, PageHeader, SectionTitle } from "@/components/ui";
+import { useEffect, useState } from "react";
+import { EntregaInline } from "@/components/entrega";
+import {
+  BarraPartes,
+  Cargando,
+  Cliente,
+  ErrorLectura,
+  EstadoCredito,
+  Vacio,
+} from "@/components/panel";
+import { useFirma } from "@/components/billetera";
+import { Badge, Button, LinkButton, PageHeader, SectionTitle, Superficie } from "@/components/ui";
 import type { EstadoChain, PromesaChain } from "@/lib/chain/types";
-import { precioReferencia, useEstado } from "@/lib/estado";
+import { precioReferencia, useAhora, useEstado } from "@/lib/estado";
 import { calcularLibro } from "@/lib/exposicion";
 import { useT } from "@/lib/i18n";
 import { useMercado } from "@/lib/mercado";
 import { proveedor } from "@/lib/proveedor";
+import { useMarcarAlAbrir } from "@/lib/recorrido";
 import { cn } from "@/lib/utils";
 
 type Filtro = "todas" | PromesaChain["estado"] | "vencida";
 
 /** The state a credit is shown in: overdue wins over open. */
 const estadoVisible = (p: PromesaChain): Filtro => (p.vencida ? "vencida" : p.estado);
+const DIA = 86_400_000;
 
 export function CarteraView() {
   const alAbrir = useMarcarAlAbrir("cartera");
   useEffect(alAbrir, []); // eslint-disable-line react-hooks/exhaustive-deps
   const { t } = useT();
   const { datos: estado, error, cargando, recargar } = useEstado();
-  const a = t.cartera;
+  const a = t.creditos;
 
   return (
     <>
-      <PageHeader eyebrow={a.eyebrow} title={a.title}>
-        {a.intro}
+      <PageHeader
+        title={a.titulo}
+        action={
+          <LinkButton href="/evaluar" variant="primary">
+            {a.nuevo}
+          </LinkButton>
+        }
+      >
+        {a.sub}
       </PageHeader>
 
       {error ? (
-        <div className="mb-8">
+        <div className="mb-4">
           <ErrorLectura alReintentar={() => void recargar()} />
         </div>
       ) : null}
@@ -43,7 +59,6 @@ export function CarteraView() {
         <>
           <Creditos estado={estado} />
           <Clientes estado={estado} />
-          <Concentracion estado={estado} />
         </>
       ) : null}
     </>
@@ -52,8 +67,11 @@ export function CarteraView() {
 
 function Creditos({ estado }: { estado: EstadoChain }) {
   const { t, fmt } = useT();
+  const { puede } = useFirma();
+  const ahora = useAhora();
   const [filtro, setFiltro] = useState<Filtro>("todas");
-  const a = t.cartera;
+  const [entregando, setEntregando] = useState<number | null>(null);
+  const a = t.creditos;
 
   const presentes = (["vigente", "vencida", "saldada", "arrastrada", "incumplida"] as const).filter(
     (e) => estado.promesas.some((p) => estadoVisible(p) === e),
@@ -63,9 +81,11 @@ function Creditos({ estado }: { estado: EstadoChain }) {
     .toReversed();
 
   return (
-    <section aria-labelledby="creditos" className="mb-21">
-      <SectionTitle id="creditos">{a.creditos}</SectionTitle>
-      <div role="group" aria-label={a.creditos} className="mt-4 flex flex-wrap gap-2">
+    <section aria-labelledby="creditos" className="mb-8">
+      <SectionTitle id="creditos" className="sr-only">
+        {a.titulo}
+      </SectionTitle>
+      <div role="group" aria-label={a.titulo} className="mb-3 flex flex-wrap gap-2">
         {(["todas", ...presentes] as const).map((f) => (
           <button
             key={f}
@@ -73,180 +93,185 @@ function Creditos({ estado }: { estado: EstadoChain }) {
             aria-pressed={filtro === f}
             onClick={() => setFiltro(f)}
             className={cn(
-              "min-h-9 rounded-full px-4 text-sm font-medium transition-colors duration-200 ease-soft",
+              "min-h-9 rounded-full px-4 text-sm font-medium transition-colors duration-200 ease-soft focus-visible:outline-2 focus-visible:outline-accent",
               filtro === f ? "bg-ink text-canvas" : "bg-surface text-ink-soft hover:text-ink",
             )}
           >
-            {f === "todas" ? a.todas : t.comun.estados[f]}
+            {f === "todas" ? a.todos : t.comun.estados[f]}
           </button>
         ))}
       </div>
 
       {estado.promesas.length === 0 ? (
-        <Vacio>{a.sinNinguno}</Vacio>
+        <Superficie>
+          <Vacio>{a.sinNinguno}</Vacio>
+        </Superficie>
       ) : lista.length === 0 ? (
-        <Vacio>{a.sinCreditos}</Vacio>
+        <Superficie>
+          <Vacio>{a.sinFiltro}</Vacio>
+        </Superficie>
       ) : (
-        <ul className="mt-3">
+        <ul className="grid gap-3 lg:grid-cols-2">
           {lista.map((p) => {
             const origen = p.origen !== p.id ? estado.promesas[p.origen] : undefined;
+            const abierto = p.estado === "vigente" && !p.cedida && p.pendienteToneladas > 0;
+            const dias =
+              ahora === null ? null : Math.ceil((new Date(p.vence).getTime() - ahora) / DIA);
+            const atrasado = p.vencida || (dias !== null && dias < 0 && p.estado === "vigente");
             return (
-              <li key={p.id} className="border-t border-line py-6 last:border-b">
-                <div className="flex flex-wrap items-start justify-between gap-3">
+              <li key={p.id}>
+                <Superficie className="h-full space-y-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <p className="font-semibold">
+                        <Cliente id={p.cliente} />
+                      </p>
+                      <p className="text-xs text-ink-soft">
+                        {t.granos[p.grano]}
+                        {p.montoUsd > 0 ? ` · ${a.venta} ${fmt.usd(p.montoUsd)}` : ""}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {p.arrastres > 0 ? <Badge tone="dark">{a.saldoPasado}</Badge> : null}
+                      <EstadoCredito vencida={p.vencida} estado={p.estado} />
+                      {p.cedida ? <Badge tone="dark">{a.cedida}</Badge> : null}
+                    </div>
+                  </div>
+
                   <div>
-                    <p className="text-lg font-semibold">
-                      <Cliente id={p.cliente} />
-                    </p>
-                    <p className="mt-1 text-sm text-ink-soft">
-                      {t.granos[p.grano]} · {a.monto} {fmt.usd(p.montoUsd)}
+                    <BarraPartes
+                      etiqueta={a.progreso(
+                        fmt.peso(p.entregadoToneladas),
+                        fmt.peso(p.adeudadoToneladas),
+                      )}
+                      partes={[
+                        { valor: p.entregadoToneladas, clase: "bg-ok" },
+                        { valor: Math.max(p.adeudadoToneladas - p.entregadoToneladas, 0), clase: "bg-ink-soft/25" },
+                      ]}
+                    />
+                    <p className="mt-1.5 font-mono text-xs text-ink-soft">
+                      {a.progreso(fmt.peso(p.entregadoToneladas), fmt.peso(p.adeudadoToneladas))}
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    <EstadoCredito vencida={p.vencida} estado={p.estado} />
-                    {p.cedida ? <Badge tone="dark">{a.cedida}</Badge> : null}
-                  </div>
-                </div>
 
-                <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-4">
-                  <Cifra etiqueta={a.debe} valor={fmt.peso(p.adeudadoToneladas)} />
-                  <Cifra etiqueta={a.entregado} valor={fmt.peso(p.entregadoToneladas)} />
-                  <Cifra etiqueta={a.pendiente} valor={fmt.peso(p.pendienteToneladas)} />
-                  <Cifra etiqueta={a.vence} valor={fmt.fecha(p.vence)} />
-                </dl>
-
-                <p className="mt-4 text-sm text-ink-soft">
-                  {p.fijadoToneladas > 0 ? a.fijado(fmt.peso(p.fijadoToneladas)) : a.sinFijar}
-                </p>
-                {origen ? (
-                  <p className="mt-1 text-sm text-ink-soft">
-                    {a.viene(fmt.usd(origen.montoUsd), fmt.fecha(origen.vence))}
+                  <p className={cn("text-sm", atrasado && "font-semibold text-danger")}>
+                    {dias === null
+                      ? fmt.fecha(p.vence)
+                      : atrasado
+                        ? a.vencido(Math.abs(dias))
+                        : a.vence(dias)}{" "}
+                    <span className="font-normal text-ink-soft">({fmt.fecha(p.vence)})</span>
                   </p>
-                ) : null}
-                {p.arrastres > 0 && p.limiteTemprano ? (
-                  <p className="mt-1 text-sm text-ink-soft">
-                    {a.recargo(
+
+                  <p className="text-xs leading-relaxed text-ink-soft">
+                    {a.terminos(
+                      fmt.porc(p.condiciones.margen),
                       fmt.porc(p.condiciones.recargoTemprano),
-                      fmt.fecha(p.limiteTemprano),
+                      p.condiciones.diasTemprano,
                       fmt.porc(p.condiciones.recargoTardio),
+                      fmt.porc(p.condiciones.umbral),
                     )}
                   </p>
-                ) : null}
+                  {p.fijadoToneladas > 0 ? (
+                    <p className="text-xs text-ink-soft">{a.fijado(fmt.peso(p.fijadoToneladas))}</p>
+                  ) : null}
+                  {origen ? (
+                    <p className="text-xs text-ink-soft">
+                      {a.viene(fmt.usd(origen.montoUsd), fmt.fecha(origen.vence))}
+                    </p>
+                  ) : null}
+                  {p.arrastres > 0 && p.limiteTemprano ? (
+                    <p className="text-xs text-ink-soft">
+                      {a.recargo(
+                        fmt.porc(p.condiciones.recargoTemprano),
+                        fmt.fecha(p.limiteTemprano),
+                        fmt.porc(p.condiciones.recargoTardio),
+                      )}
+                    </p>
+                  ) : null}
+
+                  {abierto && puede && p.cliente ? (
+                    entregando === p.id ? (
+                      <EntregaInline
+                        cliente={p.cliente}
+                        pendiente={p.pendienteToneladas}
+                        alCerrar={() => setEntregando(null)}
+                      />
+                    ) : (
+                      <Button variant="outline" className="min-h-10" onClick={() => setEntregando(p.id)}>
+                        {a.entrega}
+                      </Button>
+                    )
+                  ) : null}
+                </Superficie>
               </li>
             );
           })}
         </ul>
       )}
     </section>
-  );
-}
-
-function Cifra({ etiqueta, valor }: { etiqueta: string; valor: string }) {
-  return (
-    <div>
-      <dt className="text-xs text-ink-soft">{etiqueta}</dt>
-      <dd className="mt-1 font-mono text-sm">{valor}</dd>
-    </div>
   );
 }
 
 function Clientes({ estado }: { estado: EstadoChain }) {
   const { t, fmt } = useT();
-  const a = t.cartera;
-
-  return (
-    <section aria-labelledby="clientes" className="mb-21">
-      <SectionTitle id="clientes">{a.clientes}</SectionTitle>
-      {estado.clientes.length === 0 ? (
-        <Vacio>{a.sinClientes}</Vacio>
-      ) : (
-        <ul className="mt-3">
-          {estado.clientes.map((c) => (
-            <li
-              key={c.hash}
-              className="grid gap-3 border-t border-line py-5 last:border-b sm:grid-cols-[1fr_auto_auto_auto] sm:items-center sm:gap-8"
-            >
-              <div>
-                <p className="font-semibold">
-                  <Cliente id={c.cliente} />
-                </p>
-                <p className="mt-0.5 text-xs text-ink-soft">{a.cumplidas(c.cumplidas)}</p>
-              </div>
-              <p className="text-sm">
-                <span className="text-ink-soft">{a.capacidad}: </span>
-                <span className="font-mono">{fmt.peso(c.capacidadToneladas)}</span>
-              </p>
-              <p className="text-sm">
-                <span className="text-ink-soft">{a.comprometido}: </span>
-                <span className="font-mono">{fmt.peso(c.abiertoToneladas)}</span>
-              </p>
-              <Badge tone={c.bloqueado ? "warn" : "ok"}>
-                {c.bloqueado ? a.bloqueadoCliente : a.alDia}
-              </Badge>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
-  );
-}
-
-function Concentracion({ estado }: { estado: EstadoChain }) {
-  const { t, fmt } = useT();
   const { precios } = useMercado();
-  const a = t.cartera;
+  const a = t.creditos;
   const capital = proveedor.capitalParaCredito;
   const limite = proveedor.concentracionMaxima;
-
   // The agent's own definition: open credit plus proposals waiting for a signature.
   const libro = calcularLibro(estado, (g) => precioReferencia(estado, g, precios));
-  const filas = Object.entries(libro.porCliente)
-    .map(([id, usd]) => ({ id: id as string | null, usd, parte: usd / capital }))
-    .concat(
-      libro.fueraDelLibroUsd > 0
-        ? [{ id: null, usd: libro.fueraDelLibroUsd, parte: libro.fueraDelLibroUsd / capital }]
-        : [],
-    )
-    .sort((x, y) => y.parte - x.parte);
-  const escala = Math.max(limite * 1.5, ...filas.map((f) => f.parte));
+  const parte = (c: { cliente: string | null }) =>
+    c.cliente ? (libro.porCliente[c.cliente] ?? 0) / capital : 0;
 
   return (
-    <section aria-labelledby="concentracion">
-      <SectionTitle id="concentracion">{a.concentracion}</SectionTitle>
-      <p className="mt-2 max-w-2xl text-sm text-ink-soft">
-        {a.concentracionNota(fmt.porc(limite), fmt.usd(capital))}
-      </p>
-      {filas.length === 0 ? (
-        <Vacio>{a.sinConcentracion}</Vacio>
+    <section aria-labelledby="clientes">
+      <SectionTitle id="clientes" className="mb-1">
+        {a.clientes}
+      </SectionTitle>
+      <p className="mb-3 text-xs text-ink-soft">{a.concentracion(fmt.porc(limite), fmt.usd(capital))}</p>
+      {estado.clientes.length === 0 ? (
+        <Superficie>
+          <Vacio>{a.sinClientes}</Vacio>
+        </Superficie>
       ) : (
-        <ul className="mt-5 space-y-5">
-          {filas.map((f) => {
-            const pasa = f.id !== null && f.parte > limite;
-            return (
-              <li key={f.id ?? "fuera"}>
-                <div className="flex flex-wrap items-baseline justify-between gap-3 text-sm">
-                  <span>
-                    <Cliente id={f.id} />
-                  </span>
-                  <span className="flex items-center gap-3 font-mono">
-                    {pasa ? <Badge tone="warn">{a.pasaLimite}</Badge> : null}
-                    {fmt.porc(f.parte)} · {fmt.usd(f.usd)}
-                  </span>
-                </div>
-                <div className="relative mt-2 h-2 rounded-full bg-wash">
-                  <div
-                    className={cn("h-full rounded-full", pasa ? "bg-accent" : "bg-brand")}
-                    style={{ width: `${Math.min((f.parte / escala) * 100, 100)}%` }}
-                  />
-                  <span
-                    className="absolute -top-1 h-4 w-px bg-ink"
-                    style={{ left: `${(limite / escala) * 100}%` }}
-                    aria-hidden
-                  />
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <Superficie className="p-0 sm:p-0">
+          <ul className="divide-y divide-line">
+            {estado.clientes.map((c) => {
+              const p = parte(c);
+              return (
+                <li
+                  key={c.hash}
+                  className="grid gap-2 px-4 py-3 text-sm sm:grid-cols-[1fr_auto_auto_auto] sm:items-center sm:gap-6"
+                >
+                  <div>
+                    <p className="font-medium">
+                      <Cliente id={c.cliente} />
+                    </p>
+                    <p className="text-xs text-ink-soft">{a.cumplidas(c.cumplidas)}</p>
+                  </div>
+                  <p>
+                    <span className="text-ink-soft">{a.capacidad}: </span>
+                    <span className="font-mono">{fmt.peso(c.capacidadToneladas)}</span>
+                  </p>
+                  <p>
+                    <span className="text-ink-soft">{a.comprometido}: </span>
+                    <span className="font-mono">{fmt.peso(c.abiertoToneladas)}</span>
+                    {c.cliente ? (
+                      <span className={cn("ml-2 font-mono text-xs", p > limite ? "text-danger" : "text-ink-soft")}>
+                        {fmt.porc(p)}
+                        {p > limite ? ` · ${a.pasaLimite}` : ""}
+                      </span>
+                    ) : null}
+                  </p>
+                  <Badge tone={c.bloqueado ? "warn" : "ok"}>
+                    {c.bloqueado ? a.bloqueadoCliente : a.alDia}
+                  </Badge>
+                </li>
+              );
+            })}
+          </ul>
+        </Superficie>
       )}
     </section>
   );

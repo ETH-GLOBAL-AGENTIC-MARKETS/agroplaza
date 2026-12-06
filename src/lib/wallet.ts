@@ -231,6 +231,12 @@ export const retirarUsd = (mesa: MesaFirma, usd: number) =>
 export const retirarTokens = (mesa: MesaFirma, grano: Grano, toneladas: number) =>
   llamar(mesa, "retirarTokens", [GRANO_ID[grano], aKg(toneladas)]);
 
+/** Sell a whole credit to the buyers' fund for dollars now. Cannot be undone. */
+export const cederPromesa = (mesa: MesaFirma, id: number) => llamar(mesa, "cederPromesa", [id]);
+/** Swap grain the desk holds for dollars from the fund, at the reference price. */
+export const canjear = (mesa: MesaFirma, grano: Grano, toneladas: number) =>
+  llamar(mesa, "canjear", [mesa.proveedor, GRANO_ID[grano], aKg(toneladas)]);
+
 /** Sign a text with the supplier's wallet, to open a session with the server. */
 export async function firmarMensaje(mesa: MesaFirma, mensaje: string): Promise<string> {
   try {

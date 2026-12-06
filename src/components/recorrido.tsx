@@ -6,7 +6,7 @@ import type { DecisionRegistrada, EstadoChain } from "@/lib/chain/types";
 import { useT } from "@/lib/i18n";
 import { marcar, useRegistro } from "@/lib/recorrido";
 import { cn } from "@/lib/utils";
-import { Badge } from "./ui";
+import { Badge, Superficie } from "./ui";
 
 type Marca = "hecho" | "siguiente" | "pendiente";
 
@@ -27,7 +27,7 @@ export function creditoQueVence(estado: EstadoChain) {
     .sort((a, b) => tiempo(a.vence) - tiempo(b.vence))[0];
 }
 
-/** Guided tour: six steps, what is done, what is next. */
+/** Guided tour: the next step as one sentence and one button; the six steps on request. */
 export function Recorrido({
   estado,
   decisiones,
@@ -64,53 +64,80 @@ export function Recorrido({
     hay("ceder", "canjear") || (t5 !== null && registro.caja !== undefined && registro.caja > t5),
   ];
   const siguiente = pendiente && !hechos[1] ? 1 : hechos.findIndex((h) => !h);
-  const todos = hechos.every(Boolean);
-  const plegado = registro.plegado === 1;
+  const hechosN = hechos.filter(Boolean).length;
+  const todos = siguiente === -1;
+  const abierto = registro.expandido === 1;
 
-  const pasos: { href: string; ancla?: string; nota?: string }[] = [
-    { href: "/evaluar", nota: r.pista },
-    { href: "/hoy", ancla: "#firmas" },
-    { href: "/cartera" },
-    { href: "/silo" },
-    {
-      href: "/hoy",
-      nota: corto ? r.vence(fmt.peso(corto.pendienteToneladas), fmt.fechaHora(corto.vence)) : undefined,
-    },
-    { href: "/caja" },
+  const destinos = ["/evaluar", "/hoy#firmas", "/cartera", "/cartera", "#agente-hizo", "/caja"];
+  const notas = [
+    r.pista,
+    undefined,
+    undefined,
+    undefined,
+    corto ? r.vence(fmt.peso(corto.pendienteToneladas), fmt.fechaHora(corto.vence)) : undefined,
+    undefined,
   ];
   const estadoDe = (i: number): Marca =>
     hechos[i] ? "hecho" : i === siguiente ? "siguiente" : "pendiente";
 
   return (
-    <section aria-labelledby="recorrido" className="mb-13">
+    <Superficie className="mb-4" aria-labelledby="sigue">
+      {todos ? (
+        <p id="sigue" className="flex items-center gap-2 text-sm">
+          <Check className="size-4 text-ok" aria-hidden />
+          {r.completo}
+        </p>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0 flex-1 basis-72">
+            <p className="text-xs text-ink-soft">
+              <span id="sigue" className="font-semibold text-accent">
+                {r.sigue}
+              </span>{" "}
+              · {r.paso(siguiente + 1)}
+            </p>
+            <p className="mt-1 font-semibold leading-snug">{r.pasos[siguiente]}</p>
+            {notas[siguiente] ? (
+              <p className="mt-1 text-xs text-ink-soft">{notas[siguiente]}</p>
+            ) : null}
+          </div>
+          {puede ? (
+            <Link
+              href={destinos[siguiente]}
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-canvas transition-colors hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              {r.boton[siguiente]}
+            </Link>
+          ) : (
+            <p className="text-xs text-ink-soft">{r.muestra}</p>
+          )}
+        </div>
+      )}
+      <div
+        className="mt-3 h-1 overflow-hidden rounded-full bg-wash"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={6}
+        aria-valuenow={hechosN}
+        aria-label={r.paso(Math.min(hechosN + 1, 6))}
+      >
+        <div className="h-full rounded-full bg-accent" style={{ width: `${(hechosN / 6) * 100}%` }} />
+      </div>
       <button
         type="button"
-        onClick={() => marcar(clave, "plegado", plegado ? 0 : 1)}
-        aria-expanded={!plegado}
-        className="flex w-full min-h-11 items-center justify-between gap-3 text-left"
+        aria-expanded={abierto}
+        onClick={() => marcar(clave, "expandido", abierto ? 0 : 1)}
+        className="mt-2 inline-flex min-h-9 items-center gap-1 text-xs text-ink-soft underline-offset-4 hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-accent"
       >
-        <span id="recorrido" className="etiqueta text-ink-soft">
-          {r.titulo}
-          {todos ? ` · ${r.completo}` : ` · ${hechos.filter(Boolean).length}/6`}
-        </span>
-        <ChevronDown
-          className={cn("size-4 text-ink-soft transition-transform", !plegado && "rotate-180")}
-          aria-hidden
-        />
+        {abierto ? r.ocultarPasos : r.verPasos}
+        <ChevronDown className={cn("size-3.5 transition-transform", abierto && "rotate-180")} aria-hidden />
       </button>
-      {plegado ? null : (
+      {abierto ? (
         <ol className="mt-1 grid gap-x-8 sm:grid-cols-2">
-          {pasos.map((p, i) => {
+          {r.pasos.map((paso, i) => {
             const e = estadoDe(i);
             return (
-              <li
-                key={i}
-                className={cn(
-                  "flex items-start gap-3 border-t py-3",
-                  e === "siguiente" ? "border-accent" : "border-line",
-                  e === "pendiente" && "opacity-70",
-                )}
-              >
+              <li key={i} className="flex items-start gap-3 border-t border-line py-2.5">
                 <span
                   className={cn(
                     "mt-0.5 grid size-6 shrink-0 place-items-center rounded-full font-mono text-xs",
@@ -122,20 +149,17 @@ export function Recorrido({
                   {e === "hecho" ? <Check className="size-3.5" aria-hidden /> : i + 1}
                 </span>
                 <div className="min-w-0 flex-1 text-sm">
-                  <p className={e === "siguiente" ? "font-semibold" : undefined}>{r.pasos[i]}</p>
-                  {p.nota && e !== "hecho" ? (
-                    <p className="mt-1 text-xs text-ink-soft">{p.nota}</p>
-                  ) : null}
-                  <div className="mt-1.5 flex flex-wrap items-center gap-3">
+                  <p className={cn(e === "pendiente" && "text-ink-soft")}>{paso}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-3">
                     <Badge tone={e === "hecho" ? "ok" : e === "siguiente" ? "warn" : "neutral"}>
                       {r.marcas[e]}
                     </Badge>
                     {puede ? (
                       <Link
-                        href={`${p.href}${p.ancla ?? ""}`}
+                        href={destinos[i]}
                         className="text-xs text-accent underline-offset-4 hover:underline"
                       >
-                        {r.ir[i]}
+                        {r.boton[i]}
                       </Link>
                     ) : null}
                   </div>
@@ -144,7 +168,7 @@ export function Recorrido({
             );
           })}
         </ol>
-      )}
-    </section>
+      ) : null}
+    </Superficie>
   );
 }

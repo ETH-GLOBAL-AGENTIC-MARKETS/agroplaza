@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { EvaluarView } from "@/components/views/evaluar-view";
 
-export const metadata: Metadata = { title: "Evaluate" };
+export const metadata: Metadata = { title: "Nuevo crédito" };
 
-export default function EvaluarPage() {
+export default function Page() {
   return <EvaluarView />;
 }

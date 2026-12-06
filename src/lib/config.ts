@@ -9,12 +9,10 @@ export const site = {
 
 /** The screens of the supplier's panel, in navigation order. */
 export const paginas = [
-  { key: "hoy", href: "/hoy" },
-  { key: "evaluar", href: "/evaluar" },
-  { key: "cartera", href: "/cartera" },
-  { key: "caja", href: "/caja" },
-  { key: "agente", href: "/agente" },
-  { key: "silo", href: "/silo" },
+  { key: "hoy", href: "/hoy", rutas: ["/hoy"] },
+  { key: "creditos", href: "/cartera", rutas: ["/cartera", "/creditos", "/evaluar", "/silo"] },
+  { key: "caja", href: "/caja", rutas: ["/caja"] },
+  { key: "agente", href: "/agente", rutas: ["/agente"] },
 ] as const;
 
 export type PaginaKey = (typeof paginas)[number]["key"];

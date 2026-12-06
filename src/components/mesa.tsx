@@ -81,7 +81,7 @@ export function AbrirMesa() {
 
   return (
     <>
-      <PageHeader eyebrow={m.eyebrow} title={m.abrirTitulo}>
+      <PageHeader title={m.abrirTitulo}>
         {m.abrirTexto}
       </PageHeader>
       <div className="max-w-xl space-y-5" aria-busy={fase !== "quieto"}>

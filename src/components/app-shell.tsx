@@ -1,6 +1,6 @@
 "use client";
 
-import { Banknote, Bot, BookOpen, CalendarCheck, Scale, Warehouse } from "lucide-react";
+import { Banknote, Bot, BookOpen, CalendarCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -16,11 +16,9 @@ import { Wordmark } from "./wordmark";
 
 const icons = {
   hoy: CalendarCheck,
-  evaluar: Scale,
-  cartera: BookOpen,
+  creditos: BookOpen,
   caja: Banknote,
   agente: Bot,
-  silo: Warehouse,
 } as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -38,7 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="hidden gap-1 rounded-full bg-surface p-1 md:flex"
           >
             {paginas.map((pagina) => {
-              const active = pathname.startsWith(pagina.href);
+              const active = pagina.rutas.some((ruta) => pathname.startsWith(ruta));
               return (
                 <Link
                   key={pagina.href}
@@ -65,7 +63,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 pt-13 pb-34 sm:pt-21 md:pb-34">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 pt-6 pb-28 sm:pt-8 md:pb-16">
         {modo === "sin-mesa" ? (
           <AbrirMesa />
         ) : modo === "buscando" ? (
@@ -80,10 +78,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Views"
-        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t border-line bg-canvas/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-line bg-canvas/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
       >
         {paginas.map((pagina) => {
-          const active = pathname.startsWith(pagina.href);
+          const active = pagina.rutas.some((ruta) => pathname.startsWith(ruta));
           const Icon = icons[pagina.key];
           return (
             <Link

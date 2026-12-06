@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { CarteraView } from "@/components/views/cartera-view";
 
-export const metadata: Metadata = { title: "Book" };
+export const metadata: Metadata = { title: "Créditos" };
 
-export default function CarteraPage() {
+export default function Page() {
   return <CarteraView />;
 }

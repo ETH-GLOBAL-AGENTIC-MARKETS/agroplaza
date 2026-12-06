@@ -4,7 +4,7 @@
 import { useSyncExternalStore } from "react";
 import { useMesa } from "./mesa";
 
-export type Marca = "cartera" | "silo" | "caja" | "plegado";
+export type Marca = "cartera" | "silo" | "caja" | "plegado" | "expandido";
 type Registro = Partial<Record<Marca, number>>;
 
 const oyentes = new Set<() => void>();

@@ -80,30 +80,49 @@ export function Eyebrow({ className, ...props }: ComponentProps<"p">) {
   return <p className={cn("etiqueta text-ink-soft", className)} {...props} />;
 }
 
+/** Compact page header: a title, one muted line and, when there is one, the screen's main action. */
 export function PageHeader({
-  eyebrow,
   title,
   children,
+  action,
 }: {
-  eyebrow: string;
   title: string;
   children?: ReactNode;
+  action?: ReactNode;
 }) {
   return (
-    <header className="mb-13 animate-rise sm:mb-21">
-      <Eyebrow className="text-accent">{eyebrow}</Eyebrow>
-      <h1 className="titular mt-5 max-w-4xl text-5xl sm:text-7xl">{title}</h1>
-      {children ? (
-        <p className="mt-5 max-w-xl text-base text-ink-soft sm:text-lg">
-          {children}
-        </p>
-      ) : null}
+    <header className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 sm:mb-6">
+      <div className="min-w-0">
+        <h1 className="titular text-2xl sm:text-3xl">{title}</h1>
+        {children ? <p className="mt-1.5 max-w-xl text-sm text-ink-soft">{children}</p> : null}
+      </div>
+      {action ? <div className="shrink-0">{action}</div> : null}
     </header>
   );
 }
 
+/** Title of a block inside a screen. */
 export function SectionTitle({ className, ...props }: ComponentProps<"h2">) {
-  return <h2 className={cn("etiqueta text-ink-soft", className)} {...props} />;
+  return <h2 className={cn("text-base font-semibold text-ink", className)} {...props} />;
+}
+
+/** The one container of the panel: a step above the page, thin border, rounded. */
+export function Superficie({
+  className,
+  tono = "normal",
+  ...props
+}: ComponentProps<"div"> & { tono?: "normal" | "acento" | "tenue" }) {
+  return (
+    <div
+      className={cn(
+        "rounded-2xl border bg-surface p-4 sm:p-5",
+        tono === "acento" ? "border-accent/70" : "border-line",
+        tono === "tenue" && "opacity-55",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 /** Cifra grande con su unidad. */

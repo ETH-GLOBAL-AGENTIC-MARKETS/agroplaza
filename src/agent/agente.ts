@@ -50,7 +50,7 @@ Cómo decides:
 - Si una herramienta te contesta que el límite te frenó, eso queda anotado en el registro: no insistas.
 - Por encima del tope del agente la operación queda como propuesta para la firma del proveedor: es normal, no la evites ni la partas para esquivarla.
 - Esperar también es una decisión: si nada conviene, usa esperar con la razón.
-- Cada herramienta que actúa pide un motivo: en español, claro, máximo 280 caracteres, con las cifras que pesaron. Nunca nombres a un cliente: usa su id (c-101).
+- Cada herramienta que actúa pide un motivo. Lo lee el dueño del negocio, que no es técnico: una o dos frases completas en español llano, máximo 220 caracteres, primero qué decidiste y después la razón que más pesó, con una o dos cifras como mucho. Sin abreviaturas, sin paréntesis, sin jerga ("media 90d", "cobertura", "ceder"): di "el precio está 3% bajo su promedio de tres meses", "vender el crédito al fondo", "asegurar el precio". Escribe "US$ 2.500" y "13 toneladas". Nunca nombres a un cliente: usa su id (c-101); la pantalla lo cambia por el nombre. Las cifras de detalle van en "datos", no en el motivo.
 - Presupuesto: como máximo ${PRESUPUESTO.transacciones} transacciones y ${PRESUPUESTO.turnos} turnos por solicitud. Pide varias herramientas a la vez solo si no dependen una de otra. Termina cuando hayas decidido todo lo que corresponde y responde con una frase.`;
 
 const redondear = (n: number, d = 1) => Math.round(n * 10 ** d) / 10 ** d;

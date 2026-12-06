@@ -5,24 +5,75 @@ import type { ReactNode } from "react";
 import { nombreCliente } from "@/lib/estado";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { Badge, Button } from "./ui";
+import type { ComponentProps } from "react";
+import { Badge, Button, Superficie } from "./ui";
 
-/** A figure with its label and one line of context. */
+/** A figure card: label, the number and one line of what it means. */
 export function Dato({
   etiqueta,
   valor,
   nota,
+  children,
+  className,
 }: {
   etiqueta: string;
   valor: ReactNode;
   nota?: ReactNode;
+  children?: ReactNode;
+  className?: string;
 }) {
   return (
-    <div className="border-t border-line pt-4">
-      <dt className="etiqueta text-ink-soft">{etiqueta}</dt>
-      <dd className="titular mt-3 text-3xl sm:text-4xl">{valor}</dd>
-      {nota ? <dd className="mt-2 text-xs text-ink-soft">{nota}</dd> : null}
+    <Superficie className={className}>
+      <p className="text-sm text-ink-soft">{etiqueta}</p>
+      <p className="titular mt-2 text-3xl">{valor}</p>
+      {nota ? <p className="mt-1.5 text-xs text-ink-soft">{nota}</p> : null}
+      {children}
+    </Superficie>
+  );
+}
+
+/** A thin bar split in parts that add up to the whole, in order. */
+export function BarraPartes({
+  partes,
+  etiqueta,
+}: {
+  partes: { valor: number; clase: string }[];
+  etiqueta: string;
+}) {
+  const total = partes.reduce((s, p) => s + p.valor, 0) || 1;
+  return (
+    <div
+      role="img"
+      aria-label={etiqueta}
+      className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-wash"
+    >
+      {partes.map((p, i) => (
+        <div key={i} className={p.clase} style={{ width: `${(p.valor / total) * 100}%` }} />
+      ))}
     </div>
+  );
+}
+
+/** A suggestion that fills an input. */
+export function Sugerencia({
+  children,
+  activa,
+  ...props
+}: ComponentProps<"button"> & { activa?: boolean }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={activa}
+      className={cn(
+        "min-h-9 rounded-full border px-3.5 text-sm transition-colors duration-200 ease-soft focus-visible:outline-2 focus-visible:outline-accent",
+        activa
+          ? "border-accent bg-accent/15 text-ink"
+          : "border-line text-ink-soft hover:border-ink-soft hover:text-ink",
+      )}
+      {...props}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -32,7 +83,7 @@ export function Cargando({ texto }: { texto?: string }) {
   return (
     <p
       role="status"
-      className="flex items-center gap-2 border-t border-line py-5 text-sm text-ink-soft"
+      className="flex items-center gap-2 py-3 text-sm text-ink-soft"
     >
       <LoaderCircle className="size-4 animate-spin" aria-hidden />
       {texto ?? t.comun.cargando}
@@ -42,7 +93,7 @@ export function Cargando({ texto }: { texto?: string }) {
 
 /** An empty list, said plainly. */
 export function Vacio({ children }: { children: ReactNode }) {
-  return <p className="border-t border-line py-5 text-sm text-ink-soft">{children}</p>;
+  return <p className="py-3 text-sm text-ink-soft">{children}</p>;
 }
 
 /** Something went wrong. One plain sentence, and a way to try again when there is one. */

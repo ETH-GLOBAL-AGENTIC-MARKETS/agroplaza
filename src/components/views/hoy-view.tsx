@@ -2,11 +2,20 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { DecisionCard } from "@/components/decision-card";
 import { EntrarConWallet, PedirBilletera, useFirma, useLlamada } from "@/components/billetera";
+import { DecisionCard } from "@/components/decision-card";
+import { ListaDecisiones } from "@/components/lista-decisiones";
+import {
+  Aviso,
+  BarraPartes,
+  Cargando,
+  Dato,
+  Enlace,
+  ErrorLectura,
+  Vacio,
+} from "@/components/panel";
 import { Recorrido } from "@/components/recorrido";
-import { Aviso, Cargando, Dato, Enlace, ErrorLectura, Vacio } from "@/components/panel";
-import { Button, PageHeader, SectionTitle } from "@/components/ui";
+import { Button, PageHeader, SectionTitle, Superficie } from "@/components/ui";
 import type { Decision, EstadoChain, Grano, PropuestaChain } from "@/lib/chain/types";
 import { enlaces } from "@/lib/config";
 import {
@@ -22,7 +31,6 @@ import {
 } from "@/lib/estado";
 import { useT } from "@/lib/i18n";
 import { useMercado } from "@/lib/mercado";
-import { proveedor } from "@/lib/proveedor";
 import { aprobar, rechazar } from "@/lib/wallet";
 
 export function HoyView() {
@@ -30,9 +38,9 @@ export function HoyView() {
   const { datos: estado, error, cargando, recargar } = useEstado();
   const { precios } = useMercado();
   const ahora = useAhora();
-  const a = t.hoy;
-  const decisionesTour = useDecisiones();
+  const decisiones = useDecisiones();
   const firma = useFirma();
+  const a = t.hoy;
 
   const c = estado
     ? cifras(estado, ahora, (g) => precioReferencia(estado, g, precios))
@@ -41,72 +49,70 @@ export function HoyView() {
 
   return (
     <>
-      <PageHeader eyebrow={a.eyebrow} title={a.title}>
-        {a.intro}
-      </PageHeader>
+      <PageHeader title={a.titulo}>{a.sub}</PageHeader>
 
       {error ? (
-        <div className="mb-8">
+        <div className="mb-4">
           <ErrorLectura alReintentar={() => void recargar()} />
         </div>
       ) : null}
 
-      <dl className="mb-21 grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-4">
+      <Recorrido estado={estado} decisiones={decisiones.datos} puede={firma.puede} />
+
+      {estado && pendientes.length > 0 ? (
+        <section id="firmas" aria-labelledby="firmas-t" className="mb-4 scroll-mt-24">
+          <SectionTitle id="firmas-t" className="mb-2">
+            {a.firmas}
+          </SectionTitle>
+          <ul className="space-y-3">
+            {pendientes.map((p) => (
+              <Firma key={p.id} propuesta={p} estado={estado} alTerminar={() => recargar(true)} />
+            ))}
+          </ul>
+          <PedirBilletera />
+        </section>
+      ) : null}
+
+      <dl className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Dato
           etiqueta={a.credito}
           valor={c ? fmt.usd(c.enCredito) : "—"}
-          nota={
-            c
-              ? a.creditoNota(fmt.usd(c.queda), fmt.usd(proveedor.capitalParaCredito)) +
-                (c.enFirma > 0 ? ` · ${a.enFirma(fmt.usd(c.enFirma))}` : "")
-              : undefined
-          }
-        />
-        <Dato
-          etiqueta={a.caja}
-          valor={c ? fmt.usd(c.cajaUsd) : "—"}
-          nota={a.cajaNota}
-        />
-        <Dato
-          etiqueta={a.grano}
-          valor={c ? fmt.peso(c.granoTotal) : "—"}
-          nota={a.granoNota}
-        />
+          nota={c ? a.creditoNota(fmt.usd(c.queda)) : cargando ? t.comun.cargando : undefined}
+        >
+          {c ? (
+            <>
+              <BarraPartes
+                etiqueta={a.barra(fmt.usd(c.enCredito), fmt.usd(c.enFirma), fmt.usd(c.queda))}
+                partes={[
+                  { valor: c.enCredito, clase: "bg-brand" },
+                  { valor: c.enFirma, clase: "bg-accent" },
+                  { valor: c.queda, clase: "bg-ink-soft/30" },
+                ]}
+              />
+              <p className="mt-1.5 text-[11px] text-ink-soft">
+                {a.leyenda.usado} · {a.leyenda.firma}
+                {c.enFirma > 0 ? ` ${fmt.usd(c.enFirma)}` : ""} · {a.leyenda.libre}
+              </p>
+            </>
+          ) : null}
+        </Dato>
+        <Dato etiqueta={a.caja} valor={c ? fmt.usd(c.cajaUsd) : "—"} nota={a.cajaNota} />
+        <Dato etiqueta={a.grano} valor={c ? fmt.peso(c.granoTotal) : "—"} nota={a.granoNota} />
         <Dato
           etiqueta={a.vencen}
           valor={c && ahora !== null ? `${c.vencen}` : "—"}
-          nota={c && ahora !== null ? `${a.creditos(c.vencen)} · ${a.vencenNota(c.vencidas)}` : undefined}
+          nota={
+            c && ahora !== null ? `${a.creditos(c.vencen)} · ${a.vencenNota(c.vencidas)}` : undefined
+          }
         />
       </dl>
 
-      <section id="firmas" aria-labelledby="firmas-t" className="mb-21 scroll-mt-24">
-        <SectionTitle id="firmas-t">{a.firmas}</SectionTitle>
-        {cargando && !estado ? (
-          <Cargando />
-        ) : !estado ? null : pendientes.length === 0 ? (
-          <Vacio>{a.sinFirmas}</Vacio>
-        ) : (
-          <>
-            <ul className="mt-3">
-              {pendientes.map((p) => (
-                <Firma key={p.id} propuesta={p} estado={estado} alTerminar={() => recargar(true)} />
-              ))}
-            </ul>
-            <PedirBilletera />
-          </>
-        )}
-      </section>
-
-      <Recorrido estado={estado} decisiones={decisionesTour.datos} puede={firma.puede} />
-
-      <Revisar alTerminar={() => recargar(true)} />
-
-      <Ultimas tema={estado?.tema ?? null} />
+      <AgenteHizo tema={estado?.tema ?? null} alTerminar={() => recargar(true)} />
     </>
   );
 }
 
-/** One proposal waiting for the supplier, in plain words, with Approve and Reject. */
+/** One proposal waiting for the supplier: what it is, the facts that matter, Approve and Reject. */
 function Firma({
   propuesta,
   estado,
@@ -120,67 +126,70 @@ function Firma({
   const { puede, mesa, textoError } = useFirma();
   const [haciendo, setHaciendo] = useState<"aprobar" | "rechazar" | null>(null);
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string; tx?: string } | null>(null);
+  const [ver, setVer] = useState(false);
+  const ahora = useAhora();
   const a = t.hoy;
   const d = propuesta.detalle;
+  const h = a.hechos;
 
   const credito = typeof d.promesa === "number" ? estado.promesas[d.promesa] : undefined;
   const grano = (g: unknown) => t.granos[g as keyof typeof t.granos] ?? String(g);
   const quien =
     nombreCliente(String(d.cliente ?? credito?.cliente ?? "")) ?? t.comun.fueraDirectorio;
-  const ahora = useAhora();
-  const det = a.det;
-
-  // What the supplier is signing, worked out at today's network price.
   const g = (d.grano ?? credito?.grano) as Grano | undefined;
   const precio = g ? (estado.precios[g]?.usd ?? 0) : 0;
-  const filas: [string, string][] = [];
+
+  // What the supplier is signing, worked out at today's network price.
+  const hechos: [string, string][] = [];
+  const extra: [string, string][] = [];
   let frase = "";
   if (propuesta.funcion === "abrirPromesa" && g) {
     const monto = Number(d.montoUsd);
-    frase = a.abrir(quien, fmt.usd(monto), grano(g), fmt.fecha(String(d.vence)));
-    filas.push([det.cliente, quien], [det.monto, fmt.usd(monto)], [det.grano, grano(g)]);
-    filas.push([
-      det.toneladas,
-      precio > 0 ? fmt.peso((monto / precio) * (1 + Number(d.margen))) : det.sinPrecio,
-    ]);
-    filas.push(
-      [det.margen, fmt.porc(Number(d.margen))],
-      [det.recargoTemprano(Number(d.diasTemprano)), fmt.porc(Number(d.recargoTemprano))],
-      [det.recargoTardio, fmt.porc(Number(d.recargoTardio))],
-      [det.umbral, fmt.porc(Number(d.umbral))],
-      [det.vence, fmt.fecha(String(d.vence))],
+    frase = a.frase.abrir(quien, grano(g));
+    hechos.push(
+      [h.monto, fmt.usd(monto)],
+      [
+        h.seConvierte,
+        precio > 0 ? fmt.peso((monto / precio) * (1 + Number(d.margen))) : a.det.sinPrecio,
+      ],
+      [h.vence, fmt.fecha(String(d.vence))],
+    );
+    extra.push(
+      [a.det.margen, fmt.porc(Number(d.margen))],
+      [a.det.recargoTemprano(Number(d.diasTemprano)), fmt.porc(Number(d.recargoTemprano))],
+      [a.det.recargoTardio, fmt.porc(Number(d.recargoTardio))],
+      [a.det.umbral, fmt.porc(Number(d.umbral))],
     );
   } else if (propuesta.funcion === "cederPromesa" && credito) {
-    frase = a.ceder(quien);
-    filas.push(
-      [det.credito, `${quien} · ${grano(credito.grano)}`],
-      [det.pendiente, fmt.peso(credito.pendienteToneladas)],
-      [det.vence, fmt.fecha(credito.vence)],
+    frase = a.frase.ceder(quien);
+    hechos.push(
+      [h.credito, `${quien} · ${grano(credito.grano)}`],
+      [h.toneladas, fmt.peso(credito.pendienteToneladas)],
+      [h.vence, fmt.fecha(credito.vence)],
     );
     if (precio > 0 && ahora !== null) {
-      filas.push([
-        det.paga,
+      extra.push([
+        h.paga,
         fmt.usd(cotizarCesion(credito, precio, estado.parametros.descuentoAnual, ahora).usd),
       ]);
     }
   } else if (propuesta.funcion === "canjear" && g) {
-    frase = a.canjear(fmt.peso(Number(d.toneladas)), grano(g));
-    filas.push([det.grano, grano(g)], [det.toneladas, fmt.peso(Number(d.toneladas))]);
+    frase = a.frase.canjear(fmt.peso(Number(d.toneladas)), grano(g));
+    hechos.push([h.grano, grano(g)], [h.toneladas, fmt.peso(Number(d.toneladas))]);
     if (precio > 0) {
-      filas.push(
-        [det.precio, fmt.usd(precio)],
-        [det.dolares, fmt.usd(Number(d.toneladas) * precio)],
-      );
+      hechos.push([h.dolares, fmt.usd(Number(d.toneladas) * precio)]);
+      extra.push([h.precio, fmt.usd(precio)]);
     }
   } else if (propuesta.funcion === "fijarPrecio" && credito) {
-    frase = a.fijar(quien, fmt.peso(Number(d.toneladas)), fmt.usd(precio));
-    filas.push(
-      [det.credito, `${quien} · ${grano(credito.grano)}`],
-      [det.toneladas, fmt.peso(Number(d.toneladas))],
-      [det.precio, precio > 0 ? fmt.usd(precio) : det.sinPrecio],
+    frase = a.frase.fijar(quien, fmt.peso(Number(d.toneladas)));
+    hechos.push(
+      [h.credito, `${quien} · ${grano(credito.grano)}`],
+      [h.toneladas, fmt.peso(Number(d.toneladas))],
+      [h.precio, precio > 0 ? fmt.usd(precio) : a.det.sinPrecio],
     );
   }
   if (!frase) frase = propuesta.funcion;
+  hechos.push([a.porque, a.porqueTexto(fmt.peso(estado.parametros.topeAgenteToneladas))]);
 
   async function firmar(accion: "aprobar" | "rechazar") {
     if (!mesa) return;
@@ -198,141 +207,155 @@ function Firma({
   }
 
   return (
-    <li className="border-t border-line py-5 last:border-b">
-      <p className="font-semibold">{frase}</p>
-      <dl className="mt-3 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
-        {filas.map(([etiqueta, valor]) => (
-          <div key={etiqueta} className="flex justify-between gap-4 border-t border-line pt-2">
-            <dt className="text-ink-soft">{etiqueta}</dt>
-            <dd className="text-right font-mono">{valor}</dd>
+    <li>
+      <Superficie tono="acento">
+        <p className="font-semibold leading-snug">{frase}</p>
+        <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+          {hechos.map(([e, v]) => (
+            <div key={e}>
+              <dt className="text-[11px] text-ink-soft">{e}</dt>
+              <dd className="font-mono">{v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        {extra.length > 0 || propuesta.funcion === "abrirPromesa" ? (
+          <div className="mt-3">
+            <button
+              type="button"
+              aria-expanded={ver}
+              onClick={() => setVer(!ver)}
+              className="text-xs text-accent underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              {ver ? a.ocultar : a.verCondiciones}
+            </button>
+            {ver ? (
+              <div className="mt-2 space-y-2">
+                <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+                  {extra.map(([e, v]) => (
+                    <div key={e} className="flex justify-between gap-4">
+                      <dt className="text-ink-soft">{e}</dt>
+                      <dd className="text-right font-mono">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="text-xs text-ink-soft">{a.det.aviso}</p>
+              </div>
+            ) : null}
           </div>
-        ))}
-      </dl>
-      <p className="mt-3 text-xs text-ink-soft">{det.aviso}</p>
-      <p className="mt-1 font-mono text-xs text-ink-soft">
-        {fmt.fechaHora(propuesta.fecha)} ·{" "}
-        {a.porque(fmt.peso(estado.parametros.topeAgenteToneladas))}
-      </p>
-      {puede ? (
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Button
-          variant="primary"
-          disabled={haciendo !== null || propuesta.funcion === "desconocida"}
-          onClick={() => void firmar("aprobar")}
-        >
-          {haciendo === "aprobar" ? a.firmando : a.aprobar}
-        </Button>
-        <Button
-          variant="outline"
-          disabled={haciendo !== null}
-          onClick={() => void firmar("rechazar")}
-        >
-          {haciendo === "rechazar" ? a.firmando : a.rechazar}
-        </Button>
-      </div>
-      ) : null}
-      {aviso ? (
-        <div className="mt-3 space-y-2">
-          <Aviso tono={aviso.ok ? "ok" : "error"}>{aviso.texto}</Aviso>
-          {aviso.tx ? <Enlace href={enlaces.tx(aviso.tx)}>{t.decision.comprobante}</Enlace> : null}
-        </div>
-      ) : null}
+        ) : null}
+
+        <p className="mt-2 font-mono text-[11px] text-ink-soft">{fmt.fechaHora(propuesta.fecha)}</p>
+
+        {puede ? (
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button
+              variant="primary"
+              disabled={haciendo !== null}
+              onClick={() => void firmar("aprobar")}
+            >
+              {haciendo === "aprobar" ? a.firmando : a.aprobar}
+            </Button>
+            <Button
+              variant="outline"
+              disabled={haciendo !== null}
+              onClick={() => void firmar("rechazar")}
+            >
+              {haciendo === "rechazar" ? a.firmando : a.rechazar}
+            </Button>
+          </div>
+        ) : null}
+        {aviso ? (
+          <div className="mt-3 space-y-2">
+            <Aviso tono={aviso.ok ? "ok" : "error"}>{aviso.texto}</Aviso>
+            {aviso.tx ? <Enlace href={enlaces.tx(aviso.tx)}>{t.decision.comprobante}</Enlace> : null}
+          </div>
+        ) : null}
+      </Superficie>
     </li>
   );
 }
 
-/** "Review now": the agent goes over prices, credits and due dates. */
-function Revisar({ alTerminar }: { alTerminar: () => Promise<void> }) {
+/** What the agent did: only what did something, and "Revisar ahora" in the header. */
+function AgenteHizo({
+  tema,
+  alTerminar,
+}: {
+  tema: string | null;
+  alTerminar: () => Promise<void>;
+}) {
   const { t } = useT();
-  const { datos: estado } = useEstado();
-  const [decisiones, setDecisiones] = useState<Decision[] | null>(null);
-  const { recargar } = useDecisiones();
+  const { datos, error, cargando, recargar } = useDecisiones();
+  const [nuevas, setNuevas] = useState<Decision[] | null>(null);
   const llamada = useLlamada<RespuestaDecisiones>(async ({ decisiones }) => {
-    setDecisiones(Array.isArray(decisiones) ? decisiones : []);
+    setNuevas(Array.isArray(decisiones) ? decisiones : []);
     await Promise.all([alTerminar(), recargar(true)]);
   });
   const a = t.hoy;
-  const { puede } = useFirma();
-
-  if (!puede) {
-    return (
-      <section aria-label={a.revisar} className="mb-21">
-        <PedirBilletera />
-      </section>
-    );
-  }
 
   return (
-    <section aria-label={a.revisar} className="mb-21">
-      <div>
-        <Button
-          variant="primary"
-          onClick={() => {
-            setDecisiones(null);
-            void llamada.correr(revisarAhora);
-          }}
-          disabled={llamada.trabajando}
-        >
-          {llamada.trabajando ? a.revisandoCorto : a.revisar}
-        </Button>
+    <section id="agente-hizo" aria-labelledby="hizo-t" className="scroll-mt-24">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+        <SectionTitle id="hizo-t">{a.agente}</SectionTitle>
+        {llamada.puede ? (
+          <div className="sm:text-right">
+            <Button
+              variant="outline"
+              disabled={llamada.trabajando}
+              onClick={() => {
+                setNuevas(null);
+                void llamada.correr(revisarAhora);
+              }}
+            >
+              {llamada.trabajando ? a.revisando : a.revisar}
+            </Button>
+            <p className="mt-1 text-xs text-ink-soft">{a.revisarNota}</p>
+          </div>
+        ) : null}
       </div>
-      {llamada.trabajando ? <Cargando texto={a.revisando} /> : null}
+
+      {!llamada.puede ? <PedirBilletera /> : null}
+      {llamada.trabajando ? <Cargando texto={a.revisandoTexto} /> : null}
       {llamada.necesitaSesion ? (
         <EntrarConWallet entrar={() => void llamada.entrar()} trabajando={llamada.trabajando} />
       ) : null}
       {llamada.error ? (
-        <div className="mt-4">
+        <div className="mb-3">
           <Aviso>{llamada.error}</Aviso>
         </div>
       ) : null}
-      {decisiones ? (
-        <div className="mt-6">
-          <p className="etiqueta text-ink-soft">{a.revisado}</p>
-          {decisiones.length === 0 ? (
+
+      {nuevas ? (
+        <div className="mb-4">
+          <p className="mb-2 text-xs font-medium text-ink-soft">{a.revisado}</p>
+          {nuevas.length === 0 ? (
             <Vacio>{a.nada}</Vacio>
           ) : (
-            <ul className="mt-3 space-y-8">
-              {decisiones.map((d, i) => (
-                <li key={i} className="border-t border-line pt-5">
-                  <DecisionCard decision={d} tema={estado?.tema} completa={false} />
+            <ul className="space-y-3">
+              {nuevas.map((d, i) => (
+                <li key={i}>
+                  <DecisionCard decision={d} tema={tema} completa={false} />
                 </li>
               ))}
             </ul>
           )}
         </div>
       ) : null}
-    </section>
-  );
-}
 
-function Ultimas({ tema }: { tema: string | null }) {
-  const { t } = useT();
-  const { datos, error, cargando, recargar } = useDecisiones();
-  const a = t.hoy;
-
-  return (
-    <section aria-labelledby="ultimas">
-      <SectionTitle id="ultimas">{a.ultimas}</SectionTitle>
       {cargando && !datos ? (
         <Cargando />
       ) : error && !datos ? (
-        <div className="mt-3">
-          <Aviso alReintentar={() => void recargar()}>{t.comun.errorAgente.servidor}</Aviso>
-        </div>
+        <Aviso alReintentar={() => void recargar()}>{t.comun.errorAgente.servidor}</Aviso>
       ) : datos && datos.length === 0 ? (
-        <Vacio>{a.sinDecisiones}</Vacio>
+        <Superficie>
+          <Vacio>{a.sinDecisiones}</Vacio>
+        </Superficie>
       ) : datos ? (
         <>
-          <ul className="mt-3 space-y-8">
-            {datos.slice(0, 5).map((d) => (
-              <li key={d.secuencia} className="border-t border-line pt-5">
-                <DecisionCard decision={d} tema={tema} completa={false} />
-              </li>
-            ))}
-          </ul>
+          <ListaDecisiones decisiones={datos} tema={tema} limite={5} />
           <Link
             href="/agente"
-            className="mt-8 inline-flex min-h-11 items-center text-sm text-ink-soft underline-offset-4 hover:text-ink hover:underline"
+            className="mt-4 inline-flex min-h-11 items-center text-sm text-accent underline-offset-4 hover:underline"
           >
             {a.verTodas}
           </Link>
