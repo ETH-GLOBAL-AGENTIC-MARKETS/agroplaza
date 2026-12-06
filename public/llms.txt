@@ -1,0 +1,78 @@
+# AgroPlaza
+
+> An AI agent that runs a farm supplier's credit desk on Hedera. It decides who gets credit against the next harvest, how much and on what terms, what to do when a client pays only part, and when to turn open credits into cash. It acts by itself inside limits written in a smart contract, needs the owner's wallet signature above them, and writes every decision with its reason to a public record. Built at ETHGlobal Agentic Markets for Hedera's "Smartest DeFi Agent" prize. Runs on Hedera testnet; no real money.
+
+## Who it is for and why
+
+- User: a supplier of farm inputs and parts in rural Bolivia (Santa Cruz) who sells on credit and is paid at harvest, in grain or cash. The supplier is "the owner".
+- Problem: who gets credit and how much is decided from memory; terms are the same for every client because nobody recalculates them by hand; capital is stuck until harvest and the book cannot be verified by anyone outside, so it cannot be turned into cash early.
+- Origin: built with a person who works at such a supplier. The product's rules mirror how that desk is really run. All clients, amounts and supplier figures in the app and repository are invented sample data.
+
+## What the agent decides
+
+- Credit: grant what was asked, grant less, or refuse; and the terms of each credit (margin, early and late surcharge, early window, threshold, due date).
+- Refusal: a debt in the public debt registry, or no answer from it, means no credit. Hard rule.
+- Partial payment: at the due date, a credit fully delivered is settled; one delivered above its threshold rolls its shortfall plus a surcharge to the next campaign and the client keeps their line; below the threshold the client is blocked.
+- Cash: sell a credit to the buyers' fund at a discount, swap grain for dollars, lock a forward price, or wait.
+- Reference price: publishes the grain price the contract uses, from Chicago futures less freight.
+- Waiting is a decision and is recorded with its reason.
+
+## How it decides
+
+1. Reads the whole desk from the contract and a year of daily Chicago futures closes.
+2. Code computes the figures (capital out, capital left, exposure per client, expected harvest, price against its 20- and 90-day averages). The model does not invent numbers. Clients are ids; names never reach the chain.
+3. Claude reasons with no fixed formula toward the supplier's objective: collect as much as possible this campaign without exceeding capital or concentrating the book in one client.
+4. It acts through tools built on the Hedera Agent Kit, one per contract operation: publicar_precio, fijar_capacidad, abrir_credito, rechazar_credito, fijar_precio_futuro, ceder_promesa, canjear_grano, resolver_promesa, cotizar_cesion, esperar.
+5. A policy checks hard rules before each tool runs; the call is simulated against the contract; within the agent's cap it executes, above it the agent can only propose and the owner signs.
+6. A hook writes each decision to the desk's HCS topic: type, outcome, client id, amounts, terms, figures, reason in Spanish and English, transaction hash.
+7. If the model fails, a conservative fallback never lends: it refuses the request and only settles what is past due.
+
+## Guardrails
+
+- In the contract (hold even if the agent's key is stolen): the agent may commit 50 tonnes per client, per grain and overall, refilled evenly over a day; above that only a proposal the owner approves; reference price cannot move more than 10% from the day's opening price; margin 5-15%, surcharges up to 10%, threshold 70-90%, term up to 400 days, one rollover; only the owner adds clients; a past-due, rolled or price-locked credit cannot be sold.
+- In code: total capital out, at most 30% of it in one client (credits awaiting signature count), one credit per request and never more than asked, published price within 3% of market, 8 transactions per run. A blocked attempt is itself recorded.
+- Human approval: proposals show every term before the owner signs with their wallet. The owner's key never touches the server.
+
+## Architecture on Hedera
+
+- One desk per supplier wallet, no database. A desk is a `Trueque` contract owned by the supplier's wallet plus an HCS topic. The `Mesas` contract is the registry of desks and the treasury of one shared set of HTS tokens.
+- Smart Contract Service: credit contract per supplier, registry. Token Service: soy, maize and wheat grain tokens and a test dollar, created and minted by a contract. Consensus Service: decision record. Agent Kit: tools, policy, hook. Mirror Node: reading the record.
+- A credit is a "harvest promise": dollars converted to tonnes of grain at the reference price of the day plus the margin. Silo deliveries mint grain tokens and pay down promises. A buyers' fund holds dollars and buys credits and grain.
+- Stack: Next.js, TypeScript, Solidity, ethers, Hedera Agent Kit, Hiero SDK, LangChain, Claude.
+
+## Deployed on Hedera testnet
+
+- Registry and token treasury: 0.0.11755549 — https://hashscan.io/testnet/contract/0.0.11755549
+- Sample desk contract: 0.0.11755586 — https://hashscan.io/testnet/contract/0.0.11755586
+- Sample desk decision record (HCS topic): 0.0.11755592 — https://hashscan.io/testnet/topic/0.0.11755592
+- Agent account: 0.0.11754502 — https://hashscan.io/testnet/account/0.0.11754502
+- Tokens: soy 0.0.11755550, maize 0.0.11755552, wheat 0.0.11755553, test dollar 0.0.11755555
+
+## How to try it
+
+1. Open the app and connect a wallet (MetaMask; Hedera testnet is added automatically).
+2. Press "Open my desk": about a minute later you own a contract with sample clients and four open credits, and receive a little test HBAR for gas.
+3. Follow the six guided steps on the Today screen: ask for a credit (US$ 25,000 for the large contractor is cut to the per-client limit and sent for signature), approve it, see it in Credits, register a delivery, press "Review now" after the short maize credit falls due, sell a credit to the fund.
+4. The Agent screen lists every decision with its reason and links to the public record.
+
+## Screens
+
+- [Home](https://agroplaza.vercel.app/): the problem, what the agent decides, why it can be trusted, how to try it.
+- [Today](https://agroplaza.vercel.app/hoy): the next step, what waits for the owner's signature, key figures, what the agent did.
+- [Credits](https://agroplaza.vercel.app/creditos): every open credit, deliveries, and "New credit" (the agent evaluates a request).
+- [Cash](https://agroplaza.vercel.app/caja): dollars and grain held, and selling credits or grain to the fund.
+- [Agent](https://agroplaza.vercel.app/agente): objective, limits, account, and all decisions with reasons.
+- [Technical docs](https://agroplaza.vercel.app/docs): agent, Hedera services, deployment, scope.
+
+## What is real and what is simulated
+
+- Real: contracts and tokens on Hedera testnet; the agent's decisions, transactions and HCS record; grain prices from Chicago futures; the owner's wallet signatures.
+- Simulated: the clients and the supplier's numbers; the debt-registry answer; the silo's delivery certificate (the server signs with a stand-in silo key); the buyers' fund and its test dollars.
+- Not built: x402 payments, on-chain agent identity (ERC-8004 / HCS-14), multiple agents, access control over who may open a desk.
+
+## Source
+
+- [Repository](https://github.com/ETH-GLOBAL-AGENTIC-MARKETS/agroplaza): README with setup, architecture, how the agent decides and a demo video script.
+- [Credit contract](https://github.com/ETH-GLOBAL-AGENTIC-MARKETS/agroplaza/blob/main/contracts/Trueque.sol)
+- [Registry and treasury contract](https://github.com/ETH-GLOBAL-AGENTIC-MARKETS/agroplaza/blob/main/contracts/Mesas.sol)
+- [Agent code](https://github.com/ETH-GLOBAL-AGENTIC-MARKETS/agroplaza/tree/main/src/agent)

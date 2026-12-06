@@ -226,6 +226,12 @@ export function HomeView() {
               {h.repo}
               <ArrowUpRight className="size-3.5" aria-hidden />
             </a>
+            <a
+              href="/llms.txt"
+              className="inline-flex min-h-11 items-center px-3 font-mono text-sm text-ink-soft transition-colors duration-200 ease-soft hover:text-ink"
+            >
+              llms.txt
+            </a>
             <LinkButton href="/docs" variant="primary" className="px-6">
               {h.docsCta}
               <ArrowRight className="size-4" aria-hidden />
