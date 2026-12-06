@@ -712,6 +712,9 @@ export const en = {
     leyenda: (efT: string, usd: string, gT: string, pT: string) =>
       `${efT} in cash (${usd}) · ${gT} in grain · ${pT} pending`,
     pagoEfectivo: "Record cash payment",
+    debeHoy: "Owes today",
+    debeEnGrano: (peso: string, grano: string) =>
+      `· that is ${peso} of ${grano} at today's price. The debt is fixed in grain: in dollars it moves with the price.`,
     registroCliente: (n: number, saldados: number, usd: string | null) =>
       `${n} ${n === 1 ? "credit" : "credits"} · ${saldados} settled${usd ? ` · ${usd} in cash` : ""}`,
     pago: {

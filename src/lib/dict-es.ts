@@ -718,6 +718,9 @@ export const es: Dict = {
     leyenda: (efT: string, usd: string, gT: string, pT: string) =>
       `${efT} en efectivo (${usd}) · ${gT} en grano · ${pT} pendientes`,
     pagoEfectivo: "Registrar pago en efectivo",
+    debeHoy: "Debe hoy",
+    debeEnGrano: (peso: string, grano: string) =>
+      `· son ${peso} de ${grano} al precio de hoy. La deuda está fijada en grano: en dólares sube o baja con el precio.`,
     registroCliente: (n: number, saldados: number, usd: string | null) =>
       `${n} ${n === 1 ? "crédito" : "créditos"} · ${saldados} ${saldados === 1 ? "saldado" : "saldados"}${usd ? ` · ${usd} en efectivo` : ""}`,
     pago: {

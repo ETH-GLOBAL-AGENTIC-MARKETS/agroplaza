@@ -153,6 +153,23 @@ function Creditos({ estado }: { estado: EstadoChain }) {
                     </div>
                   </div>
 
+                  {p.estado === "vigente" && p.pendienteToneladas > 0 ? (
+                    <p>
+                      <span className="text-xs text-ink-soft">{a.debeHoy} </span>
+                      <span className="font-display text-xl font-bold">
+                        {(estado.precios[p.grano]?.usd ?? 0) > 0
+                          ? fmt.usd(p.pendienteToneladas * (estado.precios[p.grano]?.usd ?? 0))
+                          : fmt.peso(p.pendienteToneladas)}
+                      </span>
+                      {(estado.precios[p.grano]?.usd ?? 0) > 0 ? (
+                        <span className="text-xs text-ink-soft">
+                          {" "}
+                          {a.debeEnGrano(fmt.peso(p.pendienteToneladas), t.granos[p.grano].toLowerCase())}
+                        </span>
+                      ) : null}
+                    </p>
+                  ) : null}
+
                   <div>
                     <BarraPartes
                       etiqueta={a.progreso(
