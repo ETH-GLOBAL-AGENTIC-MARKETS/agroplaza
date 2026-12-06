@@ -11,7 +11,7 @@ const listeners = new Set<() => void>();
 
 async function actualizar() {
   try {
-    const respuesta = await fetch("/api/precios");
+    const respuesta = await fetch("/api/prices");
     if (!respuesta.ok) return;
     const nuevo = (await respuesta.json()) as Mercado;
     if (!nuevo?.series?.soya?.length) return;

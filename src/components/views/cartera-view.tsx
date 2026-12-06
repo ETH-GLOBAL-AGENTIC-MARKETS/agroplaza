@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { EntregaInline } from "@/components/entrega";
 import {
   BarraPartes,
-  Cargando,
+  TarjetasEsqueleto,
   Cliente,
   ErrorLectura,
   EstadoCredito,
@@ -39,7 +39,7 @@ export function CarteraView() {
       <PageHeader
         title={a.titulo}
         action={
-          <LinkButton href="/evaluar" variant="primary">
+          <LinkButton href="/credits/new" variant="primary">
             {a.nuevo}
           </LinkButton>
         }
@@ -54,7 +54,7 @@ export function CarteraView() {
       ) : null}
 
       {cargando && !estado ? (
-        <Cargando />
+        <TarjetasEsqueleto n={4} className="grid gap-3 lg:grid-cols-2" />
       ) : estado ? (
         <>
           <Creditos estado={estado} />

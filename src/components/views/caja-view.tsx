@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { AccionFirmada } from "@/components/accion-firmada";
 import { PedirBilletera, useFirma } from "@/components/billetera";
-import { Aviso, Cargando, Cliente, Dato, ErrorLectura, Vacio, campo } from "@/components/panel";
+import { Aviso, Cargando, Cliente, Dato, ErrorLectura, TarjetasEsqueleto, Vacio, campo } from "@/components/panel";
 import { PageHeader, SectionTitle, Superficie } from "@/components/ui";
 import { GRANO_DE_ID, LIMITES, type Grano } from "@/lib/chain/types";
 import { abiertasDelProveedor, cotizarCesion, useAhora, useEstado } from "@/lib/estado";
@@ -58,7 +58,7 @@ export function CajaView() {
       ) : null}
 
       {cargando && !estado ? (
-        <Cargando />
+        <TarjetasEsqueleto />
       ) : estado ? (
         <>
           {!puede ? <PedirBilletera /> : null}

@@ -68,7 +68,7 @@ export function Recorrido({
   const todos = siguiente === -1;
   const abierto = registro.expandido === 1;
 
-  const destinos = ["/evaluar", "/hoy#firmas", "/cartera", "/cartera", "#agente-hizo", "/caja"];
+  const destinos = ["/credits/new", "/today#firmas", "/credits", "/credits", "#agente-hizo", "/cash"];
   const notas = [
     r.pista,
     undefined,

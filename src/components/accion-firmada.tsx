@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useFirma } from "@/components/billetera";
 import { Aviso, Enlace } from "@/components/panel";
+import { PasoFirma } from "@/components/progreso";
 import { Button } from "@/components/ui";
 import { enlaces } from "@/lib/config";
 import { useT } from "@/lib/i18n";
@@ -95,6 +96,7 @@ export function AccionFirmada({
           </div>
         </div>
       )}
+      {fase === "firmando" ? <PasoFirma /> : null}
       {aviso ? (
         <div className="space-y-1.5">
           <Aviso tono={aviso.ok ? "ok" : "error"}>{aviso.texto}</Aviso>

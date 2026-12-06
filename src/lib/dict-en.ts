@@ -341,20 +341,72 @@ export const en = {
     falloBusqueda: "We could not look up your desk. Showing the sample desk.",
     invitacion: "This is a sample desk. Connect your wallet to open your own and sign.",
     otraMesa: "You are looking at the sample desk. Open your own desk to sign.",
-    buscando: "Looking for your desk…",
+    buscandoEn: (cuenta: string) => `Looking up on Hedera the desk of your wallet ${cuenta}`,
+    lenta: "The test network is slow; we keep looking.",
     abrirTitulo: "Open my desk",
     abrirTexto:
       "We deploy a contract of your own on Hedera testnet with your wallet as its owner, load a sample book of clients and credits, and send your wallet a little test HBAR for gas. It takes about a minute.",
     cancelar: "Cancel",
     abrirBoton: "Open my desk",
     firmando: "Waiting for your wallet…",
-    firmandoNota: "Sign the short message in your wallet. It is free and only proves the account is yours.",
     abriendoCorto: "Opening your desk…",
     abriendo:
       "Opening your desk on Hedera. This is one operation and takes about a minute; keep this page open.",
     ocupada: "Another desk is being opened right now. Try again in a few seconds.",
     sinFondos: "There are no test funds left to open new desks. You can look at the sample desk.",
     verMuestra: "See the sample desk",
+  },
+
+  espera: {
+    lento: "This is taking longer than usual; the test network is sometimes slow. Do not close this page.",
+    firmada: {
+      firma: "Sign in your wallet",
+      firmaDetalle: "Confirm in your wallet's window",
+      red: "Confirming on Hedera",
+      redDetalle: "The test network takes a few seconds",
+    },
+    mesa: {
+      porque: "Your desk is about 25 transactions on Hedera, and each takes a few seconds to confirm.",
+      total: "usually takes about 1 minute",
+      firma: { titulo: "Sign the entry message in your wallet (free)", detalle: "In your wallet; it costs nothing" },
+      etapas: [
+        { titulo: "Deploying your contract, with your wallet as owner", detalle: "On Hedera" },
+        { titulo: "Creating your public record of decisions", detalle: "On Hedera" },
+        { titulo: "Listing your desk in the registry of desks", detalle: "On Hedera" },
+        { titulo: "Loading prices, the buyers' fund and 8 sample clients", detalle: "On Hedera, several transactions" },
+        { titulo: "Opening 4 sample credits and a partial delivery", detalle: "On Hedera, several transactions" },
+        { titulo: "Handing you control and sending test HBAR for gas", detalle: "On Hedera" },
+      ],
+    },
+    agente: {
+      porque: "The agent reads your book on Hedera, reasons with the model, and every action it takes is a transaction that must be confirmed.",
+      total: "usually takes 40 to 60 seconds",
+      etapas: [
+        { titulo: "Reading your book in the contract and Chicago prices", detalle: "On Hedera" },
+        { titulo: "The agent analyses the client and decides amount and terms", detalle: "With the model" },
+        { titulo: "Checking the limits and simulating against the contract", detalle: "On Hedera, nothing sent yet" },
+        { titulo: "Sending the operation to Hedera", detalle: "On Hedera" },
+        { titulo: "Writing the decision and its reason to the public record", detalle: "On Hedera" },
+      ],
+    },
+    revisar: {
+      porque: "The agent reads your book on Hedera, reasons with the model, and every action it takes is a transaction that must be confirmed.",
+      total: "usually takes 30 to 60 seconds",
+      etapas: [
+        { titulo: "Reading your book and the prices", detalle: "On Hedera and from Chicago" },
+        { titulo: "The agent reviews prices, due dates and cash", detalle: "With the model" },
+        { titulo: "Carrying out what it decided on Hedera", detalle: "On Hedera" },
+        { titulo: "Writing each decision to the public record", detalle: "On Hedera" },
+      ],
+    },
+    entrega: {
+      porque: "A delivery is a transaction on Hedera that the silo certifies and that must be confirmed.",
+      total: "usually takes about 10 seconds",
+      etapas: [
+        { titulo: "Sending to the contract as the silo", detalle: "On Hedera, signed by the demo silo" },
+        { titulo: "Confirming on Hedera", detalle: "The contract splits the grain among the client's credits" },
+      ],
+    },
   },
 
   comun: {
@@ -524,8 +576,6 @@ export const en = {
     revisar: "Review now",
     revisarNota: "The agent checks prices, due dates and cash",
     revisando: "Reviewing…",
-    revisandoTexto:
-      "The agent is going over prices, credits and due dates. It can take up to a minute.",
     revisado: "This is what it decided",
     nada: "It found nothing to do right now.",
     sinDecisiones:
@@ -608,9 +658,6 @@ export const en = {
     enviar: "Ask the agent",
     invalido: "Enter an amount and a term in days, both above zero.",
     esperando: "The decision will appear here when you ask.",
-    evaluando: "The agent is working on it",
-    evaluandoTexto:
-      "It reads the client's file, the harvest, the grain price and your free capital, then decides and records why. It can take up to a minute.",
     sinDecision: "The agent did not return a decision.",
     irFirmar: "Go sign",
     verCreditos: "See in Credits",

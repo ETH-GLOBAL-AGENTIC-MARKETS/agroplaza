@@ -38,7 +38,7 @@ export function Hero() {
         <Wordmark />
         <div className="flex items-center gap-3 sm:gap-5">
           <Link
-            href="/agente"
+            href="/agent"
             className="etiqueta hidden min-h-11 items-center gap-2 text-ink-soft transition-colors duration-200 ease-soft hover:text-ink sm:inline-flex"
           >
             <span className="size-1.5 rounded-full bg-accent" />
@@ -72,7 +72,7 @@ export function Hero() {
           </p>
           <div>
             <div className="flex flex-wrap items-center gap-5">
-              <LinkButton href="/hoy" variant="primary" className="px-6">
+              <LinkButton href="/today" variant="primary" className="px-6">
                 {t.hero.cta}
                 <ArrowRight className="size-4" aria-hidden />
               </LinkButton>

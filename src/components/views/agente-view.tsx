@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ListaDecisiones } from "@/components/lista-decisiones";
-import { Aviso, Cargando, Enlace, Vacio } from "@/components/panel";
+import { Aviso, Enlace, Esqueleto, TarjetasEsqueleto, Vacio } from "@/components/panel";
 import { PriceChart } from "@/components/price-chart";
 import { PageHeader, SectionTitle, Superficie } from "@/components/ui";
 import type { DecisionRegistrada, TipoDecision } from "@/lib/chain/types";
@@ -89,7 +89,11 @@ export function AgenteView() {
               ) : null}
             </dl>
           ) : (
-            <Cargando />
+            <div className="mt-3 space-y-2" aria-hidden>
+              <Esqueleto className="h-4 w-full" />
+              <Esqueleto className="h-4 w-full" />
+              <Esqueleto className="h-4 w-2/3" />
+            </div>
           )}
         </Superficie>
       </div>
@@ -115,7 +119,7 @@ export function AgenteView() {
           ))}
         </div>
         {cargando && !decisiones ? (
-          <Cargando />
+          <TarjetasEsqueleto n={3} className="grid gap-3" />
         ) : error && !decisiones ? (
           <Aviso alReintentar={() => void recargar()}>{t.comun.errorAgente.servidor}</Aviso>
         ) : decisiones && decisiones.length === 0 ? (

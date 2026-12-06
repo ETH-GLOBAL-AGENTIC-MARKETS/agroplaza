@@ -123,7 +123,7 @@ export function HomeView() {
             </li>
           ))}
         </ol>
-        <LinkButton href="/hoy" variant="primary" className="mt-8 px-6">
+        <LinkButton href="/today" variant="primary" className="mt-8 px-6">
           {h.probar.cta}
           <ArrowRight className="size-4" aria-hidden />
         </LinkButton>

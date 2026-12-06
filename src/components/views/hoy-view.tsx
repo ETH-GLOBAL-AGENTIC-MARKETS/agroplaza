@@ -8,12 +8,13 @@ import { ListaDecisiones } from "@/components/lista-decisiones";
 import {
   Aviso,
   BarraPartes,
-  Cargando,
+  TarjetasEsqueleto,
   Dato,
   Enlace,
   ErrorLectura,
   Vacio,
 } from "@/components/panel";
+import { PasoFirma, Progreso } from "@/components/progreso";
 import { Recorrido } from "@/components/recorrido";
 import { Button, LinkButton, PageHeader, SectionTitle, Superficie } from "@/components/ui";
 import type { Decision, EstadoChain, Grano, PropuestaChain } from "@/lib/chain/types";
@@ -73,7 +74,7 @@ export function HoyView() {
           <div className="mt-3 flex flex-wrap items-center gap-4">
             {resuelta.accion === "aprobar" ? (
               <LinkButton
-                href={resuelta.funcion === "abrirPromesa" ? "/creditos" : "/caja"}
+                href={resuelta.funcion === "abrirPromesa" ? "/credits" : "/cash"}
                 variant="primary"
               >
                 {resuelta.funcion === "abrirPromesa" ? a.hecho.verCredito : a.hecho.verCaja}
@@ -304,6 +305,7 @@ function Firma({
             </Button>
           </div>
         ) : null}
+        {haciendo ? <PasoFirma /> : null}
         {aviso ? (
           <div className="mt-3 space-y-2">
             <Aviso tono={aviso.ok ? "ok" : "error"}>{aviso.texto}</Aviso>
@@ -354,7 +356,9 @@ function AgenteHizo({
       </div>
 
       {!llamada.puede ? <PedirBilletera /> : null}
-      {llamada.trabajando ? <Cargando texto={a.revisandoTexto} /> : null}
+      <div className={llamada.trabajando ? "mb-4" : undefined}>
+        <Progreso clave="revisar" activa={llamada.trabajando} />
+      </div>
       {llamada.necesitaSesion ? (
         <EntrarConWallet entrar={() => void llamada.entrar()} trabajando={llamada.trabajando} />
       ) : null}
@@ -382,7 +386,7 @@ function AgenteHizo({
       ) : null}
 
       {cargando && !datos ? (
-        <Cargando />
+        <TarjetasEsqueleto n={2} className="grid gap-3" />
       ) : error && !datos ? (
         <Aviso alReintentar={() => void recargar()}>{t.comun.errorAgente.servidor}</Aviso>
       ) : datos && datos.length === 0 ? (
@@ -393,7 +397,7 @@ function AgenteHizo({
         <>
           <ListaDecisiones decisiones={datos} tema={tema} limite={5} />
           <Link
-            href="/agente"
+            href="/agent"
             className="mt-4 inline-flex min-h-11 items-center text-sm text-accent underline-offset-4 hover:underline"
           >
             {a.verTodas}

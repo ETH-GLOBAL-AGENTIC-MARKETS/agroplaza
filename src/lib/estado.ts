@@ -13,7 +13,7 @@ import { calcularLibro } from "./exposicion";
 import { useMesa } from "./mesa";
 
 /**
- * The supplier's book, read from `/api/estado` and refreshed every 15 seconds
+ * The supplier's book, read from `/api/state` and refreshed every 15 seconds
  * while any screen is looking at it. After an action, `recargar()` asks for a
  * fresh read that skips the server's short cache.
  */
@@ -126,7 +126,7 @@ export function useEstado() {
   return useLectura(
     almacenDe<EstadoChain>(`estado:${clave}`, (fresco) =>
       pedir<EstadoChain>(
-        `/api/estado${[consulta, fresco ? "fresco=1" : ""].filter(Boolean).reduce((s, p, i) => s + (i ? "&" : "?") + p, "")}`,
+        `/api/state${[consulta, fresco ? "fresco=1" : ""].filter(Boolean).reduce((s, p, i) => s + (i ? "&" : "?") + p, "")}`,
       ),
     ),
   );
@@ -138,7 +138,7 @@ export function useDecisiones() {
   const lectura = useLectura(
     almacenDe<DecisionRegistrada[]>(`decisiones:${clave}`, async () => {
       const { decisiones } = await pedir<{ decisiones: DecisionRegistrada[] }>(
-        `/api/agente/decisiones?limite=50${consulta ? `&${consulta}` : ""}`,
+        `/api/agent/decisions?limite=50${consulta ? `&${consulta}` : ""}`,
       );
       return decisiones;
     }),
@@ -227,13 +227,13 @@ export async function iniciarSesion(
   firmar: (mensaje: string) => Promise<string>,
 ) {
   const sesion = await pedir<{ activa: boolean; cuenta?: string | null; mensaje: string }>(
-    "/api/sesion",
+    "/api/session",
   );
   if (sesion.activa && sesion.cuenta && sesion.cuenta.toLowerCase() === cuenta.toLowerCase()) {
     return;
   }
   const firma = await firmar(sesion.mensaje);
-  await enviar("/api/sesion", { mensaje: sesion.mensaje, firma });
+  await enviar("/api/session", { mensaje: sesion.mensaje, firma });
 }
 
 export interface RespuestaDecisiones {
@@ -241,12 +241,12 @@ export interface RespuestaDecisiones {
 }
 
 export const evaluarSolicitud = (cliente: string, montoUsd: number, plazoDias: number) =>
-  enviar<RespuestaDecisiones>("/api/agente/solicitudes", { cliente, montoUsd, plazoDias });
+  enviar<RespuestaDecisiones>("/api/agent/requests", { cliente, montoUsd, plazoDias });
 
-export const revisarAhora = () => enviar<RespuestaDecisiones>("/api/agente/tick");
+export const revisarAhora = () => enviar<RespuestaDecisiones>("/api/agent/review");
 
 export const registrarEntregaDemo = (cliente: string, toneladas: number) =>
-  enviar<{ tx: string }>("/api/demo/entrega", { cliente, toneladas });
+  enviar<{ tx: string }>("/api/demo/delivery", { cliente, toneladas });
 
 // ---- figures worked out from the book
 

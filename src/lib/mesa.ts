@@ -10,7 +10,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useBilletera } from "./wallet";
 
-/** A supplier's desk, as `/api/mesa` returns it. */
+/** A supplier's desk, as `/api/desk` returns it. */
 export interface MesaInfo {
   proveedor: string;
   trueque: string;
@@ -45,7 +45,7 @@ function poner(cuenta: string, busqueda: Busqueda) {
 export async function buscarMesa(cuenta: string): Promise<void> {
   poner(cuenta, { estado: "buscando" });
   try {
-    const respuesta = await fetch(`/api/mesa?cuenta=${encodeURIComponent(cuenta)}`, {
+    const respuesta = await fetch(`/api/desk?cuenta=${encodeURIComponent(cuenta)}`, {
       cache: "no-store",
     });
     if (!respuesta.ok) throw new Error(`http-${respuesta.status}`);

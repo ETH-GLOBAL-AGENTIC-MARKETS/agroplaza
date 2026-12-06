@@ -343,20 +343,72 @@ export const es: Dict = {
     falloBusqueda: "No pudimos buscar tu mesa. Mostramos la mesa de ejemplo.",
     invitacion: "Esta es una mesa de ejemplo. Conecta tu wallet para abrir la tuya y firmar.",
     otraMesa: "Estás viendo la mesa de ejemplo. Abre tu propia mesa para firmar.",
-    buscando: "Buscando tu mesa…",
+    buscandoEn: (cuenta: string) => `Buscando en Hedera la mesa de tu wallet ${cuenta}`,
+    lenta: "La red de pruebas está lenta; seguimos buscando.",
     abrirTitulo: "Abrir mi mesa",
     abrirTexto:
       "Desplegamos un contrato propio en la red de pruebas de Hedera con tu wallet como dueña, cargamos una cartera de ejemplo con clientes y créditos, y enviamos a tu wallet un poco de HBAR de prueba para el gas. Toma cerca de un minuto.",
     cancelar: "Cancelar",
     abrirBoton: "Abrir mi mesa",
     firmando: "Esperando a tu wallet…",
-    firmandoNota: "Firma el mensaje corto en tu wallet. No cuesta nada y solo prueba que la cuenta es tuya.",
     abriendoCorto: "Abriendo tu mesa…",
     abriendo:
       "Abriendo tu mesa en Hedera. Es una sola operación y tarda cerca de un minuto; deja esta página abierta.",
     ocupada: "Se está abriendo otra mesa en este momento. Intenta de nuevo en unos segundos.",
     sinFondos: "Ya no quedan fondos de prueba para abrir mesas nuevas. Puedes ver la mesa de ejemplo.",
     verMuestra: "Ver la mesa de ejemplo",
+  },
+
+  espera: {
+    lento: "Está tardando más de lo normal; la red de pruebas a veces va lenta. No cierres esta página.",
+    firmada: {
+      firma: "Firma en tu wallet",
+      firmaDetalle: "Confirma en la ventana de tu wallet",
+      red: "Confirmando en Hedera",
+      redDetalle: "La red de pruebas tarda unos segundos",
+    },
+    mesa: {
+      porque: "Tu mesa son unas 25 transacciones en Hedera, y cada una tarda unos segundos en confirmarse.",
+      total: "suele tardar cerca de 1 minuto",
+      firma: { titulo: "Firma el mensaje de entrada en tu wallet (gratis)", detalle: "En tu wallet; no cuesta nada" },
+      etapas: [
+        { titulo: "Desplegando tu contrato, con tu wallet como dueña", detalle: "En Hedera" },
+        { titulo: "Creando tu registro público de decisiones", detalle: "En Hedera" },
+        { titulo: "Anotando tu mesa en el registro de mesas", detalle: "En Hedera" },
+        { titulo: "Cargando precios, fondo de compradores y 8 clientes de ejemplo", detalle: "En Hedera, varias transacciones" },
+        { titulo: "Abriendo 4 créditos de ejemplo y una entrega parcial", detalle: "En Hedera, varias transacciones" },
+        { titulo: "Entregándote el control y enviando HBAR de prueba para el gas", detalle: "En Hedera" },
+      ],
+    },
+    agente: {
+      porque: "El agente lee tu libro en Hedera, razona con el modelo, y cada acción que toma es una transacción que hay que confirmar.",
+      total: "suele tardar entre 40 y 60 segundos",
+      etapas: [
+        { titulo: "Leyendo tu libro en el contrato y los precios de Chicago", detalle: "En Hedera" },
+        { titulo: "El agente analiza al cliente y decide monto y condiciones", detalle: "Con el modelo" },
+        { titulo: "Comprobando los límites y simulando contra el contrato", detalle: "En Hedera, sin enviar nada todavía" },
+        { titulo: "Enviando la operación a Hedera", detalle: "En Hedera" },
+        { titulo: "Escribiendo la decisión y su motivo en el registro público", detalle: "En Hedera" },
+      ],
+    },
+    revisar: {
+      porque: "El agente lee tu libro en Hedera, razona con el modelo, y cada acción que toma es una transacción que hay que confirmar.",
+      total: "suele tardar entre 30 y 60 segundos",
+      etapas: [
+        { titulo: "Leyendo tu libro y los precios", detalle: "En Hedera y en Chicago" },
+        { titulo: "El agente revisa precios, vencimientos y caja", detalle: "Con el modelo" },
+        { titulo: "Ejecutando en Hedera lo que decidió", detalle: "En Hedera" },
+        { titulo: "Escribiendo cada decisión en el registro público", detalle: "En Hedera" },
+      ],
+    },
+    entrega: {
+      porque: "La entrega es una transacción en Hedera que el silo certifica y que debe confirmarse.",
+      total: "suele tardar unos 10 segundos",
+      etapas: [
+        { titulo: "Enviando al contrato como silo", detalle: "En Hedera, firmado por el silo de demostración" },
+        { titulo: "Confirmando en Hedera", detalle: "El contrato reparte el grano entre los créditos del cliente" },
+      ],
+    },
   },
 
   comun: {
@@ -528,8 +580,6 @@ export const es: Dict = {
     revisar: "Revisar ahora",
     revisarNota: "El agente revisa precios, vencimientos y caja",
     revisando: "Revisando…",
-    revisandoTexto:
-      "El agente está revisando precios, créditos y vencimientos. Puede tardar hasta un minuto.",
     revisado: "Esto fue lo que decidió",
     nada: "No encontró nada que hacer por ahora.",
     sinDecisiones:
@@ -613,9 +663,6 @@ export const es: Dict = {
     enviar: "Preguntar al agente",
     invalido: "Escribe un monto y un plazo en días, los dos mayores que cero.",
     esperando: "La decisión aparecerá acá cuando preguntes.",
-    evaluando: "El agente está trabajando en esto",
-    evaluandoTexto:
-      "Lee la ficha del cliente, la cosecha, el precio del grano y tu capital libre; luego decide y registra por qué. Puede tardar hasta un minuto.",
     sinDecision: "El agente no devolvió una decisión.",
     irFirmar: "Ir a firmar",
     verCreditos: "Ver en Créditos",

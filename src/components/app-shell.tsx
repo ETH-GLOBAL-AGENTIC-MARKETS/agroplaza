@@ -8,8 +8,7 @@ import { paginas } from "@/lib/config";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { BilleteraChip, SelectorBilletera } from "./billetera";
-import { AbrirMesa, AvisoMuestra } from "./mesa";
-import { Cargando } from "./panel";
+import { AbrirMesa, AvisoMuestra, BuscandoMesa } from "./mesa";
 import { useMesa } from "@/lib/mesa";
 import { LangToggle } from "./lang-toggle";
 import { Wordmark } from "./wordmark";
@@ -29,9 +28,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Page metadata cannot follow the language chosen in the browser, so the tab title does.
   useEffect(() => {
     const pagina = paginas.find((p) => p.rutas.some((r) => pathname.startsWith(r)));
-    const titulo = pathname.startsWith("/evaluar")
+    const titulo = pathname.startsWith("/credits/new")
       ? t.evaluar.titulo
-      : pathname.startsWith("/silo")
+      : pathname.startsWith("/credits/delivery")
         ? t.silo.titulo
         : pagina
           ? t.paginas[pagina.key].label
@@ -81,7 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {modo === "sin-mesa" ? (
           <AbrirMesa />
         ) : modo === "buscando" ? (
-          <Cargando texto={t.mesa.buscando} />
+          <BuscandoMesa />
         ) : (
           <>
             <AvisoMuestra />

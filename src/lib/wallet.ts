@@ -197,7 +197,7 @@ export async function desconectar() {
   elegida = null;
   poner({ cuenta: null, eligiendo: false });
   try {
-    await fetch("/api/sesion", { method: "DELETE", credentials: "same-origin" });
+    await fetch("/api/session", { method: "DELETE", credentials: "same-origin" });
   } catch {
     // the cookie expires on its own
   }
@@ -317,14 +317,39 @@ async function contratoFirmado(mesa: MesaFirma) {
   return new Contract(mesa.trueque, abi, firmante);
 }
 
+/** Where a signed call is: waiting for the wallet's signature, or for the network to confirm. */
+export type FaseFirma = "firma" | "red" | null;
+let faseFirma: FaseFirma = null;
+const oyentesFase = new Set<() => void>();
+function ponerFase(f: FaseFirma) {
+  faseFirma = f;
+  oyentesFase.forEach((o) => o());
+}
+export function useFaseFirma(): FaseFirma {
+  return useSyncExternalStore(
+    (o) => {
+      oyentesFase.add(o);
+      return () => {
+        oyentesFase.delete(o);
+      };
+    },
+    () => faseFirma,
+    () => null,
+  );
+}
+
 async function llamar(mesa: MesaFirma, funcion: string, args: unknown[]): Promise<string> {
   try {
+    ponerFase("firma");
     const c = await contratoFirmado(mesa);
     const tx = await c[funcion](...args, { gasLimit: GAS });
+    ponerFase("red");
     await tx.wait();
     return tx.hash as string;
   } catch (falla) {
     throw clasificar(falla);
+  } finally {
+    ponerFase(null);
   }
 }
 

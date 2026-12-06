@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowLeft, LoaderCircle } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { EntrarConWallet, PedirBilletera, useLlamada } from "@/components/billetera";
+import { Progreso } from "@/components/progreso";
 import { DecisionCard } from "@/components/decision-card";
 import { Aviso, Sugerencia, campo } from "@/components/panel";
 import { Badge, Button, LinkButton, PageHeader, Superficie } from "@/components/ui";
@@ -100,7 +101,7 @@ export function EvaluarView() {
   return (
     <>
       <Link
-        href="/cartera"
+        href="/credits"
         className="mb-3 inline-flex min-h-9 items-center gap-1.5 text-sm text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
       >
         <ArrowLeft className="size-4" aria-hidden />
@@ -266,15 +267,10 @@ export function EvaluarView() {
           aria-live="polite"
         >
           <Paso n={3} id="p3" titulo={a.paso[2]} hecho={Boolean(respuesta)} />
-          {trabajando ? (
-            <div role="status" className="mt-3 flex items-start gap-3">
-              <LoaderCircle className="mt-0.5 size-5 shrink-0 animate-spin text-accent" aria-hidden />
-              <div>
-                <p className="font-semibold">{a.evaluando}</p>
-                <p className="mt-1 text-sm text-ink-soft">{a.evaluandoTexto}</p>
-              </div>
-            </div>
-          ) : respuesta ? (
+          <div className={trabajando ? "mt-3" : undefined}>
+            <Progreso clave="agente" activa={trabajando} />
+          </div>
+          {trabajando ? null : respuesta ? (
             <div className="mt-3 space-y-4">
               {respuesta.decisiones.length === 0 ? (
                 <p className="text-sm text-ink-soft">{a.sinDecision}</p>
@@ -289,11 +285,11 @@ export function EvaluarView() {
               )}
               <div className="flex flex-wrap gap-3">
                 {pideFirma ? (
-                  <LinkButton href="/hoy#firmas" variant="primary">
+                  <LinkButton href="/today#firmas" variant="primary">
                     {a.irFirmar}
                   </LinkButton>
                 ) : otorgado ? (
-                  <LinkButton href="/cartera" variant="primary">
+                  <LinkButton href="/credits" variant="primary">
                     {a.verCreditos}
                   </LinkButton>
                 ) : null}

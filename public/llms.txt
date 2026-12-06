@@ -58,10 +58,10 @@
 ## Screens
 
 - [Home](https://agroplaza.vercel.app/): the problem, what the agent decides, why it can be trusted, how to try it.
-- [Today](https://agroplaza.vercel.app/hoy): the next step, what waits for the owner's signature, key figures, what the agent did.
-- [Credits](https://agroplaza.vercel.app/creditos): every open credit, deliveries, and "New credit" (the agent evaluates a request).
-- [Cash](https://agroplaza.vercel.app/caja): dollars and grain held, and selling credits or grain to the fund.
-- [Agent](https://agroplaza.vercel.app/agente): objective, limits, account, and all decisions with reasons.
+- [Today](https://agroplaza.vercel.app/today): the next step, what waits for the owner's signature, key figures, what the agent did.
+- [Credits](https://agroplaza.vercel.app/credits): every open credit, deliveries (`/credits/delivery`), and "New credit" (`/credits/new`, where the agent evaluates a request).
+- [Cash](https://agroplaza.vercel.app/cash): dollars and grain held, and selling credits or grain to the fund.
+- [Agent](https://agroplaza.vercel.app/agent): objective, limits, account, and all decisions with reasons.
 - [Technical docs](https://agroplaza.vercel.app/docs): agent, Hedera services, deployment, scope.
 
 ## What is real and what is simulated

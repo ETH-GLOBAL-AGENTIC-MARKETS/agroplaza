@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { EntrarConWallet, useLlamada } from "@/components/billetera";
+import { Progreso } from "@/components/progreso";
 import { Aviso, Enlace, Sugerencia, campo } from "@/components/panel";
 import { Button } from "@/components/ui";
 import { enlaces } from "@/lib/config";
@@ -77,6 +78,7 @@ export function EntregaInline({
           </Button>
         ) : null}
       </div>
+      <Progreso clave="entrega" activa={llamada.trabajando} />
       {llamada.necesitaSesion ? (
         <EntrarConWallet entrar={() => void llamada.entrar()} trabajando={llamada.trabajando} />
       ) : null}

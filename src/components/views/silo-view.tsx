@@ -16,16 +16,16 @@ export function SiloView() {
   const [id, setId] = useState("");
   const a = t.silo;
 
-  // `?cliente=` picks the client; read after mount so the page stays static.
+  // `?client=` picks the client; read after mount so the page stays static.
   useEffect(() => {
-    const pedido = new URLSearchParams(window.location.search).get("cliente");
+    const pedido = new URLSearchParams(window.location.search).get("client") ?? new URLSearchParams(window.location.search).get("cliente");
     if (pedido && clientes.some((c) => c.id === pedido)) startTransition(() => setId(pedido));
   }, []);
 
   return (
     <>
       <Link
-        href="/cartera"
+        href="/credits"
         className="mb-3 inline-flex min-h-9 items-center gap-1.5 text-sm text-ink-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
       >
         <ArrowLeft className="size-4" aria-hidden />

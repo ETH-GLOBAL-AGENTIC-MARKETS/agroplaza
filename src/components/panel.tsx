@@ -164,3 +164,34 @@ export function EstadoCredito({ vencida, estado }: { vencida: boolean; estado: s
 /** The two inputs every form here shares. */
 export const campo =
   "mt-2 min-h-11 w-full rounded-xl border border-line bg-canvas px-4 text-base text-ink placeholder:text-ink-soft/60 focus:border-accent focus:outline-none";
+
+/** A placeholder block that pulses softly while data loads. */
+export function Esqueleto({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden
+      className={cn("animate-pulse rounded-lg bg-wash motion-reduce:animate-none", className)}
+    />
+  );
+}
+
+/** Placeholders for a grid or list of cards that is about to appear. */
+export function TarjetasEsqueleto({
+  n = 4,
+  className = "grid gap-3 sm:grid-cols-2 lg:grid-cols-4",
+}: {
+  n?: number;
+  className?: string;
+}) {
+  return (
+    <div className={className} aria-hidden>
+      {Array.from({ length: n }, (_, i) => (
+        <Superficie key={i} className="space-y-3">
+          <Esqueleto className="h-3 w-1/2" />
+          <Esqueleto className="h-7 w-2/3" />
+          <Esqueleto className="h-3 w-full" />
+        </Superficie>
+      ))}
+    </div>
+  );
+}
