@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { DecisionCard } from "@/components/decision-card";
 import { EntrarConWallet, PedirBilletera, useFirma, useLlamada } from "@/components/billetera";
+import { Recorrido } from "@/components/recorrido";
 import { Aviso, Cargando, Dato, Enlace, ErrorLectura, Vacio } from "@/components/panel";
 import { Button, PageHeader, SectionTitle } from "@/components/ui";
 import type { Decision, EstadoChain, Grano, PropuestaChain } from "@/lib/chain/types";
@@ -30,6 +31,8 @@ export function HoyView() {
   const { precios } = useMercado();
   const ahora = useAhora();
   const a = t.hoy;
+  const decisionesTour = useDecisiones();
+  const firma = useFirma();
 
   const c = estado
     ? cifras(estado, ahora, (g) => precioReferencia(estado, g, precios))
@@ -76,8 +79,8 @@ export function HoyView() {
         />
       </dl>
 
-      <section aria-labelledby="firmas" className="mb-21">
-        <SectionTitle id="firmas">{a.firmas}</SectionTitle>
+      <section id="firmas" aria-labelledby="firmas-t" className="mb-21 scroll-mt-24">
+        <SectionTitle id="firmas-t">{a.firmas}</SectionTitle>
         {cargando && !estado ? (
           <Cargando />
         ) : !estado ? null : pendientes.length === 0 ? (
@@ -93,6 +96,8 @@ export function HoyView() {
           </>
         )}
       </section>
+
+      <Recorrido estado={estado} decisiones={decisionesTour.datos} puede={firma.puede} />
 
       <Revisar alTerminar={() => recargar(true)} />
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { useMarcarAlAbrir } from "@/lib/recorrido";
 import { useState } from "react";
 import { Cargando, Cliente, EstadoCredito, ErrorLectura, Vacio } from "@/components/panel";
 import { Badge, PageHeader, SectionTitle } from "@/components/ui";
@@ -17,6 +19,8 @@ type Filtro = "todas" | PromesaChain["estado"] | "vencida";
 const estadoVisible = (p: PromesaChain): Filtro => (p.vencida ? "vencida" : p.estado);
 
 export function CarteraView() {
+  const alAbrir = useMarcarAlAbrir("cartera");
+  useEffect(alAbrir, []); // eslint-disable-line react-hooks/exhaustive-deps
   const { t } = useT();
   const { datos: estado, error, cargando, recargar } = useEstado();
   const a = t.cartera;

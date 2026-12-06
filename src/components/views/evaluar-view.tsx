@@ -3,11 +3,15 @@
 import { useRef, useState } from "react";
 import { EntrarConWallet, PedirBilletera, useLlamada } from "@/components/billetera";
 import { DecisionCard } from "@/components/decision-card";
-import { Aviso, Cargando, Dato, Vacio } from "@/components/panel";
+import { Aviso, Cargando, Vacio } from "@/components/panel";
 import { campo } from "@/components/panel";
 import { Badge, Button, PageHeader, SectionTitle } from "@/components/ui";
 import type { Decision } from "@/lib/chain/types";
-import { clientes } from "@/lib/clientes";
+import { clientes, type ClienteFicha } from "@/lib/clientes";
+import { RENDIMIENTO } from "@/lib/agent";
+import { calcularLibro } from "@/lib/exposicion";
+import { precioReferencia } from "@/lib/estado";
+import { useMercado } from "@/lib/mercado";
 import { evaluarSolicitud, useEstado, type RespuestaDecisiones } from "@/lib/estado";
 import { useT } from "@/lib/i18n";
 
@@ -16,6 +20,7 @@ const numero = (texto: string) => Number(texto.replace(",", "."));
 export function EvaluarView() {
   const { t, fmt } = useT();
   const { datos: estado, recargar } = useEstado();
+  const { precios } = useMercado();
   const [id, setId] = useState("");
   const [monto, setMonto] = useState("");
   const [plazo, setPlazo] = useState("");
@@ -33,12 +38,25 @@ export function EvaluarView() {
   const puede = llamada.puede;
   const a = t.evaluar;
 
+  const caso = (c: ClienteFicha) => {
+    const x = a.casos;
+    if (c.registroDeudas === "con-deuda") return x.deuda;
+    if (c.registroDeudas === "sin-respuesta") return x.sinRespuesta;
+    if (c.antiguedad === 0) return x.nuevo;
+    if (c.parciales > 0) return x.parciales(c.parciales);
+    return c.tipo === "contratista" ? x.contratista(c.cumplidas) : x.cumplidor(c.cumplidas);
+  };
+
   const ficha = clientes.find((c) => c.id === id);
   const creditos = estado?.promesas.filter(
     (p) => p.cliente === id && p.estado === "vigente" && p.pendienteToneladas > 0,
   );
   const debeToneladas = creditos?.reduce((s, p) => s + p.pendienteToneladas, 0) ?? 0;
   const bloqueado = estado?.clientes.find((c) => c.cliente === id)?.bloqueado ?? false;
+
+  const capacidad = estado?.clientes.find((c) => c.cliente === id)?.capacidadToneladas;
+  const precioGrano = estado && ficha ? precioReferencia(estado, ficha.grano, precios) : 0;
+  const libre = estado ? calcularLibro(estado, (g) => precioReferencia(estado, g, precios)).libreUsd : null;
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
@@ -79,7 +97,7 @@ export function EvaluarView() {
               <option value="">{a.elegir}</option>
               {clientes.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.nombre}
+                  {c.nombre} — {caso(c)}
                 </option>
               ))}
             </select>
@@ -134,34 +152,57 @@ export function EvaluarView() {
           ) : (
             <div className="mt-3 border-t border-line pt-5">
               <p className="titular text-3xl">{ficha.nombre}</p>
-              <p className="mt-2 text-sm text-ink-soft">
-                {a.tipo[ficha.tipo]} · {ficha.zona} · {t.granos[ficha.grano]}
-              </p>
-              <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-4">
-                <Dato etiqueta={a.hectareas} valor={fmt.num(ficha.hectareas)} />
-                <Dato
-                  etiqueta={a.registro}
-                  valor={
+              <dl className="mt-4 text-sm">
+                <Fila e={a.tipoE} v={a.tipo[ficha.tipo]} o={a.o.ejemplo} />
+                <Fila e={a.zona} v={ficha.zona} o={a.o.ejemplo} />
+                <Fila e={a.cultivo} v={t.granos[ficha.grano]} o={a.o.ejemplo} />
+                <Fila e={a.hectareas} v={fmt.num(ficha.hectareas)} o={a.o.ejemplo} />
+                <Fila e={a.antiguedadE} v={a.antiguedad(ficha.antiguedad)} o={a.o.ejemplo} />
+                <Fila e={a.historialE} v={a.historial(ficha.cumplidas, ficha.parciales)} o={a.o.ejemplo} />
+                <Fila
+                  e={a.registro}
+                  v={
                     <Badge tone={ficha.registroDeudas === "limpio" ? "ok" : "warn"}>
                       {a.registros[ficha.registroDeudas]}
                     </Badge>
                   }
+                  o={a.o.simulado}
+                />
+                <Fila
+                  e={a.cosecha}
+                  v={fmt.peso(ficha.hectareas * RENDIMIENTO[ficha.grano])}
+                  o={a.o.ejemplo}
+                />
+                <Fila
+                  e={a.debe}
+                  v={
+                    !estado
+                      ? t.comun.cargando
+                      : creditos && creditos.length > 0
+                        ? a.debeTexto(fmt.peso(debeToneladas), creditos.length)
+                        : a.debeNada
+                  }
+                  o={a.o.red}
+                />
+                <Fila
+                  e={a.capacidad}
+                  v={capacidad === undefined ? a.sinCapacidad : fmt.peso(capacidad)}
+                  o={a.o.red}
+                />
+                <Fila
+                  e={a.bloqueadoE}
+                  v={bloqueado ? a.bloqueado : a.noBloqueado}
+                  o={a.o.red}
                 />
               </dl>
-              <p className="mt-4 text-sm">{a.historial(ficha.cumplidas, ficha.parciales)}</p>
-              <p className="mt-1 text-sm text-ink-soft">{a.antiguedad(ficha.antiguedad)}</p>
-              {ficha.nota ? <p className="mt-1 text-sm text-ink-soft">{ficha.nota}</p> : null}
-              <p className="mt-3 text-xs text-ink-soft">{a.registroNota}</p>
-
-              <p className="etiqueta mt-6 text-ink-soft">{a.debe}</p>
-              <p className="mt-2 text-sm">
-                {!estado
-                  ? t.comun.cargando
-                  : creditos && creditos.length > 0
-                    ? a.debeTexto(fmt.peso(debeToneladas), creditos.length)
-                    : a.debeNada}
+              {ficha.nota ? <p className="mt-3 text-sm text-ink-soft">{ficha.nota}</p> : null}
+              <p className="mt-4 text-xs text-ink-soft">{a.registroNota}</p>
+              <p className="mt-3 text-xs text-ink-soft">
+                {a.agenteLee(
+                  precioGrano > 0 ? `${fmt.usd(precioGrano)} / t` : "—",
+                  libre === null ? "—" : fmt.usd(libre),
+                )}
               </p>
-              {bloqueado ? <p className="mt-1 text-sm text-warn">{a.bloqueado}</p> : null}
             </div>
           )}
         </section>
@@ -190,5 +231,17 @@ export function EvaluarView() {
         </section>
       ) : null}
     </>
+  );
+}
+
+function Fila({ e, v, o }: { e: string; v: React.ReactNode; o: string }) {
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-t border-line py-2">
+      <dt className="text-ink-soft">{e}</dt>
+      <dd className="flex items-baseline gap-2 text-right">
+        <span>{v}</span>
+        <span className="etiqueta text-[9px] text-ink-soft/70">{o}</span>
+      </dd>
+    </div>
   );
 }

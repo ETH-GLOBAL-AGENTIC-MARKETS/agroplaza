@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col">
       <header className="sticky top-0 z-20 bg-canvas/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-5 px-5">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:gap-5 sm:px-5">
           <Wordmark />
           <nav
             aria-label="Views"
@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <span className="etiqueta hidden items-center gap-2 text-ink-soft 2xl:flex">
               <span className="size-1.5 rounded-full bg-accent" />
               {t.site.demo}

@@ -438,11 +438,48 @@ export const es: Dict = {
     nada: "No encontró nada que hacer por ahora.",
   },
 
+  recorrido: {
+    titulo: "Recorrido",
+    completo: "Los seis pasos hechos",
+    pasos: [
+      "Un cliente pide crédito y el agente decide.",
+      "Un crédito grande espera tu firma.",
+      "El crédito aparece en tu cartera.",
+      "El cliente entrega grano en el silo.",
+      "Llega un vencimiento y el agente lo resuelve.",
+      "Necesitas efectivo antes de la cosecha: vender un crédito o cambiar grano.",
+    ],
+    ir: ["Pedir crédito", "Ver firmas", "Abrir la cartera", "Certificar una entrega", "Revisar ahora", "Abrir la caja"],
+    marcas: { hecho: "Hecho", siguiente: "Sigue", pendiente: "Pendiente" },
+    pista: "Prueba US$ 25.000 para Cosechas del Norte: es más de lo que el agente puede otorgar solo, así que pide tu firma.",
+    vence: (peso: string, hora: string) =>
+      `La cartera de ejemplo tiene un crédito de maíz con ${peso} por entregar que vence el ${hora}. Pulsa Revisar ahora después.`,
+  },
+
   evaluar: {
     eyebrow: "Evaluar",
     title: "¿Le damos crédito a este cliente?",
     intro:
       "Elige un cliente y di cuánto y por cuánto tiempo. El agente mira su ficha, la cosecha y tu capital, y responde con una decisión y su motivo.",
+    tipoE: "Tipo",
+    antiguedadE: "Relación",
+    historialE: "Historial",
+    cosecha: "Cosecha esperada",
+    capacidad: "Puede comprometer",
+    sinCapacidad: "Aún no fijada",
+    bloqueadoE: "Estado",
+    noBloqueado: "No bloqueado",
+    o: { red: "red", ejemplo: "ejemplo", simulado: "simulado" },
+    agenteLee: (precio: string, libre: string) =>
+      `Estos son los datos que lee el agente, más el precio del grano (${precio}) y tu capital libre (${libre}).`,
+    casos: {
+      deuda: "con deuda en el registro",
+      sinRespuesta: "registro sin respuesta",
+      nuevo: "cliente nuevo",
+      parciales: (n: number) => (n === 1 ? "1 pago parcial" : `${n} pagos parciales`),
+      contratista: (n: number) => `contratista grande, ${n} campañas cumplidas`,
+      cumplidor: (n: number) => (n === 1 ? "1 campaña cumplida" : `${n} campañas cumplidas`),
+    },
     cliente: "Cliente",
     elegir: "Elige un cliente",
     ficha: "La ficha",

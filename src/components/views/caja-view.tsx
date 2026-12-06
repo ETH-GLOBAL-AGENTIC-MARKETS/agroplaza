@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { useMarcarAlAbrir } from "@/lib/recorrido";
 import { useState } from "react";
 import { PedirBilletera, useFirma } from "@/components/billetera";
 import {
@@ -27,6 +29,8 @@ import { ErrorBilletera, retirarTokens, retirarUsd } from "@/lib/wallet";
 const numero = (texto: string) => Number(texto.replace(",", "."));
 
 export function CajaView() {
+  const alAbrir = useMarcarAlAbrir("caja");
+  useEffect(alAbrir, []); // eslint-disable-line react-hooks/exhaustive-deps
   const { t, fmt } = useT();
   const { datos: estado, error, cargando, recargar } = useEstado();
   const ahora = useAhora();

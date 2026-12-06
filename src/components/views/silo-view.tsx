@@ -7,16 +7,20 @@ import { Badge, Button, PageHeader } from "@/components/ui";
 import { enlaces } from "@/lib/config";
 import { clientes } from "@/lib/clientes";
 import { registrarEntregaDemo, useEstado } from "@/lib/estado";
+import { useMesa } from "@/lib/mesa";
+import { marcar } from "@/lib/recorrido";
 import { useT } from "@/lib/i18n";
 
 export function SiloView() {
   const { t } = useT();
   const { recargar } = useEstado();
+  const { clave } = useMesa();
   const [id, setId] = useState("");
   const [toneladas, setToneladas] = useState("");
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string; tx?: string } | null>(null);
   const llamada = useLlamada<{ tx: string }>(({ tx }) => {
     setAviso({ ok: true, texto: t.silo.hecha, tx });
+    marcar(clave, "silo");
     setToneladas("");
     void recargar(true);
   });

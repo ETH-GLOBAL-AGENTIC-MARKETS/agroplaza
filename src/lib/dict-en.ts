@@ -435,11 +435,48 @@ export const en = {
     nada: "It found nothing to do right now.",
   },
 
+  recorrido: {
+    titulo: "Guided tour",
+    completo: "All six steps done",
+    pasos: [
+      "A client asks for credit and the agent decides.",
+      "A large credit waits for your signature.",
+      "The credit shows up in your book.",
+      "The client delivers grain to the silo.",
+      "A due date arrives and the agent settles it.",
+      "You need cash before harvest: sell a credit or swap grain.",
+    ],
+    ir: ["Ask for credit", "See signatures", "Open the book", "Certify a delivery", "Review now", "Open cash"],
+    marcas: { hecho: "Done", siguiente: "Next", pendiente: "Pending" },
+    pista: "Try US$ 25,000 for Cosechas del Norte: it is more than the agent may grant alone, so it asks for your signature.",
+    vence: (peso: string, hora: string) =>
+      `The sample book has a maize credit with ${peso} left that falls due ${hora}. Press Review now after that.`,
+  },
+
   evaluar: {
     eyebrow: "Evaluate",
     title: "Should this client get credit?",
     intro:
       "Pick a client, say how much and for how long. The agent studies the file, the harvest and your capital, and answers with a decision and its reason.",
+    tipoE: "Type",
+    antiguedadE: "Relationship",
+    historialE: "Record",
+    cosecha: "Expected harvest",
+    capacidad: "Can pledge",
+    sinCapacidad: "Not set yet",
+    bloqueadoE: "Status",
+    noBloqueado: "Not blocked",
+    o: { red: "network", ejemplo: "sample", simulado: "simulated" },
+    agenteLee: (precio: string, libre: string) =>
+      `These are the facts the agent reads, plus the grain price (${precio}) and your free capital (${libre}).`,
+    casos: {
+      deuda: "debt in the registry",
+      sinRespuesta: "registry gave no answer",
+      nuevo: "new client",
+      parciales: (n: number) => (n === 1 ? "1 partial payment" : `${n} partial payments`),
+      contratista: (n: number) => `large contractor, ${n} campaigns settled`,
+      cumplidor: (n: number) => (n === 1 ? "1 campaign settled" : `${n} campaigns settled`),
+    },
     cliente: "Client",
     elegir: "Choose a client",
     ficha: "The file",
