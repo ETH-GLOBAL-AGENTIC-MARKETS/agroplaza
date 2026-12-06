@@ -71,7 +71,7 @@ export function Hero() {
             {t.hero.body}
           </p>
           <div className="flex flex-wrap items-center gap-5">
-            <LinkButton href="/productor" variant="primary" className="px-6">
+            <LinkButton href="/hoy" variant="primary" className="px-6">
               {t.hero.cta}
               <ArrowRight className="size-4" aria-hidden />
             </LinkButton>

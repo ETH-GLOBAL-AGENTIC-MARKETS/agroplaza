@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-import { ProductorView } from "@/components/views/productor-view";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Producer" };
-
-export default function ProductorPage() {
-  return <ProductorView />;
+/** The panel is one screen for the supplier now. */
+export default function Page() {
+  redirect("/hoy");
 }

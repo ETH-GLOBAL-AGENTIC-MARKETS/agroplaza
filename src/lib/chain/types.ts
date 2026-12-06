@@ -90,7 +90,7 @@ export interface PropuestaChain {
   id: number;
   estado: "pendiente" | "aprobada" | "rechazada";
   fecha: string;
-  funcion: "abrirPromesa" | "cederPromesa" | "canjear";
+  funcion: "abrirPromesa" | "cederPromesa" | "canjear" | "fijarPrecio" | "desconocida";
   /** Decoded arguments, already converted to tonnes, dollars and fractions. */
   detalle: Record<string, string | number>;
 }
@@ -119,6 +119,8 @@ export interface EstadoChain {
 
 export type TipoDecision =
   | "credito"
+  /** How much grain a client may pledge. Carries `toneladas`, no amount. */
+  | "capacidad"
   | "precio"
   | "fijar"
   | "ceder"
@@ -126,7 +128,11 @@ export type TipoDecision =
   | "resolver"
   | "esperar";
 
-export type ResultadoDecision = "ejecuta" | "recorta" | "rechaza" | "pide-firma" | "espera";
+/**
+ * `bloqueada`: the agent tried something its limits do not allow and the
+ * guardrail stopped it. Nothing was sent.
+ */
+export type ResultadoDecision = "ejecuta" | "recorta" | "rechaza" | "pide-firma" | "espera" | "bloqueada";
 
 /**
  * One decision of the agent. Written to the HCS topic as JSON, so it must stay
@@ -142,6 +148,8 @@ export interface Decision {
   promesa?: number;
   /** Proposal waiting for the supplier's signature. */
   propuesta?: number;
+  /** True when the record could not be written to the topic. Never set on a record read back from it. */
+  sinRegistro?: boolean;
   grano?: Grano;
   montoUsd?: number;
   toneladas?: number;

@@ -99,7 +99,7 @@ export function PriceChart({ className }: { className?: string }) {
   return (
     <div className={className}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label={t.docs.calc.cultivo} className="flex gap-1">
+        <div role="group" aria-label={t.market.cultivo} className="flex gap-1">
           {granos.map((g) => (
             <button
               key={g}

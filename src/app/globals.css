@@ -19,6 +19,7 @@
   --color-accent-deep: #ffa92e;
   --color-ok: #93d17c;
   --color-warn: #ffb65c;
+  --color-danger: #ff7a6b;
 
   /* Chart series. Checked for contrast and colour-blind separation on the canvas. */
   --color-serie-local: #e07b00;

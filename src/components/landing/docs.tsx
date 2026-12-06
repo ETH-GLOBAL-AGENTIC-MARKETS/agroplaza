@@ -7,7 +7,6 @@ import { site } from "@/lib/config";
 import { despliegues, sponsors, veredictos } from "@/lib/docs";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { Calculadora } from "./calculadora";
 
 export const seccionesDocs = ["agente", "sponsors", "despliegue", "alcance"] as const;
 
@@ -20,7 +19,17 @@ export function Docs() {
     <>
       <Banda id="agente">
         <Partida etiqueta={d.index.agente} titulo={d.cupoTitle}>
-          <Calculadora />
+          <ul>
+            {d.decisiones.map((x) => (
+              <li
+                key={x.nombre}
+                className="grid gap-2 border-t border-line py-4 sm:grid-cols-[10rem_1fr] sm:gap-5"
+              >
+                <span className="font-semibold">{x.nombre}</span>
+                <span className="text-sm text-ink-soft">{x.detalle}</span>
+              </li>
+            ))}
+          </ul>
         </Partida>
 
         <div className="mt-21">
@@ -59,7 +68,7 @@ export function Docs() {
               <Td className="font-mono text-xs">{s.producto}</Td>
               <Td className="text-ink-soft">{d.sponsorsUso[i]}</Td>
               <Td>
-                <Badge tone={s.estado === "planificado" ? "neutral" : "warn"}>
+                <Badge tone="ok">
                   {d.estados[s.estado]}
                 </Badge>
               </Td>

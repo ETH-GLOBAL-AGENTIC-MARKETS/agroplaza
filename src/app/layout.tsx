@@ -20,11 +20,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: `${site.name} — Buy now, pay at harvest`,
+    default: `${site.name} — Sell on credit, collect in grain`,
     template: `%s · ${site.name}`,
   },
   description:
-    "Grain-for-inputs barter in Bolivia: an agent builds the agreement, locks the price and records every decision on Hedera.",
+    "A credit desk for farm suppliers in Bolivia: an agent decides who gets credit against the harvest and on what terms, the supplier signs what is large, and every decision is recorded on Hedera.",
 };
 
 export const viewport: Viewport = {

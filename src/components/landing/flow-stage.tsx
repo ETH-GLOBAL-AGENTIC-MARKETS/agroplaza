@@ -52,21 +52,21 @@ interface Envio {
 
 const pasos: { tecnico: string; envios: Envio[] }[] = [
   {
-    tecnico: "abrirCupo() · HCS",
+    tecnico: "abrirPromesa() · HCS",
     envios: [
       { de: "productor", a: "agente", etiqueta: "cupo" },
       { de: "agente", a: "registro", etiqueta: "motivo", espera: 0.35 },
     ],
   },
   {
-    tecnico: "crearPromesa()",
+    tecnico: "proponer() · aprobar()",
     envios: [
       { de: "insumos", a: "contrato", etiqueta: "venta" },
       { de: "contrato", a: "productor", etiqueta: "promesa", espera: 0.4 },
     ],
   },
   {
-    tecnico: "fijarPrecio() · HCS",
+    tecnico: "fijarPrecio() · cederPromesa()",
     envios: [
       { de: "agente", a: "contrato", etiqueta: "precio" },
       { de: "agente", a: "registro", etiqueta: "motivo", espera: 0.3 },
@@ -81,7 +81,7 @@ const pasos: { tecnico: string; envios: Envio[] }[] = [
     ],
   },
   {
-    tecnico: "cambiar() · HTS",
+    tecnico: "canjear() · HTS",
     envios: [
       { de: "insumos", a: "fondo", etiqueta: 9 },
       { de: "fondo", a: "insumos", etiqueta: "dolares", espera: 0.9 },

@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-import { InsumosView } from "@/components/views/insumos-view";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Input supplier" };
-
-export default function InsumosPage() {
-  return <InsumosView />;
+/** The panel is one screen for the supplier now. */
+export default function Page() {
+  redirect("/hoy");
 }

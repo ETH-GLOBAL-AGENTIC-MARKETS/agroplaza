@@ -1,30 +1,26 @@
 "use client";
 
-import { Bot, Coins, Store, Tractor, Warehouse } from "lucide-react";
+import { Banknote, Bot, BookOpen, CalendarCheck, Scale, Warehouse } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { roles } from "@/lib/config";
+import { paginas } from "@/lib/config";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { BilleteraChip } from "./billetera";
 import { LangToggle } from "./lang-toggle";
 import { Wordmark } from "./wordmark";
 
 const icons = {
-  productor: Tractor,
-  insumos: Store,
-  silo: Warehouse,
-  comprador: Coins,
+  hoy: CalendarCheck,
+  evaluar: Scale,
+  cartera: BookOpen,
+  caja: Banknote,
   agente: Bot,
+  silo: Warehouse,
 } as const;
 
-export function AppShell({
-  children,
-  demo,
-}: {
-  children: ReactNode;
-  demo: boolean;
-}) {
+export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { t } = useT();
 
@@ -37,30 +33,29 @@ export function AppShell({
             aria-label="Views"
             className="hidden gap-1 rounded-full bg-surface p-1 md:flex"
           >
-            {roles.map((role) => {
-              const active = pathname.startsWith(role.href);
+            {paginas.map((pagina) => {
+              const active = pathname.startsWith(pagina.href);
               return (
                 <Link
-                  key={role.href}
-                  href={role.href}
+                  key={pagina.href}
+                  href={pagina.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "inline-flex min-h-9 items-center rounded-full px-4 text-sm font-medium transition-colors duration-200 ease-soft",
                     active ? "bg-ink text-canvas" : "text-ink-soft hover:text-ink",
                   )}
                 >
-                  {t.roles[role.key].label}
+                  {t.paginas[pagina.key].label}
                 </Link>
               );
             })}
           </nav>
           <div className="flex items-center gap-3">
-            {demo ? (
-              <span className="etiqueta hidden items-center gap-2 text-ink-soft sm:flex">
-                <span className="size-1.5 rounded-full bg-accent" />
-                {t.site.demo}
-              </span>
-            ) : null}
+            <span className="etiqueta hidden items-center gap-2 text-ink-soft 2xl:flex">
+              <span className="size-1.5 rounded-full bg-accent" />
+              {t.site.demo}
+            </span>
+            <BilleteraChip />
             <LangToggle />
           </div>
         </div>
@@ -72,15 +67,15 @@ export function AppShell({
 
       <nav
         aria-label="Views"
-        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-canvas/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t border-line bg-canvas/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
       >
-        {roles.map((role) => {
-          const active = pathname.startsWith(role.href);
-          const Icon = icons[role.key];
+        {paginas.map((pagina) => {
+          const active = pathname.startsWith(pagina.href);
+          const Icon = icons[pagina.key];
           return (
             <Link
-              key={role.href}
-              href={role.href}
+              key={pagina.href}
+              href={pagina.href}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium",
@@ -88,7 +83,7 @@ export function AppShell({
               )}
             >
               <Icon className="size-5" aria-hidden />
-              {t.roles[role.key].short}
+              {t.paginas[pagina.key].short}
             </Link>
           );
         })}

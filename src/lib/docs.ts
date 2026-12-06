@@ -1,25 +1,21 @@
 /**
  * Technical facts shown in the docs page. Texts live in `dict.ts`,
- * matched by position.
- *
- * When a contract, token or topic is deployed, put its identifier here
- * and the docs page links it to the explorer.
+ * matched by position. Identifiers come from the deployment file and link
+ * to the explorer.
  */
+import despliegue from "./chain/deployment.json";
 
-export const veredictos = ["ok", "ok", "neutral", "warn", "warn", "warn"] as const;
+export const veredictos = ["ok", "ok", "warn", "neutral", "neutral", "warn"] as const;
 
 export const sponsors: {
   sponsor: string;
   producto: string;
-  estado: "construccion" | "planificado";
+  estado: "vivo";
 }[] = [
-  { sponsor: "Hedera", producto: "Smart Contract Service (EVM)", estado: "construccion" },
-  { sponsor: "Hedera", producto: "Token Service (HTS)", estado: "construccion" },
-  { sponsor: "Hedera", producto: "Consensus Service (HCS)", estado: "construccion" },
-  { sponsor: "Hedera", producto: "Agent Kit", estado: "construccion" },
-  { sponsor: "Hedera", producto: "x402", estado: "planificado" },
-  { sponsor: "ENS", producto: "ENSv2 · subnames", estado: "planificado" },
-  { sponsor: "ENS", producto: "ENSIP-25 · 26 · 28 · 31", estado: "planificado" },
+  { sponsor: "Hedera", producto: "Smart Contract Service (EVM)", estado: "vivo" },
+  { sponsor: "Hedera", producto: "Token Service (HTS)", estado: "vivo" },
+  { sponsor: "Hedera", producto: "Consensus Service (HCS)", estado: "vivo" },
+  { sponsor: "Hedera", producto: "Agent Kit", estado: "vivo" },
 ];
 
 export type TipoDespliegue = "contract" | "token" | "topic" | "account";
@@ -30,12 +26,12 @@ export const despliegues: {
   id: string | null;
   explorador: TipoDespliegue | null;
 }[] = [
-  { red: "Hedera testnet", id: null, explorador: "contract" },
-  { red: "Hedera testnet", id: null, explorador: "token" },
-  { red: "Hedera testnet", id: null, explorador: "contract" },
-  { red: "Hedera testnet", id: null, explorador: "token" },
-  { red: "Hedera testnet", id: null, explorador: "topic" },
-  { red: "Hedera testnet", id: null, explorador: "topic" },
-  { red: "Hedera testnet", id: null, explorador: "account" },
-  { red: "Sepolia", id: null, explorador: null },
+  { red: "Hedera testnet", id: despliegue.truequeId, explorador: "contract" },
+  { red: "Hedera testnet", id: despliegue.tokens.soya.id, explorador: "token" },
+  { red: "Hedera testnet", id: despliegue.tokens.maiz.id, explorador: "token" },
+  { red: "Hedera testnet", id: despliegue.tokens.trigo.id, explorador: "token" },
+  { red: "Hedera testnet", id: despliegue.tokens.dolar.id, explorador: "token" },
+  { red: "Hedera testnet", id: despliegue.tema ?? null, explorador: "topic" },
+  { red: "Hedera testnet", id: despliegue.cuentas.agente.id, explorador: "account" },
+  { red: "Hedera testnet", id: despliegue.cuentas.proveedor.id, explorador: "account" },
 ];

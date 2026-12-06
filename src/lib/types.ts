@@ -1,7 +1,5 @@
 export type Grano = "soya" | "maiz" | "trigo";
 
-export type EstadoPromesa = "vigente" | "precio-fijado" | "saldada" | "vencida";
-
 /** One day of the price series. */
 export interface Punto {
   /** ISO date, YYYY-MM-DD. */
@@ -28,43 +26,4 @@ export interface PrecioReferencia {
   flete: number;
   /** Change against the previous close, in percent. */
   variacion: number;
-}
-
-export interface Productor {
-  id: string;
-  hectareas: number;
-  grano: Grano;
-  /** Seasons delivered in full on this network. */
-  cumplidas: number;
-}
-
-/** A harvest promise: tonnes a producer owes a supplier for a purchase. */
-export interface Promesa {
-  id: string;
-  productor: string;
-  casaInsumos: string;
-  /** Purchase value in US dollars. */
-  monto: number;
-  grano: Grano;
-  toneladas: number;
-  /** Share of the promised grain whose price is already locked. */
-  fijado: number;
-  estado: EstadoPromesa;
-}
-
-export interface Movimiento {
-  id: string;
-  /** Positive: income. Negative: cost. In US dollars. */
-  monto: number;
-}
-
-/** A grain buyer and the digital dollars it holds in the buyers' fund. */
-export interface Comprador {
-  id: string;
-  dolares: number;
-}
-
-export interface SaldoToken {
-  grano: Grano;
-  toneladas: number;
 }

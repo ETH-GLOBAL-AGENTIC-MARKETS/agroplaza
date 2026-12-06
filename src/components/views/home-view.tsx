@@ -6,7 +6,7 @@ import { FlowStage } from "@/components/landing/flow-stage";
 import { PriceChart } from "@/components/price-chart";
 import { LinkButton } from "@/components/ui";
 import { Wordmark } from "@/components/wordmark";
-import { roles, site } from "@/lib/config";
+import { paginas, site } from "@/lib/config";
 import { useT } from "@/lib/i18n";
 
 const destinos = ["agente", "sponsors", "despliegue", "alcance"] as const;
@@ -74,19 +74,19 @@ export function HomeView() {
         <div className="mx-auto w-full max-w-6xl px-5 py-21">
           <p className="etiqueta text-accent">{t.home.actorsLabel}</p>
           <ul className="mt-8 border-t border-line">
-            {roles.map((role, i) => (
-              <li key={role.href} className="border-b border-line">
+            {paginas.map((pagina, i) => (
+              <li key={pagina.href} className="border-b border-line">
                 <Link
-                  href={role.href}
+                  href={pagina.href}
                   className="group grid grid-cols-[auto_1fr_auto] items-center gap-5 py-8 transition-[padding] duration-500 ease-soft hover:pl-5 sm:gap-13"
                 >
                   <span className="etiqueta text-ink-soft">0{i + 1}</span>
                   <span>
                     <span className="titular block text-[clamp(2rem,6vw,5rem)] transition-colors duration-300 ease-soft group-hover:text-accent">
-                      {t.roles[role.key].label}
+                      {t.paginas[pagina.key].label}
                     </span>
                     <span className="mt-2 block text-sm text-ink-soft sm:text-base">
-                      {t.roles[role.key].detail}
+                      {t.paginas[pagina.key].detail}
                     </span>
                   </span>
                   <ArrowUpRight

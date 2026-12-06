@@ -7,12 +7,23 @@ export const site = {
   repo: "https://github.com/ETH-GLOBAL-AGENTIC-MARKETS/agroplaza",
 } as const;
 
-export const roles = [
-  { key: "productor", href: "/productor" },
-  { key: "insumos", href: "/insumos" },
-  { key: "silo", href: "/silo" },
-  { key: "comprador", href: "/comprador" },
+/** The screens of the supplier's panel, in navigation order. */
+export const paginas = [
+  { key: "hoy", href: "/hoy" },
+  { key: "evaluar", href: "/evaluar" },
+  { key: "cartera", href: "/cartera" },
+  { key: "caja", href: "/caja" },
   { key: "agente", href: "/agente" },
+  { key: "silo", href: "/silo" },
 ] as const;
 
-export type RoleKey = (typeof roles)[number]["key"];
+export type PaginaKey = (typeof paginas)[number]["key"];
+
+/** Links to the explorer. */
+export const enlaces = {
+  tx: (hash: string) => `${site.explorer}/transaction/${hash}`,
+  contrato: (id: string) => `${site.explorer}/contract/${id}`,
+  token: (id: string) => `${site.explorer}/token/${id}`,
+  tema: (id: string) => `${site.explorer}/topic/${id}`,
+  cuenta: (id: string) => `${site.explorer}/account/${id}`,
+};

@@ -77,6 +77,8 @@ contract Trueque {
     uint32 public constant DIAS_TEMPRANO_MAX = 90;
     uint64 public constant PLAZO_MAX = 400 days;
     uint64 public constant VIGENCIA_PRECIO = 7 days;
+    /// Most the agent may move a reference price in one day.
+    uint16 public constant SALTO_PRECIO_MAX = 1000;
 
     // ---- roles -------------------------------------------------------------
     address public proveedor;
@@ -105,7 +107,10 @@ contract Trueque {
     // ---- clients -----------------------------------------------------------
     struct Cliente {
         bool existe;
+        /// Set by the contract when a due date is missed; lifted when the debt is settled.
         bool bloqueado;
+        /// Set and lifted only by the supplier.
+        bool bloqueoManual;
         uint8 cumplidas;
         /// Grain the client may have pledged at any one time.
         uint64 capacidadKg;
@@ -183,10 +188,23 @@ contract Trueque {
 
     Propuesta[] private propuestas;
 
+    // ---- what the agent has done alone in the last day ---------------------
+    struct Uso {
+        uint64 inicio;
+        uint64 kg;
+    }
+
+    /// Per client for credit, per grain for swaps, one bucket each for
+    /// cessions and price locks. Splitting an operation does not avoid the cap.
+    mapping(bytes32 => Uso) private usoAgente;
+    mapping(uint8 => Precio) private ancla;
+    bytes32 private constant CLAVE_CEDER = keccak256("ceder");
+    bytes32 private constant CLAVE_FIJAR = keccak256("fijar");
+
     // ---- events ------------------------------------------------------------
     event TokenCreado(uint8 indexed tipo, address token);
     event PrecioPublicado(uint8 indexed grano, uint64 usd);
-    event ClienteFijado(bytes32 indexed cliente, uint64 capacidadKg, uint8 cumplidas);
+    event ClienteFijado(bytes32 indexed cliente, uint64 capacidadKg);
     event ClienteBloqueado(bytes32 indexed cliente, bool bloqueado);
     event PromesaAbierta(
         uint256 indexed id, bytes32 indexed cliente, uint8 grano, uint64 kg, uint64 montoUsd, uint64 vence
@@ -280,28 +298,44 @@ contract Trueque {
     // Agent: prices and clients
     // ========================================================================
 
-    function publicarPrecio(uint8 grano, uint64 usd) external soloAgente {
+    function publicarPrecio(uint8 grano, uint64 usd) external {
+        require(msg.sender == agente || msg.sender == proveedor, "sin permiso");
         require(tokenGrano[grano] != address(0) && usd > 0, "grano");
+        if (msg.sender == agente && precio[grano].usd > 0) {
+            // Measured from the price that stood at the start of the day, so
+            // several publications cannot add up to a larger move.
+            Precio storage a = ancla[grano];
+            if (block.timestamp >= a.fecha + 1 days) ancla[grano] = Precio(precio[grano].usd, uint64(block.timestamp));
+            uint256 salto = usd > a.usd ? usd - a.usd : a.usd - usd;
+            require(salto * 10_000 <= uint256(a.usd) * SALTO_PRECIO_MAX, "salto de precio");
+        }
         precio[grano] = Precio(usd, uint64(block.timestamp));
         emit PrecioPublicado(grano, usd);
     }
 
     /// Sets how much grain a client may have pledged. The client id is a hash:
     /// names and identity numbers never go on the network.
-    function fijarCliente(bytes32 cliente, uint64 capacidadKg, uint8 cumplidas) external {
+    function fijarCliente(bytes32 cliente, uint64 capacidadKg) external {
         require(msg.sender == proveedor || msg.sender == agente, "sin permiso");
         Cliente storage c = clientes[cliente];
         if (!c.existe) {
+            // Only the supplier adds a client to the book.
+            require(msg.sender == proveedor, "cliente desconocido");
             c.existe = true;
             listaClientes.push(cliente);
         }
         c.capacidadKg = capacidadKg;
-        c.cumplidas = cumplidas;
-        emit ClienteFijado(cliente, capacidadKg, cumplidas);
+        emit ClienteFijado(cliente, capacidadKg);
+    }
+
+    /// Campaigns a client settled before this contract existed. From then on
+    /// the contract counts them itself.
+    function fijarHistorial(bytes32 cliente, uint8 cumplidas) external soloProveedor {
+        clientes[cliente].cumplidas = cumplidas;
     }
 
     function fijarBloqueo(bytes32 cliente, bool bloqueado) external soloProveedor {
-        clientes[cliente].bloqueado = bloqueado;
+        clientes[cliente].bloqueoManual = bloqueado;
         emit ClienteBloqueado(cliente, bloqueado);
     }
 
@@ -327,12 +361,12 @@ contract Trueque {
 
         Cliente storage c = clientes[cliente];
         require(c.existe, "cliente desconocido");
-        require(!c.bloqueado, "cliente bloqueado");
+        require(!c.bloqueado && !c.bloqueoManual, "cliente bloqueado");
 
         uint256 kg = (uint256(montoUsd) * (10_000 + cond.margenBps) * 1000) / (uint256(_precio(grano)) * 10_000);
         require(kg > 0 && kg < type(uint64).max, "kg");
-        _autorizar(uint64(kg));
         require(abiertoDe(cliente) + kg <= c.capacidadKg, "supera la capacidad");
+        _autorizar(uint64(kg), cliente);
 
         id = promesas.length;
         Promesa storage p = promesas.push();
@@ -351,10 +385,12 @@ contract Trueque {
     /// Sells forward part of a promise to a buyer at today's reference price.
     /// The buyer's dollars are reserved now; on delivery that grain goes to
     /// the buyer and the reserved dollars to the supplier.
-    function fijarPrecio(uint256 id, uint64 kg) external soloAgente {
+    function fijarPrecio(uint256 id, uint64 kg) external {
         Promesa storage p = promesas[id];
         require(p.estado == Estado.Vigente && p.tenedor == proveedor, "no fijable");
+        require(block.timestamp < p.vence, "vencida");
         require(kg > 0 && uint256(p.fijadoKg) + kg <= pendienteDe(id), "supera lo pendiente");
+        _autorizar(kg, CLAVE_FIJAR);
 
         uint64 px = _precio(p.grano);
         uint64 usd = _usd(kg, px);
@@ -370,11 +406,12 @@ contract Trueque {
     /// price less a discount for the days left. The supplier gets dollars now.
     function cederPromesa(uint256 id) external {
         Promesa storage p = promesas[id];
-        require(p.estado == Estado.Vigente && p.tenedor == proveedor, "no cedible");
+        require(p.estado == Estado.Vigente && p.tenedor == proveedor && p.arrastres == 0, "no cedible");
         require(p.fijadoKg == 0, "tiene precio fijado");
+        require(block.timestamp < p.vence, "vencida");
         uint64 kg = pendienteDe(id);
         require(kg > 0, "nada pendiente");
-        _autorizar(kg);
+        _autorizar(kg, CLAVE_CEDER);
 
         uint64 usd = cotizarCesion(id);
         address comprador = _compradorCon(usd);
@@ -478,7 +515,7 @@ contract Trueque {
     function canjear(address titular, uint8 grano, uint64 kg) external {
         if (msg.sender != titular) {
             require(titular == proveedor, "titular");
-            _autorizar(kg);
+            _autorizar(kg, keccak256(abi.encode("canjear", grano)));
         }
         require(kg > 0 && saldoGrano[titular][grano] >= kg, "saldo de grano");
         uint64 px = _precio(grano);
@@ -546,11 +583,12 @@ contract Trueque {
     // Proposals: what the agent may not do alone
     // ========================================================================
 
-    /// Stores a call for the supplier to approve. Only credit, cession and swap.
+    /// Stores a call for the supplier to approve. Only credit, price lock, cession and swap.
     function proponer(bytes calldata llamada) external soloAgente returns (uint256 id) {
         bytes4 s = bytes4(llamada[:4]);
         require(
-            s == this.abrirPromesa.selector || s == this.cederPromesa.selector || s == this.canjear.selector,
+            s == this.abrirPromesa.selector || s == this.cederPromesa.selector || s == this.canjear.selector
+                || s == this.fijarPrecio.selector,
             "no proponible"
         );
         id = propuestas.length;
@@ -669,11 +707,17 @@ contract Trueque {
     // Internals
     // ========================================================================
 
-    /// The supplier, or a call it approved, has no cap. The agent has one.
-    function _autorizar(uint64 kg) private view {
+    /// The supplier, or a call it approved, has no cap. The agent has one,
+    /// for each `clave`: what it uses comes back evenly over a day.
+    function _autorizar(uint64 kg, bytes32 clave) private {
         if (msg.sender == proveedor || msg.sender == address(this)) return;
         require(msg.sender == agente, "sin permiso");
-        require(kg <= topeAgenteKg, "supera el tope: proponer");
+        Uso storage u = usoAgente[clave];
+        uint256 vuelve = (uint256(topeAgenteKg) * (block.timestamp - u.inicio)) / 1 days;
+        u.kg = u.kg > vuelve ? uint64(u.kg - vuelve) : 0;
+        u.inicio = uint64(block.timestamp);
+        require(uint256(u.kg) + kg <= topeAgenteKg, "supera el tope: proponer");
+        u.kg += kg;
     }
 
     function _token(uint8 tipo) private view returns (address) {
@@ -738,11 +782,23 @@ contract Trueque {
         Cliente storage c = clientes[p.cliente];
         if (p.arrastres == 0) {
             if (c.cumplidas < type(uint8).max) c.cumplidas++;
-        } else if (c.bloqueado) {
+        } else if (c.bloqueado && !_debeOtra(p.cliente, id)) {
             c.bloqueado = false;
             emit ClienteBloqueado(p.cliente, false);
         }
         emit PromesaSaldada(id);
+    }
+
+    /// True while the client has another debt in default, rolled or past due.
+    function _debeOtra(bytes32 cliente, uint256 salvo) private view returns (bool) {
+        uint256[] storage ids = promesasCliente[cliente];
+        for (uint256 i = 0; i < ids.length; i++) {
+            if (ids[i] == salvo) continue;
+            Promesa storage q = promesas[ids[i]];
+            if (q.estado == Estado.Incumplida) return true;
+            if (q.estado == Estado.Vigente && (q.arrastres > 0 || q.vence < block.timestamp)) return true;
+        }
+        return false;
     }
 
     /// Returns to each buyer the dollars reserved for grain that never came.

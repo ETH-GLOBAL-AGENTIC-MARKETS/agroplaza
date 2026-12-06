@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
-import { CompradorView } from "@/components/views/comprador-view";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Buyer" };
-
-export default function CompradorPage() {
-  return <CompradorView />;
+/** The panel is one screen for the supplier now. */
+export default function Page() {
+  redirect("/hoy");
 }

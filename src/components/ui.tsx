@@ -56,6 +56,7 @@ const badgeTones = {
   ok: "bg-ok/12 text-ok",
   warn: "bg-accent/15 text-warn",
   dark: "bg-ink text-canvas",
+  danger: "bg-danger/15 text-danger",
 } as const;
 
 export function Badge({

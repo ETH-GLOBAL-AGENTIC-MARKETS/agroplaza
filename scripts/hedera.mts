@@ -7,6 +7,8 @@
  *   npx tsx scripts/hedera.mts tema        create the HCS topic for agent decisions
  *   npx tsx scripts/hedera.mts escenario   run the whole cycle and check every balance
  *   npx tsx scripts/hedera.mts estado      print the book as the app reads it
+ *   npx tsx scripts/hedera.mts sembrar [s] load the supplier's opening book on a fresh contract;
+ *                                          one credit falls due in `s` seconds (default 600)
  *
  * Reads keys from .env.local and never prints them. Public identifiers go to
  * src/lib/chain/deployment.json.
@@ -254,8 +256,10 @@ async function escenario() {
 
   console.log("— preparación");
   await enviar(agente, "publicarPrecio", [SOYA, usd(300)]);
-  await enviar(agente, "fijarCliente", [a, 60_000, 2]);
-  await enviar(agente, "fijarCliente", [b, 200_000, 0]);
+  await enviar(proveedor, "fijarCliente", [a, 0]);
+  await enviar(proveedor, "fijarCliente", [b, 0]);
+  await enviar(agente, "fijarCliente", [a, 60_000]);
+  await enviar(agente, "fijarCliente", [b, 200_000]);
   await enviar(proveedor, "fondearPrueba", [dirComprador, usd(50_000)]);
   const fondo0: bigint = await proveedor.saldoUsd(dirComprador);
   const caja0: bigint = await proveedor.saldoUsd(dirProveedor);
@@ -310,9 +314,14 @@ async function escenario() {
   igual("caja del proveedor sube", (await proveedor.saldoUsd(dirProveedor)) - caja0, cotiza);
   igual("tenedor es el comprador", ((await proveedor.verPromesa(p3))[0].tenedor as string) === dirComprador, true);
   await rechaza("ceder una promesa con precio fijado", () => agente.cederPromesa.staticCall(p1));
+  // The cap counts what the agent did for a client over a day: 3,7 t + 47 t passes 50 t.
+  await rechaza("partir un crédito para evitar el tope", () =>
+    agente.abrirPromesa.staticCall(b, SOYA, usd(12_700), lejos(), cond),
+  );
+  await rechaza("el agente sube el precio 33% de golpe", () => agente.publicarPrecio.staticCall(SOYA, usd(400)));
 
   console.log("— pago parcial: promesa que vence en segundos, entrega de 85%");
-  await enviar(agente, "fijarCliente", [a, 200_000, 2]);
+  await enviar(agente, "fijarCliente", [a, 200_000]);
   const vence = ahora() + 45;
   await enviar(agente, "abrirPromesa", [a, SOYA, usd(1000), vence, cond]);
   const p4 = n0 + 3n;
@@ -376,7 +385,71 @@ async function estado() {
   console.log(JSON.stringify(await leerEstado(), null, 2));
 }
 
-const comandos: Record<string, () => Promise<void>> = { compilar, cuentas, desplegar, tema, escenario, estado };
+/**
+ * The supplier's book before the agent starts: clients, open credits, a
+ * funded buyers' fund and one short credit, partly delivered, about to fall
+ * due. Run once on a fresh contract. Amounts are invented.
+ */
+async function sembrar() {
+  const { hashCliente } = await import("../src/lib/clientes");
+  const { mercadoInicial, resumen } = await import("../src/lib/precios");
+  const abi = leerJson<ethers.InterfaceAbi>(ABI);
+  const d = leerJson<Despliegue>(DESPLIEGUE);
+  const como = (variable: string) => new ethers.Contract(d.trueque, abi, cartera(variable));
+  const proveedor = como("HEDERA_PRIVATE_KEY");
+  const agente = como("AGENT_PRIVATE_KEY");
+  const silo = como("SILO_PRIVATE_KEY");
+  if ((await proveedor.totalPromesas()) > 0n) throw new Error("El contrato ya tiene créditos: despliega uno nuevo.");
+
+  const usd = (n: number) => BigInt(Math.round(n * 1e6));
+  const dias = (n: number) => Math.floor(Date.now() / 1000) + Math.round(n * 86400);
+  const cond = { margenBps: 1100, recargoTempranoBps: 500, diasTemprano: 21, recargoTardioBps: 800, umbralBps: 8000 };
+
+  for (const p of resumen(mercadoInicial)) {
+    await enviar(agente, "publicarPrecio", [GRANOS[p.grano], usd(p.precio)]);
+    console.log(`precio ${p.grano}: ${p.precio}`);
+  }
+  await enviar(proveedor, "fondearPrueba", [d.cuentas.comprador.evm, usd(90_000)]);
+
+  // [client, capacity in tonnes, campaigns settled]
+  const fichas: [string, number, number][] = [
+    ["c-101", 150, 4],
+    ["c-102", 320, 3],
+    ["c-103", 80, 1],
+    ["c-104", 600, 5],
+    ["c-106", 120, 2],
+    // In the book with no capacity yet: the agent sets it when they ask.
+    ["c-105", 0, 0],
+    ["c-107", 0, 2],
+    ["c-108", 0, 1],
+  ];
+  for (const [id, toneladas, cumplidas] of fichas) {
+    await enviar(proveedor, "fijarCliente", [hashCliente(id), BigInt(toneladas * 1000)]);
+    await enviar(proveedor, "fijarHistorial", [hashCliente(id), cumplidas]);
+  }
+
+  const corto = Number(process.argv[3] ?? 600);
+  // [client, grain, amount in dollars, days to the due date]
+  const creditos: [string, keyof typeof GRANOS, number, number][] = [
+    ["c-102", "soya", 16_000, 75],
+    ["c-106", "trigo", 7_000, 45],
+    ["c-101", "soya", 9_000, 30],
+    ["c-103", "maiz", 2_500, corto / 86400],
+  ];
+  for (const [id, grano, monto, plazo] of creditos) {
+    await enviar(proveedor, "abrirPromesa", [hashCliente(id), GRANOS[grano], usd(monto), dias(plazo), cond]);
+    console.log(`crédito ${id}: US$ ${monto}, ${grano}`);
+  }
+
+  // The short credit gets 85% of its grain before the due date.
+  const ultimo = creditos.length - 1;
+  const debido: bigint = await proveedor.pendienteDe(ultimo);
+  const entrega = (debido * 85n) / 100n;
+  await enviar(silo, "registrarEntrega", [hashCliente("c-103"), GRANOS.maiz, entrega]);
+  console.log(`entrega de c-103: ${Number(entrega) / 1000} t de ${Number(debido) / 1000} t; vence en ${corto} s`);
+}
+
+const comandos: Record<string, () => Promise<void>> = { compilar, cuentas, desplegar, tema, escenario, estado, sembrar };
 const comando = comandos[process.argv[2] ?? ""];
 if (!comando) {
   console.log(`Uso: npx tsx scripts/hedera.mts <${Object.keys(comandos).join("|")}>`);

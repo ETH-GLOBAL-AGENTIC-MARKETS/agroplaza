@@ -60,3 +60,31 @@ Units on the network: kilograms, micro-dollars, basis points. Use the helpers in
 ## Report format
 
 End with: what you built, the files you touched, the output of each check, and anything you could not finish or had to assume.
+
+## Since the first round
+
+- The contract was redeployed after review: `deployment.json` has new addresses and the ABI changed. `fijarCliente(cliente, capacidadKg)` no longer takes the settled-campaigns count (the contract keeps it; `fijarHistorial` is supplier only). The agent's cap is now cumulative over a day per client (credit), per grain (swap) and overall (cession, price lock), so splitting does not avoid it. `fijarPrecio` is under the cap and can be proposed. The agent cannot move a reference price more than 10% in one publication. A promise past due cannot be ceded or price-locked. The supplier's manual block is separate from the automatic one.
+- `src/lib/exposicion.ts` is the single definition of capital out, capital left and concentration (`calcularLibro`, `exposicionUsd`). It counts proposals waiting for a signature as used. The agent's rules and the screens both use it.
+- `Decision` gained the type `capacidad`, the result `bloqueada` and the flag `sinRegistro`.
+- The contract holds the supplier's opening book (`scripts/hedera.mts sembrar`): five open credits, one of them short, 85% delivered and falling due.
+
+## Who may command the agent
+
+`POST` routes accept one of: `AGROPLAZA_DEMO === "1"` (local only, never set on a deployment), `Authorization: Bearer ${AGENT_API_SECRET}` (scheduled jobs), or a session cookie obtained by signing with the supplier's wallet:
+
+| Route | Does |
+|---|---|
+| `GET /api/sesion` | `{ activa: boolean, mensaje: string }` — `mensaje` is the text to sign; it carries an expiry (5 minutes) and a code only the server can produce |
+| `POST /api/sesion` `{ mensaje, firma }` | Checks the code and expiry and that `verifyMessage(mensaje, firma)` is the supplier's address in `deployment.json`. Sets an httpOnly, SameSite=Lax cookie valid 12 hours. `{ activa: true }` |
+| `DELETE /api/sesion` | Clears the cookie |
+
+Stateless: codes and cookies are HMACs with `SESSION_SECRET`. Without that variable sessions are off (503). With cookie auth a `POST` must also carry an `Origin` that matches the host. One agent run at a time across the whole process: a second request gets 429 `{ error: "El agente está ocupado. Intenta en un momento." }`.
+
+## After the second review
+
+- Only the supplier adds a client to the contract (`fijarCliente` on an unknown client reverts for the agent with "cliente desconocido"); the agent sets the capacity of clients already there. `sembrar` registers the whole directory.
+- The agent's cap refills evenly over a day instead of resetting. The 10% price bound is measured from the price at the start of the day. `publicarPrecio` is open to the supplier too, unbounded.
+- A rolled balance cannot be ceded. A client stays blocked while any other debt of theirs is in default, rolled or past due.
+- `abrirPromesa` checks capacity before the cap.
+- `/api/demo/entrega` also needs demo mode or `AGROPLAZA_SILO_DEMO=1`.
+- An undecodable proposal has `funcion: "desconocida"` and cannot be approved from the panel.

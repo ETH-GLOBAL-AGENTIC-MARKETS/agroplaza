@@ -72,8 +72,13 @@ function condiciones(c: {
 }
 
 function propuesta(id: number, llamada: string, estado: bigint, creada: bigint): PropuestaChain {
-  const tx = interfaz.parseTransaction({ data: llamada });
-  const funcion = (tx?.name ?? "abrirPromesa") as PropuestaChain["funcion"];
+  let tx: ReturnType<typeof interfaz.parseTransaction> = null;
+  try {
+    tx = interfaz.parseTransaction({ data: llamada });
+  } catch {
+    // A proposal that cannot be decoded is shown without detail rather than breaking the read.
+  }
+  const funcion = (tx?.name ?? "desconocida") as PropuestaChain["funcion"];
   const a = tx?.args;
   let detalle: PropuestaChain["detalle"] = {};
   if (a && funcion === "abrirPromesa") {
@@ -89,6 +94,8 @@ function propuesta(id: number, llamada: string, estado: bigint, creada: bigint):
     detalle = { promesa: Number(a[0]) };
   } else if (a && funcion === "canjear") {
     detalle = { grano: GRANO_DE_ID[Number(a[1])], toneladas: deKg(a[2]) };
+  } else if (a && funcion === "fijarPrecio") {
+    detalle = { promesa: Number(a[0]), toneladas: deKg(a[1]) };
   }
   return { id, estado: ESTADOS_PROPUESTA[Number(estado)], fecha: fecha(creada), funcion, detalle };
 }
@@ -168,7 +175,7 @@ export async function leerEstado(): Promise<EstadoChain> {
   const clientes: ClienteChain[] = ids.map((hash: string, i: number) => ({
     hash,
     cliente: clienteDeHash(hash)?.id ?? null,
-    bloqueado: datos[i].bloqueado,
+    bloqueado: datos[i].bloqueado || datos[i].bloqueoManual,
     cumplidas: Number(datos[i].cumplidas),
     capacidadToneladas: deKg(datos[i].capacidadKg),
     abiertoToneladas: deKg(abierto[i]),

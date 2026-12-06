@@ -47,24 +47,45 @@ export function useT() {
 function buildFormatters(locale: string) {
   const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+  const tonelada = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
   const dia = new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
     timeZone: "UTC",
   });
+  // Date and time of a moment, both in the reader's own zone.
+  const momento = new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
   const mes = new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" });
   return {
     num: (value: number) => num.format(value),
     usd: (value: number) => `US$ ${whole.format(value)}`,
     ton: (value: number) => `${num.format(value)} t`,
+    /** Grain in the panel: one decimal, "9.0 t"; kilograms below 0.1 t. */
+    peso: (value: number) =>
+      value > 0 && value < 0.1
+        ? `${whole.format(Math.round(value * 1000))} kg`
+        : `${tonelada.format(value)} t`,
     /** A ratio as a signed percentage: 0.031 becomes "+3.1%". */
     pct: (ratio: number) =>
       `${ratio >= 0 ? "+" : "−"}${num.format(Math.abs(Math.round(ratio * 1000) / 10))}%`,
+    /** A ratio as a plain percentage: 0.3 becomes "30%". */
+    porc: (ratio: number) => `${num.format(Math.round(ratio * 1000) / 10)}%`,
     /** A day, from an ISO date. */
-    fecha: (iso: string) => dia.format(new Date(`${iso}T00:00:00Z`)),
+    fecha: (iso: string) => dia.format(new Date(`${iso.slice(0, 10)}T00:00:00Z`)),
+    /** A day and the time, from an ISO date-time, in the reader's time zone. */
+    fechaHora: (iso: string) => momento.format(new Date(iso)),
     /** A short month name, from an ISO date. */
-    mes: (iso: string) => mes.format(new Date(`${iso}T00:00:00Z`)),
+    mes: (iso: string) => mes.format(new Date(`${iso.slice(0, 10)}T00:00:00Z`)),
   };
 }
 
