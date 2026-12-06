@@ -359,7 +359,10 @@ export function PriceChart({ className }: { className?: string }) {
       </div>
 
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-        <div className="max-w-2xl text-xs leading-relaxed text-ink-soft">
+        <details className="max-w-2xl text-xs leading-relaxed text-ink-soft">
+          <summary className="cursor-pointer select-none py-1.5 underline-offset-4 hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-accent">
+            {t.market.comoSeCalcula}
+          </summary>
           <p>
             {t.market.unidad}. {t.market.fuente}{" "}
             {conFlete ? t.market.flete(flete[grano]) : t.market.sinFlete}
@@ -388,7 +391,7 @@ export function PriceChart({ className }: { className?: string }) {
               </>
             ) : null}
           </p>
-        </div>
+        </details>
         <button
           type="button"
           onClick={() => setTabla((v) => !v)}

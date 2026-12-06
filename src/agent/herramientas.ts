@@ -46,7 +46,9 @@ export const CON_TRANSACCION: string[] = [
 const grano = z.enum(["soya", "maiz", "trigo"]);
 const motivo = z
   .string()
-  .describe("Por qué, en español claro, máximo 280 caracteres, con las cifras que pesaron. Sin nombres de clientes: usa su id (c-101).");
+  .describe(
+    "Por qué, para el dueño del negocio: una o dos frases llanas en español (máximo 220 caracteres), luego ' || ', luego lo mismo en inglés (máximo 220 caracteres). Sin nombres de clientes: usa su id (c-101).",
+  );
 const datos = z
   .record(z.string(), z.number())
   .optional()
@@ -105,10 +107,13 @@ function decision(
   texto: string,
   ...cifras: (Record<string, number> | undefined)[]
 ): Decision {
+  // The agent writes its reason in Spanish and in English, split by "||".
+  const [es, en] = texto.split("||").map((parte) => sinNombres(parte.trim()));
   return {
     v: 1,
     ...base,
-    motivo: sinNombres(texto).slice(0, 280),
+    motivo: es.slice(0, 280),
+    ...(en ? { motivoEn: en.slice(0, 280) } : {}),
     datos: limpiarDatos(...cifras),
     fecha: new Date().toISOString(),
   };

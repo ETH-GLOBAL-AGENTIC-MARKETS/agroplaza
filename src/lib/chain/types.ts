@@ -156,6 +156,8 @@ export interface Decision {
   condiciones?: Condiciones;
   /** Why, in one or two plain sentences. Spanish. */
   motivo: string;
+  /** The same reason in English, when the agent gave one. */
+  motivoEn?: string;
   /** Numbers the decision was made on. */
   datos?: Record<string, number>;
   /** EVM transaction hash of the action, if one was sent. */

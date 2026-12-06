@@ -70,17 +70,20 @@ export function Hero() {
           <p className="text-lg text-ink/80 md:max-w-md">
             {t.hero.body}
           </p>
-          <div className="flex flex-wrap items-center gap-5">
-            <LinkButton href="/hoy" variant="primary" className="px-6">
-              {t.hero.cta}
-              <ArrowRight className="size-4" aria-hidden />
-            </LinkButton>
-            <a
-              href="#como-funciona"
-              className="inline-flex min-h-11 items-center text-sm text-ink/70 underline-offset-4 hover:text-ink hover:underline"
-            >
-              {t.hero.how}
-            </a>
+          <div>
+            <div className="flex flex-wrap items-center gap-5">
+              <LinkButton href="/hoy" variant="primary" className="px-6">
+                {t.hero.cta}
+                <ArrowRight className="size-4" aria-hidden />
+              </LinkButton>
+              <a
+                href="#como-funciona"
+                className="inline-flex min-h-11 items-center text-sm text-ink/70 underline-offset-4 hover:text-ink hover:underline"
+              >
+                {t.hero.how}
+              </a>
+            </div>
+            <p className="mt-3 max-w-sm text-xs text-ink/85 [text-shadow:0_1px_8px_rgba(0,0,0,0.9)]">{t.hero.nota}</p>
           </div>
         </div>
       </motion.div>

@@ -139,13 +139,15 @@ const bytes = (texto: string) => Buffer.byteLength(texto, "utf8");
 /** Trims a decision until its JSON fits the 1,000 bytes the record allows. */
 export function ajustar(decision: Decision): string {
   const d: Decision = { ...decision, motivo: decision.motivo.slice(0, 280) };
+  if (d.motivoEn) d.motivoEn = d.motivoEn.slice(0, 280);
   let texto = JSON.stringify(d);
   if (bytes(texto) > TOPE_BYTES && d.datos) {
     delete d.datos;
     texto = JSON.stringify(d);
   }
-  while (bytes(texto) > TOPE_BYTES && d.motivo.length > 40) {
-    d.motivo = d.motivo.slice(0, d.motivo.length - 20).trimEnd() + "…";
+  while (bytes(texto) > TOPE_BYTES && (d.motivo.length > 40 || (d.motivoEn?.length ?? 0) > 40)) {
+    if (d.motivo.length > 40) d.motivo = d.motivo.slice(0, d.motivo.length - 20).trimEnd() + "…";
+    if (d.motivoEn && d.motivoEn.length > 40) d.motivoEn = d.motivoEn.slice(0, d.motivoEn.length - 20).trimEnd() + "…";
     texto = JSON.stringify(d);
   }
   return texto;

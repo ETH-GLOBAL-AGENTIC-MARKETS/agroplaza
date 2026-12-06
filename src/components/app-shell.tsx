@@ -3,7 +3,7 @@
 import { Banknote, Bot, BookOpen, CalendarCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { paginas } from "@/lib/config";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -25,6 +25,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { t } = useT();
   const { modo } = useMesa();
+
+  // Page metadata cannot follow the language chosen in the browser, so the tab title does.
+  useEffect(() => {
+    const pagina = paginas.find((p) => p.rutas.some((r) => pathname.startsWith(r)));
+    const titulo = pathname.startsWith("/evaluar")
+      ? t.evaluar.titulo
+      : pathname.startsWith("/silo")
+        ? t.silo.titulo
+        : pagina
+          ? t.paginas[pagina.key].label
+          : null;
+    if (titulo) document.title = `${titulo} · AgroPlaza`;
+  }, [pathname, t]);
 
   return (
     <div className="flex min-h-svh flex-col">

@@ -62,7 +62,7 @@ export function DecisionCard({
   /** Offer the terms and numbers on request. */
   completa?: boolean;
 }) {
-  const { t, fmt } = useT();
+  const { t, fmt, lang } = useT();
   const d = t.decision;
   const [largo, setLargo] = useState(false);
   const [detalle, setDetalle] = useState(false);
@@ -119,7 +119,7 @@ export function DecisionCard({
   if (plazo) hechos.push([d.hechos.plazo, d.dias(Math.round(plazo))]);
   const principales = hechos.slice(0, 4);
 
-  const motivo = conNombres(decision.motivo);
+  const motivo = conNombres(lang === "en" && decision.motivoEn ? decision.motivoEn : decision.motivo);
   const largoTexto = motivo.length > 230;
   const datos = Object.entries(decision.datos ?? {}).filter(([, v]) => typeof v === "number");
   const hayDetalle = completa && (decision.condiciones || datos.length > 0);

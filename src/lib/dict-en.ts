@@ -19,16 +19,124 @@ export const en = {
     line1: "Sell on credit.",
     line2: "Collect in grain.",
     body: "An agent decides who gets credit, on what terms, and when to turn credits into cash. It works inside limits written in a contract, you sign what is large, and every decision is on a public record.",
-    cta: "Open the desk",
+    cta: "Try with my wallet",
+    nota: "Runs on Hedera testnet: connect a wallet and get your own desk in about a minute, no real money.",
     how: "How it works",
     agent: "Meet the agent",
   },
 
   home: {
     howLabel: "How it works",
-    howTitle: "Five steps, one credit.",
-    marketLabel: "The market",
-    marketTitle: "Real prices, every day.",
+    howTitle: "The life of one credit.",
+    problema: {
+      label: "The problem",
+      title: "Selling on credit until harvest is managed by eye.",
+      intro:
+        "In rural Bolivia, a supplier of farm inputs and parts sells today and is paid at harvest, in grain or cash.",
+      cards: [
+        {
+          titulo: "Who gets credit is decided from memory",
+          texto: "Who gets credit and how much lives in someone's head and a notebook.",
+        },
+        {
+          titulo: "Terms are the same for everyone",
+          texto: "Working out terms by hand for each client is not feasible, so everyone gets the same ones.",
+        },
+        {
+          titulo: "Money is tied up until harvest",
+          texto: "Nobody outside can verify the book, so it cannot be turned into cash earlier.",
+        },
+      ],
+    },
+    hace: {
+      label: "What AgroPlaza does",
+      title: "An agent that runs the supplier's credit desk.",
+      intro: "It decides inside limits written in a contract. Four decisions, with an example of each:",
+      ejemplo: "Example",
+      cards: [
+        {
+          titulo: "Who gets credit, and how much",
+          texto: "Asked for US$ 25,000; the per-client limit is 18,000: cut down and sent to your signature.",
+        },
+        {
+          titulo: "On what terms",
+          texto: "A 7% margin for a client with five campaigns settled; 11% for a new one.",
+        },
+        {
+          titulo: "What happens when a client pays part",
+          texto: "Delivered 85%: the shortfall rolls to the next campaign with a 5% surcharge.",
+        },
+        {
+          titulo: "When to turn credit into cash",
+          texto: "Sell a credit to the buyers' fund at a 2.5% discount, or wait because the price is low.",
+        },
+      ],
+    },
+    confianza: {
+      label: "Why it can be trusted",
+      title: "The agent cannot pass its limits, and everything is in the open.",
+      puntos: [
+        {
+          titulo: "The limits are in the contract",
+          texto:
+            "A cap per operation that refills daily, bounded price moves, ranges for margin and surcharge. Anything above them waits for your wallet's signature.",
+          enlace: "See the registry contract",
+        },
+        {
+          titulo: "Every decision goes on a public record",
+          texto:
+            "Every decision, and every time a limit stops it, is written with its reason to a record nobody can edit (HCS).",
+          enlace: "See the sample desk's record",
+        },
+        {
+          titulo: "Your key never touches the server",
+          texto: "Each supplier owns their own contract, from their own wallet.",
+          enlace: "See the sample desk's contract",
+        },
+      ],
+    },
+    probar: {
+      label: "Try it",
+      title: "Try it in one minute.",
+      pasos: [
+        {
+          titulo: "Connect a wallet",
+          texto: "MetaMask; Hedera testnet is added automatically.",
+        },
+        {
+          titulo: "Your desk is created",
+          texto: "A contract of your own, with sample clients and credits and a little test HBAR for gas.",
+        },
+        {
+          titulo: "Follow the six guided steps",
+          texto:
+            "Ask for a credit, sign the large one, register a delivery, let the agent settle a due date and sell a credit.",
+        },
+      ],
+      cta: "Try with my wallet",
+    },
+    real: {
+      label: "What is real and what is simulated",
+      title: "What is real and what is simulated.",
+      realT: "Real",
+      simT: "Simulated",
+      real: [
+        "Contracts and tokens on Hedera testnet.",
+        "The agent's decisions and their record.",
+        "Grain prices: Chicago futures less freight.",
+        "Your wallet's signatures.",
+      ],
+      simulado: [
+        "The clients and the supplier's numbers.",
+        "The debt registry's answer.",
+        "The silo's delivery certificate.",
+        "The buyers' fund and its test dollars.",
+      ],
+    },
+    mercadoTexto:
+      "The agent uses these prices to set a reference price, which turns dollars into grain owed, and to decide when to sell.",
+    mercadoLabel: "The market",
+    mercadoTitle: "The prices the agent reads.",
     techLabel: "Under the hood",
     techTitle: "What's inside.",
     techCta: "Read the docs",
@@ -38,7 +146,7 @@ export const en = {
       { titulo: "Deployment", dato: "Contract, tokens and record" },
       { titulo: "Scope", dato: "What's real and what's next" },
     ],
-    actorsLabel: "One panel, four screens",
+    actorsLabel: "Inside the app",
     footerNote: "Hackathon · Hedera testnet · sample clients, real prices",
     repo: "Repository",
     docsCta: "Technical docs",
@@ -75,6 +183,7 @@ export const en = {
     chicago: "Chicago (CBOT)",
     local: "AgroPlaza estimate · Santa Cruz, Bolivia",
     lock: "Agent locks a tranche",
+    comoSeCalcula: "How it is calculated",
     cultivo: "Grain",
     unidad: "US$ per tonne",
     vivo: "Live",

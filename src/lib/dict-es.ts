@@ -21,16 +21,124 @@ export const es: Dict = {
     line1: "Vende a crédito.",
     line2: "Cobra en grano.",
     body: "Un agente decide a quién dar crédito, en qué condiciones y cuándo convertir los créditos en efectivo. Trabaja dentro de límites escritos en un contrato, tú firmas lo grande y cada decisión queda en un registro público.",
-    cta: "Abrir la mesa",
+    cta: "Probar con mi wallet",
+    nota: "Funciona en la red de pruebas de Hedera: conecta una wallet y tendrás tu propia mesa en cerca de un minuto, sin dinero real.",
     how: "Cómo funciona",
     agent: "Ver al agente",
   },
 
   home: {
     howLabel: "Cómo funciona",
-    howTitle: "Cinco pasos, un crédito.",
-    marketLabel: "El mercado",
-    marketTitle: "Precios reales, todos los días.",
+    howTitle: "La vida de un crédito.",
+    problema: {
+      label: "El problema",
+      title: "Vender a crédito hasta la cosecha se maneja a ojo.",
+      intro:
+        "En el campo boliviano, el proveedor de insumos y repuestos vende hoy y cobra en la cosecha, en grano o en efectivo.",
+      cards: [
+        {
+          titulo: "A quién se da crédito se decide de memoria",
+          texto: "Quién recibe crédito y cuánto vive en la cabeza de alguien y en un cuaderno.",
+        },
+        {
+          titulo: "Las condiciones son iguales para todos",
+          texto: "Calcular condiciones a mano para cada cliente no es viable, así que se aplican las mismas a todos.",
+        },
+        {
+          titulo: "El dinero queda atado hasta la cosecha",
+          texto: "Nadie de afuera puede verificar la cartera, así que no se puede convertir en efectivo antes.",
+        },
+      ],
+    },
+    hace: {
+      label: "Lo que hace AgroPlaza",
+      title: "Un agente que lleva la mesa de crédito del proveedor.",
+      intro: "Decide dentro de límites escritos en un contrato. Cuatro decisiones, con un ejemplo de cada una:",
+      ejemplo: "Ejemplo",
+      cards: [
+        {
+          titulo: "A quién dar crédito y cuánto",
+          texto: "Pidió US$ 25.000; el límite por cliente es 18.000: recortado y enviado a tu firma.",
+        },
+        {
+          titulo: "En qué condiciones",
+          texto: "Margen de 7% para un cliente con cinco campañas cumplidas; 11% para uno nuevo.",
+        },
+        {
+          titulo: "Qué pasa si el cliente paga una parte",
+          texto: "Entregó 85%: el faltante pasa a la campaña siguiente con 5% de recargo.",
+        },
+        {
+          titulo: "Cuándo convertir crédito en efectivo",
+          texto: "Vender un crédito al fondo de compradores con 2,5% de descuento, o esperar porque el precio está bajo.",
+        },
+      ],
+    },
+    confianza: {
+      label: "Por qué se puede confiar",
+      title: "El agente no puede pasar sus límites, y todo queda a la vista.",
+      puntos: [
+        {
+          titulo: "Los límites están en el contrato",
+          texto:
+            "Tope por operación con renovación diaria, variación de precio acotada, rangos de margen y recargo. Lo que los pasa espera la firma de tu wallet.",
+          enlace: "Ver el contrato registro",
+        },
+        {
+          titulo: "Cada decisión queda en un registro público",
+          texto:
+            "Cada decisión, y cada vez que un límite la detiene, se escribe con su motivo en un registro que nadie puede editar (HCS).",
+          enlace: "Ver el registro de la mesa de ejemplo",
+        },
+        {
+          titulo: "Tu clave nunca pasa por el servidor",
+          texto: "Cada proveedor es dueño de su propio contrato, desde su propia wallet.",
+          enlace: "Ver el contrato de la mesa de ejemplo",
+        },
+      ],
+    },
+    probar: {
+      label: "Pruébalo",
+      title: "Pruébalo en un minuto.",
+      pasos: [
+        {
+          titulo: "Conecta una wallet",
+          texto: "MetaMask; la red de pruebas de Hedera se agrega sola.",
+        },
+        {
+          titulo: "Se crea tu mesa",
+          texto: "Un contrato tuyo, con clientes y créditos de ejemplo y un poco de HBAR de prueba para el gas.",
+        },
+        {
+          titulo: "Sigue los seis pasos guiados",
+          texto:
+            "Pide un crédito, firma el grande, registra una entrega, deja que el agente resuelva un vencimiento y vende un crédito.",
+        },
+      ],
+      cta: "Probar con mi wallet",
+    },
+    real: {
+      label: "Qué es real y qué es simulado",
+      title: "Qué es real y qué es simulado.",
+      realT: "Real",
+      simT: "Simulado",
+      real: [
+        "Los contratos y tokens en la red de pruebas de Hedera.",
+        "Las decisiones del agente y su registro.",
+        "Los precios del grano: futuros de Chicago menos flete.",
+        "Las firmas de tu wallet.",
+      ],
+      simulado: [
+        "Los clientes y las cifras del proveedor.",
+        "La respuesta del registro de deudas.",
+        "El certificado de entrega del silo.",
+        "El fondo de compradores y sus dólares de prueba.",
+      ],
+    },
+    mercadoTexto:
+      "El agente usa estos precios para fijar un precio de referencia, que convierte dólares en grano adeudado, y para decidir cuándo vender.",
+    mercadoLabel: "El mercado",
+    mercadoTitle: "Los precios que lee el agente.",
     techLabel: "Lo técnico",
     techTitle: "Qué hay adentro.",
     techCta: "Ver la documentación",
@@ -40,7 +148,7 @@ export const es: Dict = {
       { titulo: "Despliegue", dato: "Contrato, tokens y registro" },
       { titulo: "Alcance", dato: "Qué es real y qué sigue" },
     ],
-    actorsLabel: "Un panel, cuatro pantallas",
+    actorsLabel: "Dentro de la aplicación",
     footerNote: "Hackathon · red de pruebas de Hedera · clientes de ejemplo, precios reales",
     repo: "Repositorio",
     docsCta: "Documentación técnica",
@@ -77,6 +185,7 @@ export const es: Dict = {
     chicago: "Chicago (CBOT)",
     local: "Estimado AgroPlaza · Santa Cruz, Bolivia",
     lock: "El agente fija un tramo",
+    comoSeCalcula: "Cómo se calcula",
     cultivo: "Grano",
     unidad: "US$ por tonelada",
     vivo: "En vivo",
