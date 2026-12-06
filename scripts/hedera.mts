@@ -362,6 +362,29 @@ async function escenario() {
   igual("el proveedor recibió dólares", tiene(d.tokens.dolar.id) >= usd(1000), true);
 
   console.log(fallos === 0 ? "\nTodo pasó." : `\n${fallos} comprobaciones fallaron.`);
+  console.log("— pago en efectivo");
+  {
+    const e = ethers.id(`escenario-e-${sufijo}`);
+    await enviar(proveedor, "fijarCliente", [e, 50_000]);
+    await enviar(proveedor, "abrirPromesa", [e, SOYA, usd(3000), lejos(), cond]);
+    const pe = (await proveedor.totalPromesas()) - 1n;
+    const debe: bigint = await proveedor.pendienteDe(pe);
+    igual("crédito para pagar en efectivo (kg)", debe, 11_100n);
+    const supply0 = await proveedor.saldoGrano(dirProveedor, SOYA);
+    await rechaza("pago en efectivo anotado por el agente", () => agente.registrarPago.staticCall(pe, usd(300)));
+    await enviar(proveedor, "registrarPago", [pe, usd(900)]);
+    igual("US$ 900 en efectivo cuentan 3.000 kg", await proveedor.pendienteDe(pe), 8_100n);
+    igual("el efectivo no crea grano", await proveedor.saldoGrano(dirProveedor, SOYA), supply0);
+    const [kgEf, usdEf] = await proveedor.verPagos();
+    igual("efectivo registrado (kg)", kgEf[Number(pe)], 3_000n);
+    igual("efectivo registrado (usd)", usdEf[Number(pe)], usd(900));
+    await enviar(proveedor, "registrarPago", [pe, usd(9000)]);
+    igual("pagar de más salda y no pasa de lo debido", (await proveedor.verPromesa(pe))[0].estado, 1n);
+    igual("efectivo total registrado (usd)", (await proveedor.verPagos())[1][Number(pe)], usd(3330));
+    await rechaza("pago sobre un crédito ya saldado", () => proveedor.registrarPago.staticCall(pe, usd(10)));
+    await rechaza("pago sobre un crédito cedido", () => proveedor.registrarPago.staticCall(p3, usd(10)));
+  }
+
   if (fallos) process.exit(1);
 }
 

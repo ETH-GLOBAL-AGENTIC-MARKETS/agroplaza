@@ -361,6 +361,10 @@ export const retirarUsd = (mesa: MesaFirma, usd: number) =>
 export const retirarTokens = (mesa: MesaFirma, grano: Grano, toneladas: number) =>
   llamar(mesa, "retirarTokens", [GRANO_ID[grano], aKg(toneladas)]);
 
+/** Record dollars the client paid in cash on a credit; they count as grain at today's price. */
+export const registrarPago = (mesa: MesaFirma, id: number, usd: number) =>
+  llamar(mesa, "registrarPago", [id, aMicroUsd(usd)]);
+
 /** Sell a whole credit to the buyers' fund for dollars now. Cannot be undone. */
 export const cederPromesa = (mesa: MesaFirma, id: number) => llamar(mesa, "cederPromesa", [id]);
 /** Swap grain the desk holds for dollars from the fund, at the reference price. */

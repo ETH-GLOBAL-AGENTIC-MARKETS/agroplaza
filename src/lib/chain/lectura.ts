@@ -190,6 +190,9 @@ export async function leerEstado(mesa: Mesa = MESA_MUESTRA): Promise<EstadoChain
   const granoProveedor = resto.slice(3, 6);
 
   const [lista, adeudado, pendiente] = vistaPromesas;
+  // Desks opened before cash payments existed do not have this view.
+  const pagos: [bigint[], bigint[]] | null = await c.verPagos().catch(() => null);
+  const [efectivoKg, efectivoUsd] = pagos ?? [[], []];
   const todasFijaciones = await Promise.all(
     lista.map((p: { fijadoKg: bigint }, i: number) => (p.fijadoKg > 0n ? c.verFijaciones(i) : [])),
   );
@@ -225,6 +228,8 @@ export async function leerEstado(mesa: Mesa = MESA_MUESTRA): Promise<EstadoChain
       baseToneladas: deKg(q.baseKg),
       adeudadoToneladas: deKg(adeudado[i]),
       entregadoToneladas: deKg(q.entregadoKg),
+      efectivoToneladas: deKg(efectivoKg[i] ?? 0n),
+      efectivoUsd: deMicroUsd(efectivoUsd[i] ?? 0n),
       pendienteToneladas: deKg(pendiente[i]),
       fijadoToneladas: deKg(q.fijadoKg),
       montoUsd: deMicroUsd(q.montoUsd),
@@ -259,6 +264,7 @@ export async function leerEstado(mesa: Mesa = MESA_MUESTRA): Promise<EstadoChain
     leido: new Date().toISOString(),
     contrato: { evm: mesa.trueque, id: idContrato },
     tema: mesa.tema,
+    admiteEfectivo: pagos !== null,
     tokens: despliegue.tokens as EstadoChain["tokens"],
     cuentas: { ...despliegue.cuentas, proveedor: { evm: prov, id: idProveedor } } as EstadoChain["cuentas"],
     parametros: {

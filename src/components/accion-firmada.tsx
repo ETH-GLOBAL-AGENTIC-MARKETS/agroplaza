@@ -22,6 +22,7 @@ export function AccionFirmada({
   alInvalida,
   esGrano = false,
   variante = "outline",
+  exito,
 }: {
   etiqueta: string;
   /** What will happen, in one or two sentences, shown before signing. */
@@ -35,6 +36,8 @@ export function AccionFirmada({
   /** A failure may mean the account has not accepted the grain token. */
   esGrano?: boolean;
   variante?: "outline" | "primary";
+  /** What happened and what is next, instead of the plain "Done." */
+  exito?: string;
 }) {
   const { t } = useT();
   const { puede, textoError } = useFirma();
@@ -48,7 +51,7 @@ export function AccionFirmada({
     setAviso(null);
     try {
       const tx = await firmar();
-      setAviso({ ok: true, texto: a.hecho, tx });
+      setAviso({ ok: true, texto: exito ?? a.hecho, tx });
       await alTerminar?.();
     } catch (falla) {
       const texto = textoError(falla);

@@ -66,7 +66,7 @@ async function crearTema(): Promise<bigint> {
   }
 }
 
-/** The opening book: reference prices, a buyers' fund, the directory and four open credits. */
+/** The opening book: reference prices, a buyers' fund, the directory, four open credits and some cash payments. */
 export async function sembrar(mesa: Mesa, operador: Wallet, cortoSegundos = 900, decir: (texto: string) => void = () => {}) {
   const c = contrato(operador, mesa.trueque);
   const silo = contrato(new Wallet(secreto("SILO_PRIVATE_KEY"), proveedorRpc()), mesa.trueque);
@@ -108,6 +108,14 @@ export async function sembrar(mesa: Mesa, operador: Wallet, cortoSegundos = 900,
     ...creditos.map(([id, g, monto, dias]): Llamada => [c, "abrirPromesa", [hashCliente(id), GRANO_ID[g], usd(monto), vence(dias), cond]]),
   ]);
   decir("cuatro créditos abiertos");
+
+  // Two clients have paid in cash: one part of an open credit, one a small credit in full.
+  await lote(operador, [[c, "abrirPromesa", [hashCliente("c-102"), GRANO_ID.soya, usd(2_000), vence(20), cond]]]);
+  await lote(operador, [
+    [c, "registrarPago", [2, usd(3_000)]],
+    [c, "registrarPago", [creditos.length, usd(10_000)]],
+  ]);
+  decir("pagos en efectivo: c-101 abonó US$ 3.000; c-102 saldó un crédito de US$ 2.000");
 
   // The short credit gets 85% of its grain before the due date.
   const debido: bigint = await c.pendienteDe(creditos.length - 1);

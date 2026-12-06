@@ -1,8 +1,8 @@
 {
   "red": "testnet",
   "chainId": 296,
-  "trueque": "0x08f567c13C69362E39598aCA0e6c6a4793ACf949",
-  "truequeId": "0.0.11755586",
+  "trueque": "0x3A85839a1C7C6f35FF19512e1a74EaC0d9Dd7900",
+  "truequeId": "0.0.11765517",
   "tokens": {
     "soya": {
       "evm": "0x0000000000000000000000000000000000B3601E",
@@ -39,6 +39,6 @@
       "id": "0.0.11754505"
     }
   },
-  "tema": "0.0.11755592",
+  "tema": "0.0.11765519",
   "registro": "0xE33166e6DfB6B73d438b932168d63F66510609Cb"
 }

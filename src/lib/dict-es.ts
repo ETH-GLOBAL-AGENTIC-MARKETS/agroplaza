@@ -66,7 +66,7 @@ export const es: Dict = {
         },
         {
           titulo: "Qué pasa si el cliente paga una parte",
-          texto: "Entregó 85%: el faltante pasa a la campaña siguiente con 5% de recargo.",
+          texto: "Pagó 85%, en grano o en efectivo: el faltante pasa a la campaña siguiente con 5% de recargo.",
         },
         {
           titulo: "Cuándo convertir crédito en efectivo",
@@ -168,7 +168,7 @@ export const es: Dict = {
       "Un cliente pide crédito; el agente decide y registra por qué",
       "El crédito se abre; sobre el límite del agente, firma el proveedor",
       "El agente fija precios y vende créditos si falta efectivo",
-      "El silo certifica; el grano paga el crédito",
+      "El cliente paga en grano (el silo lo certifica) o en efectivo (tú lo registras)",
       "Los tokens de grano se cambian por dólares del fondo",
     ],
     chips: {
@@ -501,6 +501,9 @@ export const es: Dict = {
     recargoTardio: (p: string) => `Pasado ese plazo, el recargo sobre lo que falta es ${p}.`,
     umbral: (p: string) =>
       `Si al vencer entrega al menos ${p} de lo debido, conserva su línea de crédito. Si no, queda bloqueado.`,
+    efectivo: "Pagado en efectivo",
+    efectivoUsd: "Pagado en efectivo (US$)",
+    efectivoToneladas: "Pagado en efectivo (t)",
     comprobante: "Comprobante",
     registro: "Registro público",
     claves: {
@@ -602,11 +605,11 @@ export const es: Dict = {
       "Un cliente pide crédito y el agente decide.",
       "Un crédito grande espera tu firma.",
       "El crédito aparece en tus Créditos.",
-      "El cliente entrega grano en el silo.",
+      "El cliente paga: en grano o en efectivo.",
       "Llega un vencimiento y el agente lo resuelve.",
       "Necesitas efectivo antes de la cosecha: vender un crédito o cambiar grano.",
     ],
-    boton: ["Pedir un crédito", "Ver las firmas", "Abrir Créditos", "Registrar una entrega", "Revisar ahora", "Abrir Caja"],
+    boton: ["Pedir un crédito", "Ver las firmas", "Abrir Créditos", "Registrar un pago", "Revisar ahora", "Abrir Caja"],
     marcas: { hecho: "Hecho", siguiente: "Sigue", pendiente: "Pendiente" },
     pista: "Prueba US$ 25.000 para Cosechas del Norte: es más de lo que el agente puede otorgar solo, así que pide tu firma.",
     vence: (peso: string, hora: string) =>
@@ -652,6 +655,17 @@ export const es: Dict = {
       contratista: (n: number) => `contratista grande, ${n === 1 ? "1 campaña cumplida" : `${n} campañas cumplidas`}`,
       cumplidor: (n: number) => (n === 1 ? "1 campaña cumplida" : `${n} campañas cumplidas`),
     },
+    pagos: {
+      titulo: "Cómo ha pagado en esta mesa",
+      sinCreditos: "Todavía no tiene créditos en esta mesa.",
+      creditos: "Créditos",
+      resumen: (saldados: number, abiertos: number, pasados: number, vencidos: number) =>
+        `${saldados} saldados · ${abiertos} abiertos · ${pasados} pasados · ${vencidos} vencidos`,
+      grano: "Pagado en grano",
+      efectivo: "Pagado en efectivo",
+      cubierto: "Parte cubierta",
+      agentePesa: "El agente pesa este historial cuando decide un crédito nuevo.",
+    },
     elegirPrimero: "Elige primero a un cliente.",
     monto: "Monto, en US$",
     plazo: "Plazo, en días",
@@ -693,6 +707,30 @@ export const es: Dict = {
     cedida: "Vendido al fondo",
     fijado: (peso: string) => `${peso} con precio fijado`,
     entrega: "Registrar entrega",
+    leyenda: (efT: string, usd: string, gT: string, pT: string) =>
+      `${efT} en efectivo (${usd}) · ${gT} en grano · ${pT} pendientes`,
+    pagoEfectivo: "Registrar pago en efectivo",
+    registroCliente: (n: number, saldados: number, usd: string | null) =>
+      `${n} ${n === 1 ? "crédito" : "créditos"} · ${saldados} ${saldados === 1 ? "saldado" : "saldados"}${usd ? ` · ${usd} en efectivo` : ""}`,
+    pago: {
+      nota: "Tú registras dinero que recibiste fuera del sistema. En la red solo baja la deuda, y queda escrito en el contrato con tu firma.",
+      monto: "Monto recibido, en US$",
+      todo: (usd: string) => `Todo lo pendiente (${usd})`,
+      cuenta: (usd: string, peso: string, grano: string, queda: string) =>
+        `${usd} = ${peso} de ${grano} al precio de hoy; quedarían ${queda}`,
+      invalido: "Escribe un monto mayor que cero.",
+      boton: "Registrar pago",
+      cancelar: "Cancelar",
+      confirmar: (usd: string, peso: string, queda: string) =>
+        `Registras ${usd} recibidos en efectivo: cuentan como ${peso} y la deuda baja a ${queda}. Se escribe en el contrato con tu firma.`,
+      exito: "Pago registrado: la deuda de este crédito bajó. Mira el avance en la barra de arriba.",
+      razones: {
+        antigua: "Esta mesa se abrió antes de que existieran los pagos en efectivo. Abre una mesa con otra wallet para probarlos.",
+        cedida: "Este crédito se vendió al fondo: ya no se puede registrar un pago.",
+        fijado: "Lo que falta tiene el precio fijado: no se puede cubrir con efectivo.",
+        sinPrecio: "No hay un precio de la red vigente para este grano, así que no se puede valorar el pago.",
+      },
+    },
     clientes: "Clientes y su capacidad",
     sinClientes: "Ningún cliente tiene una línea de crédito todavía.",
     capacidad: "Puede comprometer",

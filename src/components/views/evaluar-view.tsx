@@ -12,6 +12,7 @@ import type { Decision } from "@/lib/chain/types";
 import { RENDIMIENTO } from "@/lib/agent";
 import { clientes, type ClienteFicha } from "@/lib/clientes";
 import { evaluarSolicitud, precioReferencia, useEstado, type RespuestaDecisiones } from "@/lib/estado";
+import { historialCliente } from "@/lib/historial";
 import { calcularLibro } from "@/lib/exposicion";
 import { useT } from "@/lib/i18n";
 import { useMercado } from "@/lib/mercado";
@@ -56,6 +57,7 @@ export function EvaluarView() {
     (p) => p.cliente === id && p.estado === "vigente" && p.pendienteToneladas > 0,
   );
   const debeToneladas = creditos?.reduce((s, p) => s + p.pendienteToneladas, 0) ?? 0;
+  const historial = estado && id ? historialCliente(estado, id) : null;
   const bloqueado = estado?.clientes.find((c) => c.cliente === id)?.bloqueado ?? false;
   const capacidad = estado?.clientes.find((c) => c.cliente === id)?.capacidadToneladas;
   const precioGrano = estado && ficha ? precioReferencia(estado, ficha.grano, precios) : 0;
@@ -179,6 +181,34 @@ export function EvaluarView() {
                 />
                 <Fila e={a.bloqueadoE} v={bloqueado ? a.bloqueado : a.noBloqueado} o={a.o.red} />
               </dl>
+              {historial ? (
+                <div className="mt-4">
+                  <p className="text-sm font-semibold">{a.pagos.titulo}</p>
+                  {historial.creditos === 0 ? (
+                    <p className="mt-1 text-sm text-ink-soft">{a.pagos.sinCreditos}</p>
+                  ) : (
+                    <dl className="mt-1 grid gap-x-8 text-sm lg:grid-cols-2">
+                      <Fila
+                        e={a.pagos.creditos}
+                        v={a.pagos.resumen(historial.saldados, historial.abiertos, historial.arrastrados, historial.vencidos)}
+                        o={a.o.red}
+                      />
+                      <Fila e={a.pagos.grano} v={fmt.peso(historial.granoToneladas)} o={a.o.red} />
+                      <Fila
+                        e={a.pagos.efectivo}
+                        v={`${fmt.usd(historial.efectivoUsd)} · ${fmt.peso(historial.efectivoToneladas)}`}
+                        o={a.o.red}
+                      />
+                      <Fila
+                        e={a.pagos.cubierto}
+                        v={historial.cubierto === null ? "—" : fmt.porc(historial.cubierto)}
+                        o={a.o.red}
+                      />
+                    </dl>
+                  )}
+                  <p className="mt-1 text-xs text-ink-soft">{a.pagos.agentePesa}</p>
+                </div>
+              ) : null}
               {ficha.nota ? <p className="mt-2 text-sm text-ink-soft">{ficha.nota}</p> : null}
               <p className="mt-3 text-xs text-ink-soft">{a.registroNota}</p>
               <p className="mt-1 text-xs text-ink-soft">

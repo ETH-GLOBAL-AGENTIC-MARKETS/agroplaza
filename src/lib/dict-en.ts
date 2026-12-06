@@ -64,7 +64,7 @@ export const en = {
         },
         {
           titulo: "What happens when a client pays part",
-          texto: "Delivered 85%: the shortfall rolls to the next campaign with a 5% surcharge.",
+          texto: "Paid 85%, in grain or cash: the shortfall rolls to the next campaign with a 5% surcharge.",
         },
         {
           titulo: "When to turn credit into cash",
@@ -166,7 +166,7 @@ export const en = {
       "A client asks for credit; the agent decides and records why",
       "The credit opens; above the agent's limit, the supplier signs",
       "The agent locks prices and sells credits when cash is short",
-      "The silo certifies; the grain pays the credit",
+      "The client pays in grain (the silo certifies it) or in cash (you record it)",
       "Grain tokens swap for dollars from the fund",
     ],
     chips: {
@@ -499,6 +499,9 @@ export const en = {
     recargoTardio: (p: string) => `After that, the surcharge on what is missing is ${p}.`,
     umbral: (p: string) =>
       `If the client delivers at least ${p} of what is owed at the due date, the credit line stays open. If not, it is blocked.`,
+    efectivo: "Paid in cash",
+    efectivoUsd: "Paid in cash (US$)",
+    efectivoToneladas: "Paid in cash (t)",
     comprobante: "Receipt",
     registro: "Public record",
     claves: {
@@ -598,11 +601,11 @@ export const en = {
       "A client asks for credit and the agent decides.",
       "A large credit waits for your signature.",
       "The credit shows up in your Credits.",
-      "The client delivers grain to the silo.",
+      "The client pays: in grain or in cash.",
       "A due date arrives and the agent settles it.",
       "You need cash before harvest: sell a credit or swap grain.",
     ],
-    boton: ["Ask for a credit", "See signatures", "Open Credits", "Register a delivery", "Review now", "Open Cash"],
+    boton: ["Ask for a credit", "See signatures", "Open Credits", "Record a payment", "Review now", "Open Cash"],
     marcas: { hecho: "Done", siguiente: "Next", pendiente: "Pending" },
     pista: "Try US$ 25,000 for Cosechas del Norte: it is more than the agent may grant alone, so it asks for your signature.",
     vence: (peso: string, hora: string) =>
@@ -648,6 +651,17 @@ export const en = {
       contratista: (n: number) => `large contractor, ${n === 1 ? "1 campaign" : `${n} campaigns`} settled`,
       cumplidor: (n: number) => (n === 1 ? "1 campaign settled" : `${n} campaigns settled`),
     },
+    pagos: {
+      titulo: "How they have paid on this desk",
+      sinCreditos: "They have no credits on this desk yet.",
+      creditos: "Credits",
+      resumen: (saldados: number, abiertos: number, pasados: number, vencidos: number) =>
+        `${saldados} settled · ${abiertos} open · ${pasados} rolled · ${vencidos} overdue`,
+      grano: "Paid in grain",
+      efectivo: "Paid in cash",
+      cubierto: "Share covered",
+      agentePesa: "The agent weighs this record when it decides a new credit.",
+    },
     elegirPrimero: "Choose a client first.",
     monto: "Amount, in US$",
     plazo: "Term, in days",
@@ -687,6 +701,30 @@ export const en = {
     cedida: "Sold to the fund",
     fijado: (peso: string) => `${peso} with price locked`,
     entrega: "Register delivery",
+    leyenda: (efT: string, usd: string, gT: string, pT: string) =>
+      `${efT} in cash (${usd}) · ${gT} in grain · ${pT} pending`,
+    pagoEfectivo: "Record cash payment",
+    registroCliente: (n: number, saldados: number, usd: string | null) =>
+      `${n} ${n === 1 ? "credit" : "credits"} · ${saldados} settled${usd ? ` · ${usd} in cash` : ""}`,
+    pago: {
+      nota: "You record money you received outside the system. On the network only the debt goes down, and it is written into the contract under your signature.",
+      monto: "Amount received, in US$",
+      todo: (usd: string) => `All that is pending (${usd})`,
+      cuenta: (usd: string, peso: string, grano: string, queda: string) =>
+        `${usd} = ${peso} of ${grano} at today's price; ${queda} would be left`,
+      invalido: "Enter an amount above zero.",
+      boton: "Record payment",
+      cancelar: "Cancel",
+      confirmar: (usd: string, peso: string, queda: string) =>
+        `You record ${usd} received in cash: it counts as ${peso} and the debt goes down to ${queda}. It is written into the contract under your signature.`,
+      exito: "Payment recorded: this credit's debt went down. See the progress in the bar above.",
+      razones: {
+        antigua: "This desk was opened before cash payments existed. Open a desk with another wallet to try them.",
+        cedida: "This credit was sold to the fund: a payment can no longer be recorded.",
+        fijado: "What is left has its price locked: it cannot be covered with cash.",
+        sinPrecio: "There is no current network price for this grain, so the payment cannot be valued.",
+      },
+    },
     clientes: "Clients and their capacity",
     sinClientes: "No client has a credit line yet.",
     capacidad: "Can pledge",

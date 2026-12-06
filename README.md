@@ -11,8 +11,8 @@ Built at ETHGlobal Agentic Markets, for Hedera's **Smartest DeFi Agent** prize.
 | Repository | https://github.com/ETH-GLOBAL-AGENTIC-MARKETS/agroplaza |
 | Network | Hedera testnet |
 | Registry of desks and token treasury | [`0.0.11755549`](https://hashscan.io/testnet/contract/0.0.11755549) |
-| Sample desk (credit contract) | [`0.0.11755586`](https://hashscan.io/testnet/contract/0.0.11755586) |
-| Sample desk's decision record (HCS) | [`0.0.11755592`](https://hashscan.io/testnet/topic/0.0.11755592) |
+| Sample desk (credit contract) | [`0.0.11765517`](https://hashscan.io/testnet/contract/0.0.11765517) |
+| Sample desk's decision record (HCS) | [`0.0.11765519`](https://hashscan.io/testnet/topic/0.0.11765519) |
 | Agent account | [`0.0.11754502`](https://hashscan.io/testnet/account/0.0.11754502) |
 | A decision the agent executed | [settling a past-due credit](https://hashscan.io/testnet/transaction/0x3acdd76becbf734af3fb40189deeee949811cc2d80b172252183386d06cd8303) |
 | Live app | https://agroplaza.vercel.app |
@@ -56,6 +56,7 @@ Fixed terms exist because the process is manual. An agent that has the client's 
 | Price lock | Fixing today's price for part of the grain still owed, against the fund |
 | Agent's cap | Tonnes the agent may commit by itself; above it, the owner signs |
 | Silo | Where grain is delivered and certified. Delivery turns owed grain into grain tokens |
+| Cash payment | Dollars a client pays outside the system, recorded by the owner on the credit. They count as grain at the reference price and reduce what is owed; no tokens are minted |
 
 ## What the agent decides
 
@@ -162,7 +163,7 @@ flowchart LR
 
 **One desk per wallet, no database.** When a wallet connects for the first time, the server deploys a `Trueque` contract with that wallet as owner, creates its HCS topic, registers both in `Mesas`, loads an opening book and gives up its setup rights (`cerrarMontaje`). From then on only that wallet and the agent, inside its limits, can move anything. `Mesas` is also the treasury of one shared set of HTS tokens, minted only when a registered desk asks; this brought opening a desk down from about 100 HBAR to about 11.
 
-**How a credit lives on the contract.** A sale on credit becomes a *harvest promise*: the dollars are converted to grain at the reference price of the day, plus the margin, and that tonnage is fixed. When the silo certifies a delivery, grain tokens are minted and applied to the client's promises. At the due date, a promise fully delivered is settled; one delivered above its threshold rolls its shortfall, with the surcharge, to the next campaign and the client keeps their line; below the threshold the client is blocked. Before harvest the holder can lock a forward price against the buyers' fund, or sell the whole promise to the fund at a discount for the days left.
+**How a credit lives on the contract.** A sale on credit becomes a *harvest promise*: the dollars are converted to grain at the reference price of the day, plus the margin, and that tonnage is fixed. When the silo certifies a delivery, grain tokens are minted and applied to the client's promises; when a client pays in cash instead, the owner records the dollars with their signature (`registrarPago`), they count as grain at the price of the day, and no tokens are minted. At the due date, a promise fully delivered is settled; one delivered above its threshold rolls its shortfall, with the surcharge, to the next campaign and the client keeps their line; below the threshold the client is blocked. Before harvest the holder can lock a forward price against the buyers' fund, or sell the whole promise to the fund at a discount for the days left.
 
 | Path | Contents |
 |---|---|
@@ -184,7 +185,7 @@ flowchart LR
    1. Ask for a credit: try US$ 25,000 for the large contractor. The agent cuts it to the per-client limit and, being above its cap, sends it for your signature.
    2. Approve it with your wallet.
    3. See it in **Credits**.
-   4. Register a delivery of grain for a client.
+   4. Register a delivery of grain for a client, or a cash payment (on desks opened after cash payments existed).
    5. Press **Review now** after the short maize credit falls due (15 minutes after the desk opens): the agent settles it and rolls the shortfall.
    6. Sell a credit to the buyers' fund from **Cash**.
 4. **Agent** shows every decision with its reason and links to the public record.
@@ -207,7 +208,7 @@ Five minutes or less. Everything below happens on Hedera testnet and can be reco
 | 2 | 0:30–0:55 | Connect wallet → "Open my desk" → the **Today** screen with the guided steps and the four figures | Each supplier gets their own contract on Hedera, owned by their wallet. The server never holds the owner's key. An AI agent with its own Hedera account works this book inside limits written in the contract |
 | 3 | 0:55–1:55 | **Credits → New credit**. Pick the large contractor; point at the client file and its source labels; ask for US$ 25,000 at 90 days; the decision card | The agent reads the client's history, what they already owe, the supplier's free capital and the live grain price. It decides the amount and the terms itself: here it cuts the request to the per-client limit and sets a low margin because this client has five settled campaigns. Then show a second request for the client with a debt in the registry: refused, with the reason |
 | 4 | 1:55–2:35 | **Today**: the "waiting for your signature" card with all terms → Approve → MetaMask → the credit appears in **Credits** | That amount is above what the agent may commit alone, and that limit is enforced by the contract, not by the prompt. So the agent can only propose; the owner signs. This is the guardrail: spending limit plus human approval for large moves |
-| 5 | 2:35–3:25 | **Credits**: register a delivery for a client → **Today → Review now** → the decision "Closed the overdue credit… rolled the shortfall" → the rolled balance in **Credits** | A client delivered 85% of their grain. The agent settles the due credit and, because they passed their threshold, rolls the shortfall to the next campaign with the surcharge agreed up front. In the same review it decided to hold the maize it received, because the price is under its three-month average: waiting is a decision, and it is recorded |
+| 5 | 2:35–3:25 | **Credits**: register a delivery (or a cash payment) for a client → **Today → Review now** → the decision "Closed the overdue credit… rolled the shortfall" → the rolled balance in **Credits** | A client delivered 85% of their grain. The agent settles the due credit and, because they passed their threshold, rolls the shortfall to the next campaign with the surcharge agreed up front. In the same review it decided to hold the maize it received, because the price is under its three-month average: waiting is a decision, and it is recorded |
 | 6 | 3:25–4:00 | **Cash**: what the fund pays for each credit → "Sell to the fund" → sign | When the supplier needs cash before harvest, a credit can be sold to the buyers' fund at a discount for the days left. The agent weighs this too: it sells only when what the freed capital earns beats the discount |
 | 7 | 4:00–4:40 | **Agent** screen: limits, the list of decisions with reasons → click "Public record" → HashScan topic message → agent account's transactions | Every decision, every refusal, and every time a limit stopped the agent is written to Hedera Consensus Service with its reason and its numbers. Nobody can edit it. This is the audit trail: you can see not only what the agent did but why |
 | 8 | 4:40–5:00 | The architecture diagram from this README, or the landing page's "Why it can be trusted" | An agent that makes credit decisions a person used to make by eye, executes them on Hedera, cannot exceed what the owner allowed, and leaves a public reason for each one |
@@ -237,6 +238,10 @@ npx tsx scripts/agente.mts solicitud c-104 25000 90     # ask the agent for a cr
 npx tsx scripts/agente.mts tick                         # have it review the book
 npx tsx scripts/agente.mts decisiones                   # read the record back from HCS
 ```
+
+### Deploying
+
+On a host such as Vercel, set six variables and nothing else: `HEDERA_ACCOUNT_ID`, `HEDERA_PRIVATE_KEY`, `AGENT_PRIVATE_KEY`, `SILO_PRIVATE_KEY`, `ANTHROPIC_API_KEY`, `SESSION_SECRET`. Do not set `AGROPLAZA_DEMO` there: it opens the agent's routes to anyone. The contracts are already deployed and their addresses are in [`src/lib/chain/deployment.json`](src/lib/chain/deployment.json), so a deployment needs no script run. The operator account pays about 11 HBAR for each desk a visitor opens and stops opening desks below 30 HBAR.
 
 ## What is real and what is simulated
 

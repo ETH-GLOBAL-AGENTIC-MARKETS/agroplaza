@@ -77,7 +77,7 @@ export function BilleteraChip() {
       <div className="flex flex-col items-end gap-2">
         <Button
           variant="outline"
-          className="min-h-9 px-4 text-xs"
+          className="min-h-9 px-3 text-xs whitespace-nowrap sm:px-4"
           onClick={alConectar}
           disabled={conectando}
         >

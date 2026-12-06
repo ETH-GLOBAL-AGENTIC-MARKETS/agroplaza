@@ -37,14 +37,14 @@
 
 - One desk per supplier wallet, no database. A desk is a `Trueque` contract owned by the supplier's wallet plus an HCS topic. The `Mesas` contract is the registry of desks and the treasury of one shared set of HTS tokens.
 - Smart Contract Service: credit contract per supplier, registry. Token Service: soy, maize and wheat grain tokens and a test dollar, created and minted by a contract. Consensus Service: decision record. Agent Kit: tools, policy, hook. Mirror Node: reading the record.
-- A credit is a "harvest promise": dollars converted to tonnes of grain at the reference price of the day plus the margin. Silo deliveries mint grain tokens and pay down promises. A buyers' fund holds dollars and buys credits and grain.
+- A credit is a "harvest promise": dollars converted to tonnes of grain at the reference price of the day plus the margin. Silo deliveries mint grain tokens and pay down promises; a client may also pay in cash, which the owner records with a wallet signature and which counts as grain at the day's price (no tokens). A buyers' fund holds dollars and buys credits and grain.
 - Stack: Next.js, TypeScript, Solidity, ethers, Hedera Agent Kit, Hiero SDK, LangChain, Claude.
 
 ## Deployed on Hedera testnet
 
 - Registry and token treasury: 0.0.11755549 — https://hashscan.io/testnet/contract/0.0.11755549
-- Sample desk contract: 0.0.11755586 — https://hashscan.io/testnet/contract/0.0.11755586
-- Sample desk decision record (HCS topic): 0.0.11755592 — https://hashscan.io/testnet/topic/0.0.11755592
+- Sample desk contract: 0.0.11765517 — https://hashscan.io/testnet/contract/0.0.11765517
+- Sample desk decision record (HCS topic): 0.0.11765519 — https://hashscan.io/testnet/topic/0.0.11765519
 - Agent account: 0.0.11754502 — https://hashscan.io/testnet/account/0.0.11754502
 - Tokens: soy 0.0.11755550, maize 0.0.11755552, wheat 0.0.11755553, test dollar 0.0.11755555
 
@@ -52,7 +52,7 @@
 
 1. Open the app and connect a wallet (an EVM wallet such as MetaMask or Rabby; Hedera testnet is added automatically).
 2. Press "Open my desk": about a minute later you own a contract with sample clients and four open credits, and receive a little test HBAR for gas.
-3. Follow the six guided steps on the Today screen: ask for a credit (US$ 25,000 for the large contractor is cut to the per-client limit and sent for signature), approve it, see it in Credits, register a delivery, press "Review now" after the short maize credit falls due, sell a credit to the fund.
+3. Follow the six guided steps on the Today screen: ask for a credit (US$ 25,000 for the large contractor is cut to the per-client limit and sent for signature), approve it, see it in Credits, register a delivery or a cash payment, press "Review now" after the short maize credit falls due, sell a credit to the fund.
 4. The Agent screen lists every decision with its reason and links to the public record.
 
 ## Screens

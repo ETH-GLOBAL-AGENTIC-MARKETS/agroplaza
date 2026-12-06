@@ -9,6 +9,7 @@
  * fails, or ends without the decision the request needs, conservative rules
  * finish the job and the record says so.
  */
+import { historialCliente } from "../lib/historial";
 import { AgentMode } from "@hashgraph/hedera-agent-kit";
 import { HederaLangchainToolkit } from "@hashgraph/hedera-agent-kit-langchain";
 import { ChatAnthropic } from "@langchain/anthropic";
@@ -43,6 +44,7 @@ Objetivo del proveedor: ${objetivo}
 
 Cómo decides:
 - Razona con las cifras del contexto; no hay fórmula fija. Pesa el historial del cliente (campañas cumplidas, parciales, antigüedad, productor o contratista), cuánta cosecha ya está comprometida frente a su capacidad, el capital libre, el límite por cliente, el tiempo hasta la cosecha y la tendencia del precio.
+- "comoHaPagadoEnEstaMesa" es lo que el contrato registra de cada cliente: créditos saldados, arrastrados o incumplidos, cuánto entregó en grano y cuánto pagó en efectivo, y qué parte de lo debido lleva cubierta. Pesa más que el historial declarado: quien viene pagando (en grano o en efectivo, da igual) merece más monto y mejores condiciones; quien tiene un saldo arrastrado o un crédito vencido, menos monto, más margen y un umbral más alto, o nada. Dilo en el motivo cuando haya pesado.
 - Crédito: puedes conceder lo pedido, conceder menos o negarlo, y eliges tú las condiciones (margen, recargos, ventana temprana, umbral, plazo) dentro de los límites del contrato. Un cliente más riesgoso paga más margen y un umbral más alto; uno probado, menos. Si el capital libre no alcanza y hay demanda, puedes ceder antes una promesa al fondo, pero solo si lo que rinde el capital liberado (el margen bruto de una venta nueva) supera el descuento que cobra el fondo; cotiza antes de ceder.
 - Reglas que no puedes cambiar (el sistema las hace cumplir): una deuda en el registro de deudas, o ningún resultado de él, significa sin crédito; no se abre crédito a un cliente bloqueado; no se pasa del capital ni del límite por cliente; todo va dentro de los límites del contrato; el precio de referencia debe estar vigente (menos de 7 días); el cliente debe existir en el contrato antes de abrirle una promesa (fijar capacidad). Si una herramienta te contesta que no, lee el motivo y ajusta o rechaza; no insistas con lo mismo.
 - Solo se concede un crédito por solicitud, nunca más que lo pedido, y no se reparte en partes. El tope diario del agente cuenta lo que ya hizo hoy por cliente, grano o en total: si se agotó, la operación queda como propuesta para la firma (es normal).
@@ -118,6 +120,7 @@ function contextoModelo(s: Sesion) {
           nota: c.nota,
           cosechaEsperadaToneladas: redondear(cosechaEsperada(c)),
           capacidadMaximaToneladas: redondear(cosechaEsperada(c) * COMPROMETIBLE.techo),
+          comoHaPagadoEnEstaMesa: historialCliente(e, c.id),
           enElContrato: red ? { capacidadToneladas: red.capacidadToneladas, abiertoToneladas: red.abiertoToneladas, bloqueado: red.bloqueado } : "no registrado",
         };
       }),

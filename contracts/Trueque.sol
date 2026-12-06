@@ -146,6 +146,10 @@ contract Trueque {
 
     Propuesta[] private propuestas;
 
+    /// Paid in cash rather than grain, per promise.
+    mapping(uint256 => uint64) private efectivoKg;
+    mapping(uint256 => uint64) private efectivoUsd;
+
     // ---- what the agent has done alone in the last day ---------------------
     struct Uso {
         uint64 inicio;
@@ -170,6 +174,7 @@ contract Trueque {
     event PromesaCedida(uint256 indexed id, address indexed comprador, uint64 kg, uint64 usd);
     event Entrega(bytes32 indexed cliente, uint8 grano, uint64 kg);
     event PromesaSaldada(uint256 indexed id);
+    event PagoEfectivo(uint256 indexed id, uint64 usd, uint64 kg);
     event PromesaArrastrada(uint256 indexed id, uint256 indexed hija, uint64 faltanteKg, bool bloqueado);
     event PromesaIncumplida(uint256 indexed id, uint64 faltanteKg);
     event Canje(address indexed titular, uint8 grano, uint64 kg, uint64 usd);
@@ -549,6 +554,38 @@ contract Trueque {
     // ========================================================================
 
     /// Grain owed on a promise today, surcharge included.
+    /// The client pays part of a credit in cash instead of grain. The supplier
+    /// records it: the dollars count as grain at today's reference price. No
+    /// tokens are minted, since no grain entered a silo. Only on a credit the
+    /// supplier still holds, and never on the part whose price a buyer locked.
+    function registrarPago(uint256 id, uint64 usd) external soloProveedor {
+        Promesa storage p = promesas[id];
+        require(p.estado == Estado.Vigente && p.tenedor == proveedor, "no pagable");
+        uint64 libre = pendienteDe(id) - p.fijadoKg;
+        uint256 kg = (uint256(usd) * 1000) / _precio(p.grano);
+        if (kg > libre) {
+            kg = libre;
+            usd = _usd(uint64(kg), _precio(p.grano));
+        }
+        require(kg > 0, "nada que pagar");
+        p.entregadoKg += uint64(kg);
+        efectivoKg[id] += uint64(kg);
+        efectivoUsd[id] += usd;
+        emit PagoEfectivo(id, usd, uint64(kg));
+        if (pendienteDe(id) == 0) _saldar(id);
+    }
+
+    /// What each credit received in cash: the grain it counted for, and the dollars.
+    function verPagos() external view returns (uint64[] memory kg, uint64[] memory usd) {
+        uint256 n = promesas.length;
+        kg = new uint64[](n);
+        usd = new uint64[](n);
+        for (uint256 i = 0; i < n; i++) {
+            kg[i] = efectivoKg[i];
+            usd[i] = efectivoUsd[i];
+        }
+    }
+
     function adeudadoDe(uint256 id) public view returns (uint64) {
         Promesa storage p = promesas[id];
         if (p.limiteTemprano == 0) return p.baseKg;

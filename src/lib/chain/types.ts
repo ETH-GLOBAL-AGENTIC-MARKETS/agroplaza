@@ -65,6 +65,10 @@ export interface PromesaChain {
   /** Owed today, surcharge included. */
   adeudadoToneladas: number;
   entregadoToneladas: number;
+  /** Part of `entregadoToneladas` that was paid in cash, as grain at the price of that day. */
+  efectivoToneladas: number;
+  /** Dollars received in cash for this credit. */
+  efectivoUsd: number;
   pendienteToneladas: number;
   fijadoToneladas: number;
   montoUsd: number;
@@ -98,6 +102,8 @@ export interface PropuestaChain {
 export interface EstadoChain {
   leido: string;
   contrato: { evm: string; id: string };
+  /** False on desks opened before cash payments existed: their contract cannot record one. */
+  admiteEfectivo: boolean;
   tema: string | null;
   tokens: Record<Grano | "dolar", { evm: string; id: string }>;
   cuentas: Record<"proveedor" | "agente" | "silo" | "comprador", { evm: string; id: string }>;

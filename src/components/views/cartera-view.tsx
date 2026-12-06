@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { EntregaInline } from "@/components/entrega";
+import { PagoEfectivo, cubribleToneladas } from "@/components/pago-efectivo";
 import {
   BarraPartes,
   TarjetasEsqueleto,
@@ -12,7 +13,8 @@ import {
 } from "@/components/panel";
 import { useFirma } from "@/components/billetera";
 import { Badge, Button, LinkButton, PageHeader, SectionTitle, Superficie } from "@/components/ui";
-import type { EstadoChain, PromesaChain } from "@/lib/chain/types";
+import { LIMITES, type EstadoChain, type PromesaChain } from "@/lib/chain/types";
+import { historialCliente } from "@/lib/historial";
 import { precioReferencia, useAhora, useEstado } from "@/lib/estado";
 import { calcularLibro } from "@/lib/exposicion";
 import { useT } from "@/lib/i18n";
@@ -70,7 +72,20 @@ function Creditos({ estado }: { estado: EstadoChain }) {
   const { puede } = useFirma();
   const ahora = useAhora();
   const [filtro, setFiltro] = useState<Filtro>("todas");
-  const [entregando, setEntregando] = useState<number | null>(null);
+  const [accion, setAccion] = useState<{ id: number; tipo: "entrega" | "pago" } | null>(null);
+  const { mesa } = useFirma();
+  const granoT = (p: PromesaChain) => Math.max(p.entregadoToneladas - (p.efectivoToneladas ?? 0), 0);
+  // Why cash cannot be recorded on this credit, or null when it can.
+  const razonSinPago = (p: PromesaChain): string | null => {
+    if (!estado.admiteEfectivo) return a.pago.razones.antigua;
+    if (p.cedida) return a.pago.razones.cedida;
+    if (cubribleToneladas(p) <= 0) return a.pago.razones.fijado;
+    const red = estado.precios[p.grano];
+    if (!red || ahora === null || ahora - new Date(red.fecha).getTime() > LIMITES.vigenciaPrecioDias * 86_400_000) {
+      return a.pago.razones.sinPrecio;
+    }
+    return null;
+  };
   const a = t.creditos;
 
   const presentes = (["vigente", "vencida", "saldada", "arrastrada", "incumplida"] as const).filter(
@@ -145,12 +160,18 @@ function Creditos({ estado }: { estado: EstadoChain }) {
                         fmt.peso(p.adeudadoToneladas),
                       )}
                       partes={[
-                        { valor: p.entregadoToneladas, clase: "bg-ok" },
+                        { valor: granoT(p), clase: "bg-ok" },
+                        { valor: p.efectivoToneladas ?? 0, clase: "bg-accent" },
                         { valor: Math.max(p.adeudadoToneladas - p.entregadoToneladas, 0), clase: "bg-ink-soft/25" },
                       ]}
                     />
                     <p className="mt-1.5 font-mono text-xs text-ink-soft">
-                      {a.progreso(fmt.peso(p.entregadoToneladas), fmt.peso(p.adeudadoToneladas))}
+                      {a.leyenda(
+                        fmt.peso(p.efectivoToneladas ?? 0),
+                        fmt.usd(p.efectivoUsd ?? 0),
+                        fmt.peso(granoT(p)),
+                        fmt.peso(p.pendienteToneladas),
+                      )}
                     </p>
                   </div>
 
@@ -191,17 +212,44 @@ function Creditos({ estado }: { estado: EstadoChain }) {
                   ) : null}
 
                   {abierto && puede && p.cliente ? (
-                    entregando === p.id ? (
-                      <EntregaInline
-                        cliente={p.cliente}
-                        pendiente={p.pendienteToneladas}
-                        alCerrar={() => setEntregando(null)}
-                      />
-                    ) : (
-                      <Button variant="outline" className="min-h-10" onClick={() => setEntregando(p.id)}>
-                        {a.entrega}
-                      </Button>
-                    )
+                    <div className="space-y-3">
+                      {accion?.id === p.id && accion.tipo === "entrega" ? (
+                        <EntregaInline
+                          cliente={p.cliente}
+                          pendiente={p.pendienteToneladas}
+                          alCerrar={() => setAccion(null)}
+                        />
+                      ) : accion?.id === p.id && accion.tipo === "pago" && mesa ? (
+                        <PagoEfectivo
+                          promesa={p}
+                          precio={estado.precios[p.grano]?.usd ?? 0}
+                          mesa={mesa}
+                          alCerrar={() => setAccion(null)}
+                        />
+                      ) : (
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            variant="outline"
+                            className="min-h-10"
+                            onClick={() => setAccion({ id: p.id, tipo: "entrega" })}
+                          >
+                            {a.entrega}
+                          </Button>
+                          {razonSinPago(p) === null ? (
+                            <Button
+                              variant="outline"
+                              className="min-h-10"
+                              onClick={() => setAccion({ id: p.id, tipo: "pago" })}
+                            >
+                              {a.pagoEfectivo}
+                            </Button>
+                          ) : null}
+                        </div>
+                      )}
+                      {razonSinPago(p) ? (
+                        <p className="text-xs text-ink-soft">{razonSinPago(p)}</p>
+                      ) : null}
+                    </div>
                   ) : null}
                 </Superficie>
               </li>
@@ -249,6 +297,7 @@ function Clientes({ estado }: { estado: EstadoChain }) {
                       <Cliente id={c.cliente} />
                     </p>
                     <p className="text-xs text-ink-soft">{a.cumplidas(c.cumplidas)}</p>
+                    {c.cliente ? <RegistroCliente estado={estado} cliente={c.cliente} /> : null}
                   </div>
                   <p>
                     <span className="text-ink-soft">{a.capacidad}: </span>
@@ -274,5 +323,17 @@ function Clientes({ estado }: { estado: EstadoChain }) {
         </Superficie>
       )}
     </section>
+  );
+}
+
+/** "2 créditos · 1 saldado · US$ 5.200 en efectivo" */
+function RegistroCliente({ estado, cliente }: { estado: EstadoChain; cliente: string }) {
+  const { t, fmt } = useT();
+  const h = historialCliente(estado, cliente);
+  if (h.creditos === 0) return null;
+  return (
+    <p className="text-xs text-ink-soft">
+      {t.creditos.registroCliente(h.creditos, h.saldados, h.efectivoUsd > 0 ? fmt.usd(h.efectivoUsd) : null)}
+    </p>
   );
 }

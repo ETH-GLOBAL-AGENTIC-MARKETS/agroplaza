@@ -209,7 +209,7 @@ export function DecisionCard({
                       {datos.map(([clave, valor]) => (
                         <div key={clave}>
                           <dt className="text-[11px] text-ink-soft">
-                            {d.claves[clave] ?? frase(clave)}
+                            {etiquetaDato(clave, d)}
                           </dt>
                           <dd className="font-mono text-sm">{numero(clave, valor, fmt)}</dd>
                         </div>
@@ -235,6 +235,15 @@ export function DecisionCard({
       </article>
     </Superficie>
   );
+}
+
+/** Label of one of the agent's numbers: known keys, cash figures, or the key as words. */
+function etiquetaDato(clave: string, d: ReturnType<typeof useT>["t"]["decision"]) {
+  if (d.claves[clave]) return d.claves[clave];
+  if (/efectivo/i.test(clave)) {
+    return /usd/i.test(clave) ? d.efectivoUsd : /(tonel|[a-z]T$)/.test(clave) ? d.efectivoToneladas : d.efectivo;
+  }
+  return frase(clave);
 }
 
 /** The key as a short phrase, when the dictionary does not know it. */

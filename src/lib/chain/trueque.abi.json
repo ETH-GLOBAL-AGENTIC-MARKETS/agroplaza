@@ -168,6 +168,31 @@
         "type": "uint256"
       },
       {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "usd",
+        "type": "uint64"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint64",
+        "name": "kg",
+        "type": "uint64"
+      }
+    ],
+    "name": "PagoEfectivo",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      },
+      {
         "indexed": true,
         "internalType": "address",
         "name": "comprador",
@@ -1148,6 +1173,24 @@
   {
     "inputs": [
       {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint64",
+        "name": "usd",
+        "type": "uint64"
+      }
+    ],
+    "name": "registrarPago",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
         "internalType": "address",
         "name": "",
         "type": "address"
@@ -1424,6 +1467,24 @@
       {
         "internalType": "uint64[]",
         "name": "reservado",
+        "type": "uint64[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "verPagos",
+    "outputs": [
+      {
+        "internalType": "uint64[]",
+        "name": "kg",
+        "type": "uint64[]"
+      },
+      {
+        "internalType": "uint64[]",
+        "name": "usd",
         "type": "uint64[]"
       }
     ],
