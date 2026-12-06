@@ -1,235 +1,216 @@
 # AgroPlaza
 
-Buy now, pay at harvest. An agent sets a credit line backed by a producer's harvest. The producer buys parts and inputs at any partner supplier, and the debt is written as a promise of grain. When the grain reaches a silo, each tonne becomes a token and the promised tokens move to the supplier on their own. The supplier swaps them for digital dollars against a fund kept by grain buyers. The agent locks the price in tranches and records every decision, with its reason, on Hedera.
+**An AI agent that runs a farm supplier's credit desk on Hedera.** It decides who gets credit against the next harvest, how much and on what terms, what to do when a client pays only part, and when to turn open credits into cash. It acts by itself inside limits written in a contract, asks for the owner's wallet signature above them, and writes every decision, with its reason, to a public record.
 
-In Santa Cruz, Bolivia, this credit already exists: producers order at the start of the harvest and pay when they deliver it. AgroPlaza writes it into a contract so collection depends on no one.
-
-Built at ETHGlobal Agentic Markets.
+Built at ETHGlobal Agentic Markets, for Hedera's **Smartest DeFi Agent** prize.
 
 | | |
 |---|---|
 | Repository | https://github.com/ETH-GLOBAL-AGENTIC-MARKETS/agroplaza |
-| How the whole cycle works | [`docs/full-cycle.md`](docs/full-cycle.md) |
-| Live app | https://agroplaza.vercel.app |
+| Network | Hedera testnet |
+| Registry of desks and token treasury | [`0.0.11755549`](https://hashscan.io/testnet/contract/0.0.11755549) |
+| Sample desk (credit contract) | [`0.0.11755586`](https://hashscan.io/testnet/contract/0.0.11755586) |
+| Sample desk's decision record (HCS) | [`0.0.11755592`](https://hashscan.io/testnet/topic/0.0.11755592) |
+| Agent account | [`0.0.11754502`](https://hashscan.io/testnet/account/0.0.11754502) |
+| A decision the agent executed | [settling a past-due credit](https://hashscan.io/testnet/transaction/0x3acdd76becbf734af3fb40189deeee949811cc2d80b172252183386d06cd8303) |
+| Live app | Not redeployed yet: run it locally (below) |
 | Demo video | Not published yet |
-| Barter contract | Not deployed yet |
-| Example transaction | Not deployed yet |
 
-**Prizes we apply for**
+## The problem
 
-| Sponsor | Prize | Section |
-|---|---|---|
-| Hedera | Smartest DeFi Agent | [Hedera](#hedera-the-agent-and-the-barter-contract) |
-| Hedera | Most Profitable Agent | [Hedera](#hedera-the-agent-and-the-barter-contract) |
-| ENS | Best Integration of AI Agents with ENSv2 | [ENS](#ens-names-for-the-agent-and-the-participants) |
+In rural Bolivia a supplier of farm inputs and parts sells today and is paid at harvest, in grain or in cash. That credit is run by eye:
 
-## How it works
+- **Who gets credit, and how much, lives in someone's head and a notebook.**
+- **Terms are the same for everyone**, because working them out per client by hand is not feasible.
+- **Money is tied up until harvest.** Nobody outside can verify the book, so it cannot be turned into cash earlier.
 
-1. **Credit line.** The producer tells the agent how many hectares they farm and which crop. The agent checks the producer against the financial regulator's public registry of debts in execution, sets a line in tonnes and explains the sum.
-2. **Purchase.** The producer buys at any partner supplier. The supplier enters only the amount; that creates a harvest promise.
-3. **Price lock.** The debt is fixed in tonnes on the day of the sale. During the season the agent locks, in tranches, the dollar price of that grain, so the supplier knows what it will collect. Each decision is recorded with its reason.
-4. **Delivery.** The producer delivers at any silo in the network. One token is minted per tonne and the contract splits them: the promised part to the supplier, the rest to the producer.
-5. **Swap.** Grain buyers keep digital dollars in a fund and bid the reference price. Whoever holds tokens swaps them there, or keeps them. The buyer returns the tokens to a silo and takes the grain.
+Fixed terms exist because the process is manual. An agent that has the client's history, the open book, the supplier's capital and the grain price in front of it can set terms per client and per moment, and a contract can make sure it never steps outside what the owner allowed.
 
-Silos take part as they operate today: they hold the grain and certify each delivery. A silo that also buys grain bids in the fund like any other buyer.
+## What the agent decides
 
-There are two instruments. The **harvest promise** is a debt and exists before the harvest. The **grain token** is real grain and exists after delivery. Delivery turns one into the other. The full reasoning is in [`docs/full-cycle.md`](docs/full-cycle.md).
+| Decision | Example from a real run on testnet |
+|---|---|
+| Who gets credit, and how much | Asked for US$ 25,000; the per-client limit is 18,000: cut down and sent for the owner's signature because it is above what the agent may grant alone |
+| Refuse | The debt registry shows a debt for this client: no credit, recorded with the reason |
+| On what terms | 7% margin for a client with five settled campaigns; a higher margin and threshold for a newer one |
+| What happens when a client pays part | 85% of the grain delivered at the due date: the credit is closed and the shortfall rolls to the next campaign with the agreed surcharge |
+| When to turn credit or grain into cash | Sell a credit to the buyers' fund at a discount, swap grain for dollars, or wait: "holding 13 t of maize because the price is 3.2% under its three-month average" |
+| Reference price | Publishes the grain price the contract uses, from Chicago futures less freight |
+| Wait | Doing nothing is also a decision and is recorded with its reason |
 
+Every one of these is a transaction the agent signs with its own Hedera account, or a recorded refusal or wait.
+
+## How the agent makes a decision
+
+```mermaid
+flowchart TD
+  T[Trigger: a credit request<br/>or a review of the book] --> R[Read live state]
+  R --> C[Context for the model<br/>client file · open book · capital left<br/>concentration · grain price and trend]
+  C --> M[Claude reasons and picks a tool<br/>Hedera Agent Kit, autonomous mode]
+  M --> P{Policy: hard rules<br/>checked in code}
+  P -- blocked --> B[Recorded on HCS as<br/>'a limit stopped it']
+  B --> M
+  P -- allowed --> S{Simulate against<br/>the contract}
+  S -- within the agent's cap --> X[Execute on the contract]
+  S -- above the cap --> Q[Propose: stored on the contract,<br/>waits for the owner's wallet]
+  X --> H[Decision + reason to HCS]
+  Q --> H
 ```
-expected harvest  = hectares × expected yield
-line in tonnes    = expected harvest × pledgeable share − open promises
-line in dollars   = line in tonnes × reference price ÷ (1 + margin)
+
+1. **Read.** One call reads the whole desk from the contract: every credit, what was delivered, client capacity and blocks, the buyers' fund, pending proposals, reference prices. A second fetches a year of daily Chicago closes.
+2. **Context.** The model receives numbers computed in code from that state, never numbers it has to trust itself for: capital out, capital left, exposure per client, the client's file (hectares, years as a client, campaigns settled in full and in part, debt-registry result), expected harvest, and for each grain the price against its 20- and 90-day averages. Clients are identified by an id; names never reach the model's output or the chain.
+3. **Reason.** There is no formula. The prompt states the supplier's objective (collect as much as possible this campaign without exceeding available capital or concentrating the book in one client) and the model weighs history, pledged harvest against capacity, free capital, time to harvest and price trend. It chooses the amount and the terms: margin, early and late surcharge, early window, threshold, due date.
+4. **Act through tools.** Each contract operation is one tool built on the Hedera Agent Kit (`BaseTool`): `publicar_precio`, `fijar_capacidad`, `abrir_credito`, `rechazar_credito`, `fijar_precio_futuro`, `ceder_promesa`, `canjear_grano`, `resolver_promesa`, `cotizar_cesion`, `esperar`. Every acting tool requires a reason.
+5. **Guardrails, three layers** (next section).
+6. **Record.** A hook (`AbstractHook`) writes each decision to the desk's HCS topic: type, outcome, client id, amounts, the terms chosen, the figures it was based on, the reason in Spanish and English, and the transaction hash.
+7. **If the model fails**, a conservative fallback runs: it never lends (a credit request is refused and recorded as such), it only settles what is past due.
+
+## Guardrails
+
+**1. In the contract** ([`contracts/Trueque.sol`](contracts/Trueque.sol)). These hold even if the agent's key is stolen.
+
+| Limit | Value |
+|---|---|
+| What the agent may do alone | 50 t per client (credit), per grain (swap) and overall (cession, price lock); what it uses comes back evenly over a day, so splitting an operation does not avoid it |
+| Above that | The agent can only `proponer`; the owner's wallet calls `aprobar` or `rechazar` |
+| Reference price | The agent cannot move it more than 10% from the price at the start of the day |
+| Terms of a credit | Margin 5–15%, surcharges up to 10%, threshold 70–90%, early window up to 90 days, term up to 400 days, one rollover |
+| Clients | Only the owner adds a client; the agent sets capacity for clients already in the book |
+| Selling a credit | Not if it is past due, rolled from a shortfall, or has a price lock |
+| Blocks | A client who defaults is blocked until every other debt of theirs is settled; the owner's manual block is separate |
+
+**2. In code, before a tool runs** ([`src/agent/politicas.ts`](src/agent/politicas.ts), an `AbstractPolicy`). The supplier's own rules: total capital out, at most 30% of it in one client (credits waiting for signature count as used), no credit with a debt in the registry or no answer from it, one credit per request and never more than asked, a published price within 3% of the market reference, a budget of 8 transactions per run. A blocked attempt is itself written to the record.
+
+**3. Human approval.** Proposals appear in the owner's panel with every term before signing. The owner's key never touches the server: each supplier owns their contract from their own wallet.
+
+## The decision record on HCS
+
+Each desk has its own topic. Only the agent's key can submit to it and nobody can edit or delete a message. One message per decision, for example:
+
+```json
+{
+  "v": 1, "tipo": "credito", "resultado": "pide-firma",
+  "cliente": "c-104", "grano": "soya", "montoUsd": 18000, "toneladas": 51.746,
+  "condiciones": { "margen": 0.07, "recargoTemprano": 0.03, "diasTemprano": 30, "recargoTardio": 0.06, "umbral": 0.75 },
+  "motivo": "…", "motivoEn": "…",
+  "datos": { "pedidoUsd": 25000, "libreUsd": 27625, "limiteClienteUsd": 18000 },
+  "propuesta": 0, "tx": "0x…", "fecha": "2026-12-06T02:21:23.000Z"
+}
 ```
 
-| Decision | When | What it does |
-|---|---|---|
-| APPROVES | The credit check is clean and the expected harvest covers the line, within the cap | Opens the credit line |
-| LOCKS | The close is 3% or more above its 20-day average | Locks the price for a quarter of the promised grain |
-| WAITS | The close is under that mark, or it locked less than 30 days ago | Does not lock. Records the reason |
-| ASKS TO SIGN | The line is above the cap written in the contract | Prepares the transaction and waits for a person |
-| SURCHARGES | A promise is past due, or the delivery fell short | Rolls the missing tonnes to the next campaign with the surcharge agreed in the promise |
-| REJECTS | The credit check finds a debt, a promise is past due, or the harvest is fully pledged | Opens no new credit, at any supplier, until it is settled |
+Outcomes: `ejecuta` (done), `recorta` (granted less), `rechaza`, `pide-firma` (waiting for the owner), `espera`, `bloqueada` (a limit stopped the agent). The panel's Agent screen reads the topic back from the mirror node and links every entry to HashScan.
 
-## Real prices
+## What Hedera asks for, and where it is
 
-Grain prices in the app are real: one year of daily Chicago futures closes for soy, corn and wheat, converted to US dollars per tonne. The lock rule runs on that series, so every lock on the chart and every lock in the agent's decision list follows the rule on real data.
+| Smartest DeFi Agent | Where |
+|---|---|
+| An AI agent that decides on and executes at least one DeFi action on Hedera testnet | Credit origination, settlement of a past-due credit, price publication, cession and swap are contract calls signed by the agent account [`0.0.11754502`](https://hashscan.io/testnet/account/0.0.11754502); see its transactions and the [example above](https://hashscan.io/testnet/transaction/0x3acdd76becbf734af3fb40189deeee949811cc2d80b172252183386d06cd8303) |
+| README: setup, architecture, how the agent decides | This document |
+| Demo video of five minutes or less | Not published yet |
+| *Extra:* reacts to live data | Chicago futures closes fetched on every run, and the live state of the contract. When the market feed fails the agent is told so and may not publish a price |
+| *Extra:* guardrails such as spending limits or human approval | Three layers, above. The treasury pattern Hedera suggests: the agent proposes, the owner signs, the contract executes |
+| *Extra:* useful decision audit trail on HCS | One topic per desk, every decision and every blocked attempt, with reasons and figures |
+| *Extra:* x402, ERC-8004 / HCS-14, multiple agents | Not built |
 
-- The reference price for soy is the Chicago close minus US$ 90 of freight, an estimate inside the documented range of 80 to 100.
-- Corn and wheat use the Chicago close as is: no freight discount is documented for them.
-- The app bundles a snapshot of real closes and refreshes it through `/api/precios`.
-- The series comes from a public, unofficial market data endpoint. Production needs a licensed source.
+Hedera services used: **Smart Contract Service** (credit contract per supplier, registry), **Token Service** (three grain tokens and a test dollar, created and minted by a contract through the HTS system contract), **Consensus Service** (decision record), **Agent Kit** (tools, policy, hook), **Mirror Node** (reading the record and account ids).
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  P[Producer] --> APP[AgroPlaza app]
-  B[Grain buyer] --> APP
-  C[Input supplier] --> APP
-  S[Silo] --> APP
-  APP --> AG[Barter agent<br/>Hedera Agent Kit]
-  F[Chicago closes] --> AG
-  AG --> K[Barter contract<br/>EVM]
-  AG --> H[Public record<br/>HCS]
-  K --> T[Grain token<br/>HTS]
-  T <--> BF[Buyers' fund<br/>EVM + digital dollar]
-  ENS[ENS names] -.-> APP
+  W[Supplier's wallet<br/>MetaMask] -->|signs approvals,<br/>sales, withdrawals| D
+  UI[Panel · Next.js] --> API[Server routes]
+  API --> AG[Agent<br/>Claude + Hedera Agent Kit<br/>own Hedera account]
+  MK[Chicago futures] --> AG
+  AG -->|acts within its cap,<br/>proposes above it| D[Desk: Trueque contract<br/>one per supplier]
+  AG -->|every decision| HCS[HCS topic<br/>one per supplier]
+  SILO[Silo] -->|certifies deliveries| D
+  D --> REG[Mesas: registry of desks<br/>+ treasury of the tokens]
+  REG --> HTS[Grain tokens · test dollar<br/>HTS]
+  FUND[Buyers' fund] <-->|dollars for credits and grain| D
 ```
 
-The agent proposes and executes within the caps written in the contract. Anything above them comes back as an unsigned transaction for a person to approve.
+**One desk per wallet, no database.** When a wallet connects for the first time, the server deploys a `Trueque` contract with that wallet as owner, creates its HCS topic, registers both in `Mesas`, loads an opening book and gives up its setup rights (`cerrarMontaje`). From then on only that wallet and the agent, inside its limits, can move anything. `Mesas` is also the treasury of one shared set of HTS tokens, minted only when a registered desk asks; this brought opening a desk down from about 100 HBAR to about 11.
 
----
-
-## Hedera: the agent and the barter contract
-
-### What is used
-
-| Product | Used for | Status |
-|---|---|---|
-| Smart Contract Service (EVM) | Barter contract: credit lines, promises, price locks, delivery and split. Buyers' fund: swap of grain tokens for digital dollars | In progress |
-| Token Service (HTS) | Grain token: one unit per tonne stored in the silo. Test digital dollar for the fund | In progress |
-| Consensus Service (HCS) | Reference price and agent decisions, each with its reason | In progress |
-| Agent Kit | The agent acts within caps; large moves go back for a human signature | In progress |
-| x402 | Selling the reference price per query to other agents | Planned |
-
-### Code
-
-| What | Where |
-|---|---|
-| Credit line formula | [`src/lib/agent.ts`](src/lib/agent.ts), `calcularCupo` |
-| Lock rule on the real series | [`src/lib/agent.ts`](src/lib/agent.ts), `fijaciones` |
-| The lock rule measured against selling at harvest | [`src/lib/agent.ts`](src/lib/agent.ts), `comparar` |
-| Price source and conversion | [`src/app/api/precios/route.ts`](src/app/api/precios/route.ts), [`src/lib/precios.ts`](src/lib/precios.ts) |
-| Contract and record reads | [`src/lib/data.ts`](src/lib/data.ts) |
-| Deployed identifiers | [`src/lib/docs.ts`](src/lib/docs.ts) |
-
-### Requirements
-
-| Hedera asks for | Where we meet it |
-|---|---|
-| An agent that decides and executes at least one DeFi action on testnet or mainnet | To be completed on deployment |
-| Reacts to live data | Real Chicago closes drive the reference price and the lock rule |
-| Guardrails such as spending limits or human approval | Cap on the line the agent can open alone; above it a person signs |
-| Public repository with a README: setup, architecture and how the agent decides | This document and [`docs/full-cycle.md`](docs/full-cycle.md) |
-| Demo video of five minutes or less | Not published yet |
-| The agent's own account, which earns and spends (Most Profitable Agent) | To be completed on deployment |
-| Revenue and cost ledger viewable on HashScan (Most Profitable Agent) | To be completed on deployment |
-
----
-
-## ENS: names for the agent and the participants
-
-Every participant and the agent get a subname under the project name. The agent's name publishes what it does, how to reach it, the accounts it operates and how it wants to be paid.
-
-| Standard | Used for | Status |
-|---|---|---|
-| ENSv2 · subnames | One name per participant and per agent | Planned |
-| ENSIP-25 | Link to the agent's identity registry entry | Planned |
-| ENSIP-26 | Agent description and where to reach it | Planned |
-| ENSIP-28 | Accounts it operates, with signed consent | Planned |
-| ENSIP-31 | Asset and chain it prefers to be paid in | Planned |
-
-### Requirements
-
-| ENS asks for | Where we meet it |
-|---|---|
-| ENS improves the agent's identity or discoverability | To be completed |
-| Names registered on Sepolia or Mainnet that resolve | To be completed |
-| Functional demo, no hard-coded values | To be completed |
-| Link to a working live demo | https://agroplaza.vercel.app |
-
----
-
-## Deployment
-
-| Component | Type | Network | Identifier |
-|---|---|---|---|
-| Barter contract | EVM contract | Hedera testnet | Not deployed yet |
-| Soy token | HTS token | Hedera testnet | Not deployed yet |
-| Buyers' fund | EVM contract | Hedera testnet | Not deployed yet |
-| Test digital dollar | HTS token | Hedera testnet | Not deployed yet |
-| Price record | HCS topic | Hedera testnet | Not deployed yet |
-| Decision record | HCS topic | Hedera testnet | Not deployed yet |
-| Agent account | Account | Hedera testnet | Not deployed yet |
-| Agent name | ENS | Sepolia | Not registered yet |
-
-On deployment, put each identifier in `src/lib/docs.ts`: the docs page links it to the explorer.
-
-## What is real and what is a demo
-
-| Real | Demo |
-|---|---|
-| Grain prices: daily Chicago futures closes, in US dollars per tonne | The freight discount for soy is an estimate; corn and wheat use Chicago as is |
-| The lock rule runs on those real closes; every lock on the chart follows it | Yields per hectare are sample values, pending zone averages |
-| Barter contract, grain token and records on Hedera | The grain: nobody weighs soy, the silo confirms with a button |
-| A parts supplier with nearly 40 years in Santa Cruz as the first test site | Producers, buyers, promises and the agent's ledger are sample accounts |
-| | The credit check in the chat returns a sample result; the query to the registry is not connected. To see each outcome, a number ending in 999 comes back with a debt and one ending in 000 gets no answer |
-
-**One result worth stating.** Over the last twelve months of soy, the lock rule came out level with selling everything at harvest, about 0.1% below. The agent view shows that number as it is. The rule is not there to beat the market: it secures what the supplier collects. The debt is fixed in tonnes on the day of the sale, so each lock fixes what a quarter of that grain will be worth in dollars, with a rule anyone can read. What the project adds is credit that collects itself. The thresholds are parameters to tune against more seasons.
-
-## Repository layout
+**How a credit lives on the contract.** A sale on credit becomes a *harvest promise*: the dollars are converted to grain at the reference price of the day, plus the margin, and that tonnage is fixed. When the silo certifies a delivery, grain tokens are minted and applied to the client's promises. At the due date, a promise fully delivered is settled; one delivered above its threshold rolls its shortfall, with the surcharge, to the next campaign and the client keeps their line; below the threshold the client is blocked. Before harvest the holder can lock a forward price against the buyers' fund, or sell the whole promise to the fund at a discount for the days left.
 
 | Path | Contents |
 |---|---|
-| `src/app/` | Routes. Each page is thin and renders a view |
-| `src/app/api/precios/route.ts` | Real Chicago closes, in US dollars per tonne |
-| `src/components/views/` | The content of each page |
-| `src/components/landing/` | Hero, animated system diagram, credit line calculator and docs sections |
-| `src/components/price-chart.tsx` | Price chart with the agent's locks |
-| `src/lib/agent.ts` | The agent's rules: credit line, price locks, comparison |
-| `src/lib/precios.ts`, `src/lib/mercado.ts` | Price series, reference price and the hook that refreshes it |
-| `src/lib/data.ts` | Data layer: sample accounts and promises today |
-| `src/lib/dict-en.ts`, `src/lib/dict-es.ts` | Every text in the app, in English and Spanish |
-| `src/lib/docs.ts` | Technical facts and deployed identifiers |
-| `docs/full-cycle.md` | The whole cycle: who lends, what backs the producer, what the agent decides |
-| `docs/ai-usage.md` | Record of AI usage, per contributor |
+| [`contracts/Trueque.sol`](contracts/Trueque.sol) | A supplier's credit desk: promises, terms, cap and proposals, price locks, cession, deliveries, rollover, swap |
+| [`contracts/Mesas.sol`](contracts/Mesas.sol) | Registry of desks and treasury of the HTS tokens |
+| [`src/agent/`](src/agent) | The agent: prompt and loop (`agente.ts`), tools (`herramientas.ts`), hard rules (`politicas.ts`), run state (`sesion.ts`), chain and HCS (`cadena.ts`), market (`mercado.ts`), sessions (`acceso.ts`), opening a desk (`mesa.ts`) |
+| [`src/app/api/`](src/app/api) | Routes: desk, state, agent request and review, decisions, wallet session, stand-in silo |
+| [`src/lib/chain/`](src/lib/chain) | Reader of the contract, types, ABIs and deployed identifiers |
+| [`src/lib/exposicion.ts`](src/lib/exposicion.ts) | Capital out and concentration: one definition for the agent's rules and the screens |
+| [`src/components/`](src/components) | Panel (Today, Credits, Cash, Agent), landing and docs pages |
+| [`scripts/hedera.mts`](scripts/hedera.mts) | Compile, deploy, seed, and an end-to-end scenario that checks every balance on testnet |
+| [`scripts/agente.mts`](scripts/agente.mts) | Run the agent from the terminal |
 
-## Run it
+## Try it
+
+1. Open the app and press **Connect wallet** (MetaMask; Hedera testnet is added automatically).
+2. Press **Open my desk** and sign the sign-in message (free). In about a minute you own a contract with sample clients and four open credits, and receive a little test HBAR for gas.
+3. Follow the six guided steps on **Today**:
+   1. Ask for a credit: try US$ 25,000 for the large contractor. The agent cuts it to the per-client limit and, being above its cap, sends it for your signature.
+   2. Approve it with your wallet.
+   3. See it in **Credits**.
+   4. Register a delivery of grain for a client.
+   5. Press **Review now** after the short maize credit falls due (15 minutes after the desk opens): the agent settles it and rolls the shortfall.
+   6. Sell a credit to the buyers' fund from **Cash**.
+4. **Agent** shows every decision with its reason and links to the public record.
+
+Without a wallet the panel shows the sample desk, read-only.
+
+## Run it locally
+
+Requires Node 24.22 or later and a Hedera testnet account (ECDSA) with test HBAR from [portal.hedera.com](https://portal.hedera.com).
 
 ```bash
 npm install
+cp .env.example .env.local     # fill in the operator account and the Anthropic key
+npx tsx scripts/hedera.mts compilar    # build both contracts
+npx tsx scripts/hedera.mts cuentas     # create the agent, silo and buyer accounts
+npx tsx scripts/hedera.mts registro    # deploy the registry and create the four tokens (once, ~100 HBAR)
+npx tsx scripts/hedera.mts desplegar   # deploy the sample desk and its topic
+npx tsx scripts/hedera.mts sembrar     # load its opening book
 npm run dev
 ```
 
-Open http://localhost:3000. Requires Node 20 or later.
+Open http://localhost:3000. Keys live only in `.env.local`, which is not committed; on a host they go in its secret store. The supplier's key is never on the server.
 
-| Route | For |
+```bash
+npx tsx scripts/hedera.mts escenario                    # the whole credit cycle on testnet, with every balance checked
+npx tsx scripts/agente.mts solicitud c-104 25000 90     # ask the agent for a credit
+npx tsx scripts/agente.mts tick                         # have it review the book
+npx tsx scripts/agente.mts decisiones                   # read the record back from HCS
+```
+
+## What is real and what is simulated
+
+| Real | Simulated |
 |---|---|
-| `/` | Home: how it works, real prices and the five actors |
-| `/docs` | Technical docs: agent, sponsors, deployment and scope |
-| `/productor` | Producer: ask for a credit line, see promises and grain, swap tokens |
-| `/insumos` | Input supplier: record a sale, swap tokens, see promises in its favour |
-| `/silo` | Silo: record deliveries, see the split and the grain in custody |
-| `/comprador` | Grain buyer: the buyers' fund, the bid and grain withdrawal |
-| `/agente` | Agent: price chart, decisions, comparison, income and costs |
+| Contracts and tokens on Hedera testnet | The clients and the supplier's numbers (capital, concentration limit) are invented sample data |
+| The agent's decisions, its transactions and their HCS record | The debt-registry answer: each sample client carries a fixed result |
+| Grain prices: daily Chicago futures closes, in US dollars per tonne; soy less US$ 90 of freight (an estimate inside a documented range of 80 to 100) | The silo: the server signs the delivery certificate with a stand-in silo key |
+| Wallet signatures of the owner | The buyers' fund and its test dollars |
 
-The app opens in English. The EN / ES switch in the header changes every text to Spanish and the choice is remembered on the device.
+The price series comes from a public, unofficial market data endpoint; production needs a licensed source. Anyone may open a desk during the hackathon; access control for who may open one is not built.
 
-### Where each part connects
+## What comes next
 
-| File | What to connect |
+| Today | Next |
 |---|---|
-| `src/lib/data.ts` | Contract and record reads. Set `esDemo` to `false` once connected |
-| `src/lib/agent.ts` | `pedirCupo`: the conversation with the agent |
-| `src/components/registrar-venta.tsx` | Creating the promise in the contract |
-| `src/components/registrar-entrega.tsx` | Recording the delivery in the contract |
-| `src/components/operar-tokens.tsx` | Swapping tokens against the buyers' fund, and withdrawing grain |
-| `src/components/views/productor-view.tsx`, `insumos-view.tsx`, `comprador-view.tsx` | The `CUENTA` constant: the session account |
-
-## Scope and next steps
-
-| Today | Next step |
-|---|---|
-| The supplier funds the credit, as it does today | A pool that buys promises, so suppliers are paid on the day of the sale |
-| Tokens swap for digital dollars at the reference price, against a buyers' fund | An open market on a Hedera exchange, with the agent keeping its price near the reference |
-| A grain token is worth what the silo actually holds | Partner silos signing each delivery with their own account |
-| A missed delivery rolls to the next campaign with a surcharge fixed in advance | Harvest insurance that covers the promise when the weather fails |
-| Payments use a test digital dollar | Cash-out to bolivianos by QR |
+| Sample directory of clients | Import the supplier's own book and history |
+| Debt-registry result is a fixture | Query the public registry of debts |
+| Stand-in silo | Partner silos signing each delivery with their own account |
+| MetaMask | Social login, for owners who have never used a wallet |
+| The supplier funds the credit and can sell it to a test fund | A real pool that buys credits, so suppliers are paid on the day of the sale |
+| Test dollar | Cash-out to bolivianos |
 
 ## How we used AI
 
-AI tools were used as coding and research assistants. What they produced, and what a person decided or checked, is recorded per contributor in [`docs/ai-usage.md`](docs/ai-usage.md). Every pull request with AI-assisted work updates that file; see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+AI tools were used as coding and research assistants. What they produced, and what a person decided or checked, is recorded per contributor in [`docs/ai-usage.md`](docs/ai-usage.md); see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Stack
 
-Next.js (App Router) · TypeScript · Tailwind CSS · motion · lenis
+Next.js (App Router) · TypeScript · Tailwind CSS · Solidity · ethers · Hedera Agent Kit · Hiero SDK · LangChain · Claude
