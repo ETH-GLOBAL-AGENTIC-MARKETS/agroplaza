@@ -159,6 +159,9 @@ function clasificar(falla: unknown): ErrorBilletera {
 }
 
 async function asegurarRed(eth: Ethereum) {
+  // Already there: ask the wallet for nothing more.
+  const actual = await eth.request({ method: "eth_chainId" }).catch(() => null);
+  if (typeof actual === "string" && Number(actual) === Number(CADENA.chainId)) return;
   try {
     await eth.request({ method: "wallet_switchEthereumChain", params: [{ chainId: CADENA.chainId }] });
   } catch (falla) {
@@ -175,6 +178,8 @@ async function asegurarRed(eth: Ethereum) {
 export async function conectar() {
   const eth = ethereum();
   if (!eth) throw new ErrorBilletera("sin-billetera");
+  // One request at a time: a second one while the wallet's window is open confuses it.
+  if (estado.conectando) return;
   poner({ conectando: true });
   try {
     const cuentas = await eth.request({ method: "eth_requestAccounts" });
