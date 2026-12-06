@@ -304,6 +304,7 @@ export const es: Dict = {
 
   billetera: {
     conectar: "Conectar billetera",
+    desconectar: "Desconectar",
     conectando: "Conectando…",
     sinBilletera: "No hay una billetera en este navegador. Instala MetaMask para firmar.",
     rechazada: "Cancelaste la firma. No se cambió nada.",

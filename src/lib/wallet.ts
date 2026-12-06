@@ -72,15 +72,37 @@ function poner(parcial: Partial<EstadoBilletera>) {
 const primera = (valor: unknown) =>
   Array.isArray(valor) && typeof valor[0] === "string" ? valor[0] : null;
 
+/**
+ * The page connects only when the person presses "connect". Having done so is
+ * remembered in this browser, so a reload keeps them in; "disconnect" forgets it.
+ */
+const RECORDAR = "agroplaza:billetera";
+const recordada = () => {
+  try {
+    return window.localStorage.getItem(RECORDAR) === "1";
+  } catch {
+    return false;
+  }
+};
+const recordar = (si: boolean) => {
+  try {
+    if (si) window.localStorage.setItem(RECORDAR, "1");
+    else window.localStorage.removeItem(RECORDAR);
+  } catch {
+    // storage is off: the connection lasts until the page reloads
+  }
+};
+
 function subscribe(oyente: () => void) {
   oyentes.add(oyente);
   const eth = ethereum();
   if (oyentes.size === 1 && eth) {
-    // Pick up an account the person already allowed, without asking again.
-    eth
-      .request({ method: "eth_accounts" })
-      .then((cuentas) => poner({ cuenta: primera(cuentas) }))
-      .catch(() => undefined);
+    if (recordada()) {
+      eth
+        .request({ method: "eth_accounts" })
+        .then((cuentas) => poner({ cuenta: primera(cuentas) }))
+        .catch(() => undefined);
+    }
     eth.on?.("accountsChanged", alCambiar);
   }
   return () => {
@@ -90,7 +112,20 @@ function subscribe(oyente: () => void) {
 }
 
 function alCambiar(cuentas: unknown) {
+  // The wallet reports its accounts whether or not the person connected here.
+  if (!recordada()) return;
   poner({ cuenta: primera(cuentas) });
+}
+
+/** Leaves the wallet: the page forgets the account and the server session ends. */
+export async function desconectar() {
+  recordar(false);
+  poner({ cuenta: null });
+  try {
+    await fetch("/api/sesion", { method: "DELETE", credentials: "same-origin" });
+  } catch {
+    // the cookie expires on its own
+  }
 }
 
 const mismo = (a: string | null, b: string) => a !== null && a.toLowerCase() === b.toLowerCase();
@@ -144,6 +179,7 @@ export async function conectar() {
   try {
     const cuentas = await eth.request({ method: "eth_requestAccounts" });
     await asegurarRed(eth);
+    recordar(true);
     poner({ cuenta: primera(cuentas) });
   } catch (falla) {
     throw clasificar(falla);

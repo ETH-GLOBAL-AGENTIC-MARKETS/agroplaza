@@ -1,12 +1,12 @@
 "use client";
 
-import { Wallet } from "lucide-react";
+import { LogOut, Wallet } from "lucide-react";
 import { useRef, useState } from "react";
 import { ErrorApi, iniciarSesion, textoApi, useEstado } from "@/lib/estado";
 import { enlaces } from "@/lib/config";
 import { ofrecerMesa, useMesa } from "@/lib/mesa";
 import { useT } from "@/lib/i18n";
-import { ErrorBilletera, conectar, firmarMensaje, useBilletera } from "@/lib/wallet";
+import { ErrorBilletera, conectar, desconectar, firmarMensaje, useBilletera } from "@/lib/wallet";
 import { Aviso } from "./panel";
 import { Button } from "./ui";
 
@@ -110,6 +110,15 @@ export function BilleteraChip() {
           {datos.contrato.id}
         </a>
       ) : null}
+      <button
+        type="button"
+        onClick={() => void desconectar()}
+        aria-label={t.billetera.desconectar}
+        title={t.billetera.desconectar}
+        className="-mr-1 inline-flex size-6 items-center justify-center rounded-full text-ink-soft hover:text-ink"
+      >
+        <LogOut className="size-3.5" aria-hidden />
+      </button>
     </span>
   );
 }

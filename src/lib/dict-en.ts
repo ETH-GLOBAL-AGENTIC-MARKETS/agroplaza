@@ -302,6 +302,7 @@ export const en = {
 
   billetera: {
     conectar: "Connect wallet",
+    desconectar: "Disconnect",
     conectando: "Connecting…",
     sinBilletera: "There is no wallet in this browser. Install MetaMask to sign.",
     rechazada: "You cancelled the signature. Nothing changed.",
