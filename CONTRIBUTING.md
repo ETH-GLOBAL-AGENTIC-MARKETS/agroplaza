@@ -16,4 +16,4 @@ Every text shown in the app lives in `src/lib/dict-en.ts` and `src/lib/dict-es.t
 
 ## Deployments
 
-When a contract, token or topic is deployed, put its identifier in `src/lib/docs.ts` and update the tables in the README.
+Deployed identifiers live in `src/lib/chain/deployment.json`, written by `scripts/hedera.mts`. When they change, update the identifiers in the README and in `public/llms.txt`.

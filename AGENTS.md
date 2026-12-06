@@ -18,6 +18,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Building AgroPlaza
 
-Before changing code, read `docs/build/README.md`: what is being built, what already works, how the contract behaves, and the rules every task follows. Task briefs are next to it.
+Before changing code, read `docs/build/README.md`: what is being built, what already works, where things are, how the contracts behave, the routes, and the rules. The product itself is described in `README.md`.
 
 Keys live in `.env.local` and never appear in code, docs, logs or commits. The client directory and the supplier's numbers in `src/lib/` are invented sample data.
