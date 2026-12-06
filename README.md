@@ -13,7 +13,7 @@ Built at ETHGlobal Agentic Markets, for Hedera's **Smartest DeFi Agent** prize.
 | Sample desk's decision record (HCS) | [`0.0.11755592`](https://hashscan.io/testnet/topic/0.0.11755592) |
 | Agent account | [`0.0.11754502`](https://hashscan.io/testnet/account/0.0.11754502) |
 | A decision the agent executed | [settling a past-due credit](https://hashscan.io/testnet/transaction/0x3acdd76becbf734af3fb40189deeee949811cc2d80b172252183386d06cd8303) |
-| Live app | Not redeployed yet: run it locally (below) |
+| Live app | https://agroplaza.vercel.app |
 | Demo video | Not published yet |
 
 ## The problem
@@ -24,7 +24,37 @@ In rural Bolivia a supplier of farm inputs and parts sells today and is paid at 
 - **Terms are the same for everyone**, because working them out per client by hand is not feasible.
 - **Money is tied up until harvest.** Nobody outside can verify the book, so it cannot be turned into cash earlier.
 
+### Where this comes from
+
+This is not a guess about how farm credit might work. The team includes a person who works in this trade in Santa Cruz, at a supplier of parts and inputs that has sold on credit against the harvest for nearly 40 years, and the product was shaped around how that desk is actually run:
+
+- Clients order at the start of the campaign and pay when they deliver the harvest. Some are producers; others are harvest contractors who are themselves paid in grain.
+- A client who delivers most of what they owe is not a defaulter. In practice they keep their line, the shortfall moves to the next campaign with a surcharge, and they can buy again. That is the rollover rule in the contract, and the reason the threshold (70–90% delivered) is a term the agent sets per client rather than a constant.
+- The surcharge on a shortfall is traditionally one flat figure for everyone. It is flat because nobody recalculates it per client by hand. The owner's question was direct: why not a lower surcharge for whoever settles in the first weeks, and a higher one after? That is the early window and the two surcharges.
+- A debt in the public registry of debts means no credit, with no exceptions. That one is a hard rule the agent cannot reason around.
+- The owner's real worry is not a single bad client but two things at once: too much of the book in one name, and capital stuck until harvest when it is needed to restock. Hence the concentration limit, and the agent's choice between holding a credit and selling it early.
+
+The clients, amounts and the supplier's figures in this repository are invented sample data. No real customer or business data is in the code, the contracts or the record.
+
 Fixed terms exist because the process is manual. An agent that has the client's history, the open book, the supplier's capital and the grain price in front of it can set terms per client and per moment, and a contract can make sure it never steps outside what the owner allowed.
+
+## Words used here
+
+| Word | Meaning |
+|---|---|
+| Supplier (owner) | The business that sells parts and inputs on credit. The user of this product. Owns one desk |
+| Client | A farmer or contractor who buys on credit and pays at harvest |
+| Desk (*mesa*) | One supplier's credit book on Hedera: a `Trueque` contract plus an HCS topic |
+| Harvest promise (*promesa*) | One credit. A debt written in tonnes of grain, with its terms fixed when it opens |
+| Margin | Extra grain on top of the amount sold: the supplier's cover against price moves |
+| Threshold | Share of the grain that must be delivered by the due date for the client to keep their line |
+| Rollover | Moving an undelivered shortfall, plus a surcharge, to the next campaign |
+| Reference price | The dollar price per tonne the contract uses to turn dollars into grain. Published by the agent |
+| Buyers' fund | Dollars deposited by grain buyers. It buys credits at a discount and grain at the reference price |
+| Cession | Selling a whole credit to the fund before harvest: cash now, less a discount for the days left |
+| Price lock | Fixing today's price for part of the grain still owed, against the fund |
+| Agent's cap | Tonnes the agent may commit by itself; above it, the owner signs |
+| Silo | Where grain is delivered and certified. Delivery turns owed grain into grain tokens |
 
 ## What the agent decides
 
@@ -160,6 +190,29 @@ flowchart LR
 4. **Agent** shows every decision with its reason and links to the public record.
 
 Without a wallet the panel shows the sample desk, read-only.
+
+## Demo video: script
+
+Five minutes or less. Everything below happens on Hedera testnet and can be recorded from the live app. Record at 1440 px wide, in English (the EN / ES switch is at the top right).
+
+**Before recording**
+
+- Use a wallet that has never opened a desk. Open the desk at least 15 minutes before recording scene 5: the opening book has one maize credit, 85% delivered, that falls due 15 minutes after the desk is created, and the agent can only settle it after that.
+- Each agent run takes up to a minute. Cut the waiting in the edit; do not speed up the decision appearing.
+- Keep HashScan open in a second tab on the agent account and on the desk's topic (both linked from the **Agent** screen).
+
+| # | Time | On screen | What to say |
+|---|---|---|---|
+| 1 | 0:00–0:30 | Landing page: headline, then "The problem" cards | A supplier of farm inputs in Bolivia sells today and is paid at harvest, in grain. Who gets credit and on what terms is decided from memory; terms are the same for everyone; the money is stuck until harvest. We built this with someone who runs that desk for a living |
+| 2 | 0:30–0:55 | Connect wallet → "Open my desk" → the **Today** screen with the guided steps and the four figures | Each supplier gets their own contract on Hedera, owned by their wallet. The server never holds the owner's key. An AI agent with its own Hedera account works this book inside limits written in the contract |
+| 3 | 0:55–1:55 | **Credits → New credit**. Pick the large contractor; point at the client file and its source labels; ask for US$ 25,000 at 90 days; the decision card | The agent reads the client's history, what they already owe, the supplier's free capital and the live grain price. It decides the amount and the terms itself: here it cuts the request to the per-client limit and sets a low margin because this client has five settled campaigns. Then show a second request for the client with a debt in the registry: refused, with the reason |
+| 4 | 1:55–2:35 | **Today**: the "waiting for your signature" card with all terms → Approve → MetaMask → the credit appears in **Credits** | That amount is above what the agent may commit alone, and that limit is enforced by the contract, not by the prompt. So the agent can only propose; the owner signs. This is the guardrail: spending limit plus human approval for large moves |
+| 5 | 2:35–3:25 | **Credits**: register a delivery for a client → **Today → Review now** → the decision "Closed the overdue credit… rolled the shortfall" → the rolled balance in **Credits** | A client delivered 85% of their grain. The agent settles the due credit and, because they passed their threshold, rolls the shortfall to the next campaign with the surcharge agreed up front. In the same review it decided to hold the maize it received, because the price is under its three-month average: waiting is a decision, and it is recorded |
+| 6 | 3:25–4:00 | **Cash**: what the fund pays for each credit → "Sell to the fund" → sign | When the supplier needs cash before harvest, a credit can be sold to the buyers' fund at a discount for the days left. The agent weighs this too: it sells only when what the freed capital earns beats the discount |
+| 7 | 4:00–4:40 | **Agent** screen: limits, the list of decisions with reasons → click "Public record" → HashScan topic message → agent account's transactions | Every decision, every refusal, and every time a limit stopped the agent is written to Hedera Consensus Service with its reason and its numbers. Nobody can edit it. This is the audit trail: you can see not only what the agent did but why |
+| 8 | 4:40–5:00 | The architecture diagram from this README, or the landing page's "Why it can be trusted" | An agent that makes credit decisions a person used to make by eye, executes them on Hedera, cannot exceed what the owner allowed, and leaves a public reason for each one |
+
+**The three things the video must make obvious** (they are what the prize judges): the agent *decides* (different clients get different answers and terms, and it explains why); the agent *acts* (its own account signs real transactions, shown on HashScan); the agent is *bounded* (contract limits, owner signature, public record).
 
 ## Run it locally
 
