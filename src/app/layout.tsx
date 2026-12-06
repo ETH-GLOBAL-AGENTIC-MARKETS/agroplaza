@@ -19,6 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://agroplaza.vercel.app"),
   title: {
     default: `${site.name} — Sell on credit, collect in grain`,
     template: `%s · ${site.name}`,

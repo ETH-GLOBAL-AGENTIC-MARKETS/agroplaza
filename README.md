@@ -1,3 +1,5 @@
+<img src="docs/brand/mark.svg" alt="AgroPlaza" width="72" />
+
 # AgroPlaza
 
 **An AI agent that runs a farm supplier's credit desk on Hedera.** It decides who gets credit against the next harvest, how much and on what terms, what to do when a client pays only part, and when to turn open credits into cash. It acts by itself inside limits written in a contract, asks for the owner's wallet signature above them, and writes every decision, with its reason, to a public record.
