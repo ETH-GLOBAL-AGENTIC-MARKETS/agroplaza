@@ -103,7 +103,7 @@ export const es: Dict = {
       pasos: [
         {
           titulo: "Conecta una wallet",
-          texto: "MetaMask; la red de pruebas de Hedera se agrega sola.",
+          texto: "Una billetera EVM como MetaMask o Rabby; la red de pruebas de Hedera se agrega sola.",
         },
         {
           titulo: "Se crea tu mesa",
@@ -347,6 +347,7 @@ export const es: Dict = {
     abrirTitulo: "Abrir mi mesa",
     abrirTexto:
       "Desplegamos un contrato propio en la red de pruebas de Hedera con tu wallet como dueña, cargamos una cartera de ejemplo con clientes y créditos, y enviamos a tu wallet un poco de HBAR de prueba para el gas. Toma cerca de un minuto.",
+    cancelar: "Cancelar",
     abrirBoton: "Abrir mi mesa",
     firmando: "Esperando a tu wallet…",
     firmandoNota: "Firma el mensaje corto en tu wallet. No cuesta nada y solo prueba que la cuenta es tuya.",
@@ -389,7 +390,8 @@ export const es: Dict = {
     conectar: "Conectar billetera",
     desconectar: "Desconectar",
     conectando: "Conectando…",
-    sinBilletera: "No hay una billetera en este navegador. Instala MetaMask para firmar.",
+    sinBilletera: "No hay una billetera en este navegador. Sirve cualquier billetera EVM que admita redes personalizadas (MetaMask, Rabby, Coinbase Wallet, Brave); la red de pruebas de Hedera se agrega sola.",
+    elegir: "Elige una billetera",
     rechazada: "Cancelaste la firma. No se cambió nada.",
     cuentaEquivocada:
       "Esta cuenta de la billetera no es la del proveedor. Cambia a la cuenta del proveedor e intenta de nuevo.",

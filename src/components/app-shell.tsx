@@ -7,7 +7,7 @@ import { useEffect, type ReactNode } from "react";
 import { paginas } from "@/lib/config";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { BilleteraChip } from "./billetera";
+import { BilleteraChip, SelectorBilletera } from "./billetera";
 import { AbrirMesa, AvisoMuestra } from "./mesa";
 import { Cargando } from "./panel";
 import { useMesa } from "@/lib/mesa";
@@ -71,6 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {t.site.demo}
             </span>
             <BilleteraChip />
+            <SelectorBilletera />
             <LangToggle />
           </div>
         </div>

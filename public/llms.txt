@@ -50,7 +50,7 @@
 
 ## How to try it
 
-1. Open the app and connect a wallet (MetaMask; Hedera testnet is added automatically).
+1. Open the app and connect a wallet (an EVM wallet such as MetaMask or Rabby; Hedera testnet is added automatically).
 2. Press "Open my desk": about a minute later you own a contract with sample clients and four open credits, and receive a little test HBAR for gas.
 3. Follow the six guided steps on the Today screen: ask for a credit (US$ 25,000 for the large contractor is cut to the per-client limit and sent for signature), approve it, see it in Credits, register a delivery, press "Review now" after the short maize credit falls due, sell a credit to the fund.
 4. The Agent screen lists every decision with its reason and links to the public record.

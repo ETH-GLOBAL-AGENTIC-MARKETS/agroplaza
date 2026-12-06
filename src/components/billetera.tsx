@@ -222,3 +222,51 @@ export function EntrarConWallet({
     </div>
   );
 }
+
+/** Shown when several wallets are installed: pick the one to connect. */
+export function SelectorBilletera() {
+  const { t } = useT();
+  const { eligiendo, opciones, elegir, cancelarEleccion } = useBilletera();
+  const [error, setError] = useState<string | null>(null);
+  const textoError = useTextoError();
+  if (!eligiendo) return null;
+  return (
+    <div
+      role="dialog"
+      aria-label={t.billetera.elegir}
+      className="fixed top-18 right-4 left-4 z-30 rounded-2xl border border-line bg-surface p-4 shadow-xl shadow-black/50 sm:left-auto sm:w-80"
+    >
+      <p className="text-sm font-semibold">{t.billetera.elegir}</p>
+      <ul className="mt-3 space-y-2">
+        {opciones.map((o) => (
+          <li key={o.rdns}>
+            <button
+              type="button"
+              onClick={() => {
+                setError(null);
+                elegir(o.rdns).catch((f) => setError(textoError(f)));
+              }}
+              className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-line px-3 text-left text-sm hover:border-ink-soft focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              {o.icon ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={o.icon} alt="" className="size-6 rounded" />
+              ) : (
+                <Wallet className="size-5 text-ink-soft" aria-hidden />
+              )}
+              {o.name}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {error ? (
+        <div className="mt-3">
+          <Aviso>{error}</Aviso>
+        </div>
+      ) : null}
+      <Button variant="quiet" className="mt-2 min-h-9" onClick={cancelarEleccion}>
+        {t.mesa.cancelar}
+      </Button>
+    </div>
+  );
+}

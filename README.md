@@ -178,7 +178,7 @@ flowchart LR
 
 ## Try it
 
-1. Open the app and press **Connect wallet** (MetaMask; Hedera testnet is added automatically).
+1. Open the app and press **Connect wallet** (an EVM wallet such as MetaMask or Rabby; Hedera testnet is added automatically).
 2. Press **Open my desk** and sign the sign-in message (free). In about a minute you own a contract with sample clients and four open credits, and receive a little test HBAR for gas.
 3. Follow the six guided steps on **Today**:
    1. Ask for a credit: try US$ 25,000 for the large contractor. The agent cuts it to the per-client limit and, being above its cap, sends it for your signature.

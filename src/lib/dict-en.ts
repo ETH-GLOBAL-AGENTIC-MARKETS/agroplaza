@@ -101,7 +101,7 @@ export const en = {
       pasos: [
         {
           titulo: "Connect a wallet",
-          texto: "MetaMask; Hedera testnet is added automatically.",
+          texto: "An EVM wallet such as MetaMask or Rabby; Hedera testnet is added automatically.",
         },
         {
           titulo: "Your desk is created",
@@ -345,6 +345,7 @@ export const en = {
     abrirTitulo: "Open my desk",
     abrirTexto:
       "We deploy a contract of your own on Hedera testnet with your wallet as its owner, load a sample book of clients and credits, and send your wallet a little test HBAR for gas. It takes about a minute.",
+    cancelar: "Cancel",
     abrirBoton: "Open my desk",
     firmando: "Waiting for your wallet…",
     firmandoNota: "Sign the short message in your wallet. It is free and only proves the account is yours.",
@@ -387,7 +388,8 @@ export const en = {
     conectar: "Connect wallet",
     desconectar: "Disconnect",
     conectando: "Connecting…",
-    sinBilletera: "There is no wallet in this browser. Install MetaMask to sign.",
+    sinBilletera: "There is no wallet in this browser. Any EVM wallet that supports custom networks works (MetaMask, Rabby, Coinbase Wallet, Brave); Hedera testnet is added automatically.",
+    elegir: "Choose a wallet",
     rechazada: "You cancelled the signature. Nothing changed.",
     cuentaEquivocada:
       "This wallet account is not the supplier's. Switch to the supplier's account and try again.",
