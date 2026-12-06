@@ -6,6 +6,7 @@
 import { Contract, Interface, JsonRpcProvider } from "ethers";
 import { clienteDeHash } from "../clientes";
 import abi from "./trueque.abi.json";
+import abiMesas from "./mesas.abi.json";
 import despliegue from "./deployment.json";
 import {
   GRANO_DE_ID,
@@ -28,9 +29,71 @@ export const proveedorRpc = () =>
 
 export const interfaz = new Interface(abi);
 
-/** Read-only contract. Pass a signer to send transactions. */
-export const contrato = (runner: ConstructorParameters<typeof Contract>[2] = proveedorRpc()) =>
-  new Contract(despliegue.trueque, abi, runner);
+/**
+ * A supplier's desk: its own contract and its own topic of decisions.
+ * `MESA_MUESTRA` is the one the project deployed for show; every other desk
+ * is found in the registry by the supplier's wallet.
+ */
+export interface Mesa {
+  proveedor: string;
+  trueque: string;
+  tema: string | null;
+}
+
+export const MESA_MUESTRA: Mesa = {
+  proveedor: despliegue.cuentas.proveedor.evm,
+  trueque: despliegue.trueque,
+  tema: despliegue.tema ?? null,
+};
+
+/** Read-only contract of a desk. Pass a signer to send transactions. */
+export const contrato = (
+  runner: ConstructorParameters<typeof Contract>[2] = proveedorRpc(),
+  direccion: string = despliegue.trueque,
+) => new Contract(direccion, abi, runner);
+
+/** The registry of desks, which is also the treasury of the shared tokens. */
+export const registro = (runner: ConstructorParameters<typeof Contract>[2] = proveedorRpc()) =>
+  new Contract(despliegue.registro, abiMesas, runner);
+
+const conocidas = new Map<string, Mesa>();
+
+/** The desk of a supplier's wallet, or null when it has none yet. */
+export async function mesaDe(cuenta: string): Promise<Mesa | null> {
+  const clave = cuenta.toLowerCase();
+  const sabida = conocidas.get(clave);
+  if (sabida) return sabida;
+  const [trueque, tema] = (await registro().de(cuenta)) as [string, bigint];
+  if (/^0x0{40}$/.test(trueque)) return null;
+  const mesa: Mesa = { proveedor: cuenta, trueque, tema: tema > 0n ? `0.0.${tema}` : null };
+  conocidas.set(clave, mesa);
+  return mesa;
+}
+
+/** Forgets what is remembered about a wallet's desk (after creating one). */
+export const olvidarMesa = (cuenta: string) => conocidas.delete(cuenta.toLowerCase());
+
+const ids = new Map<string, string>();
+
+/** Hedera id (0.0.N) of an account or contract address; the address itself if the mirror node does not know it. */
+async function idDe(direccion: string, tipo: "accounts" | "contracts"): Promise<string> {
+  const sabido = ids.get(direccion);
+  if (sabido) return sabido;
+  try {
+    const r = await fetch(`${MIRROR}/api/v1/${tipo}/${direccion}`, { cache: "no-store" });
+    if (r.ok) {
+      const j = (await r.json()) as { account?: string; contract_id?: string };
+      const id = j.account ?? j.contract_id;
+      if (id) {
+        ids.set(direccion, id);
+        return id;
+      }
+    }
+  } catch {
+    // fall through
+  }
+  return direccion;
+}
 
 // ---- unit conversions: the contract works in kg, micro-dollars and basis points
 
@@ -100,10 +163,14 @@ function propuesta(id: number, llamada: string, estado: bigint, creada: bigint):
   return { id, estado: ESTADOS_PROPUESTA[Number(estado)], fecha: fecha(creada), funcion, detalle };
 }
 
-/** The whole book in one call. */
-export async function leerEstado(): Promise<EstadoChain> {
-  const c = contrato();
-  const prov = despliegue.cuentas.proveedor.evm;
+/** The whole book of a desk in one call. */
+export async function leerEstado(mesa: Mesa = MESA_MUESTRA): Promise<EstadoChain> {
+  const c = contrato(proveedorRpc(), mesa.trueque);
+  const prov = mesa.proveedor;
+  const propia = mesa.trueque === despliegue.trueque;
+  const [idContrato, idProveedor] = propia
+    ? [despliegue.truequeId, despliegue.cuentas.proveedor.id]
+    : await Promise.all([idDe(mesa.trueque, "contracts"), idDe(prov, "accounts")]);
   const granos: Grano[] = ["soya", "maiz", "trigo"];
 
   const [vistaPromesas, vistaClientes, vistaFondo, vistaPropuestas, tope, descuento, dias, caja, ...resto] =
@@ -190,10 +257,10 @@ export async function leerEstado(): Promise<EstadoChain> {
 
   return {
     leido: new Date().toISOString(),
-    contrato: { evm: despliegue.trueque, id: despliegue.truequeId },
-    tema: despliegue.tema ?? null,
+    contrato: { evm: mesa.trueque, id: idContrato },
+    tema: mesa.tema,
     tokens: despliegue.tokens as EstadoChain["tokens"],
-    cuentas: despliegue.cuentas as EstadoChain["cuentas"],
+    cuentas: { ...despliegue.cuentas, proveedor: { evm: prov, id: idProveedor } } as EstadoChain["cuentas"],
     parametros: {
       topeAgenteToneladas: deKg(tope),
       descuentoAnual: deBps(descuento),

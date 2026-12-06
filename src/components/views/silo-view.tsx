@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { EntrarConWallet, useLlamada } from "@/components/billetera";
+import { EntrarConWallet, PedirBilletera, useLlamada } from "@/components/billetera";
 import { Aviso, Enlace, campo } from "@/components/panel";
 import { Badge, Button, PageHeader } from "@/components/ui";
 import { enlaces } from "@/lib/config";
@@ -76,9 +76,13 @@ export function SiloView() {
               className={campo}
             />
           </div>
-          <Button type="submit" variant="primary" disabled={trabajando}>
-            {trabajando ? a.registrando : a.boton}
-          </Button>
+          {llamada.puede ? (
+            <Button type="submit" variant="primary" disabled={trabajando}>
+              {trabajando ? a.registrando : a.boton}
+            </Button>
+          ) : (
+            <PedirBilletera />
+          )}
         </form>
 
         {llamada.necesitaSesion ? (

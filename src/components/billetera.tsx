@@ -3,6 +3,8 @@
 import { Wallet } from "lucide-react";
 import { useRef, useState } from "react";
 import { ErrorApi, iniciarSesion, textoApi, useEstado } from "@/lib/estado";
+import { enlaces } from "@/lib/config";
+import { ofrecerMesa, useMesa } from "@/lib/mesa";
 import { useT } from "@/lib/i18n";
 import { ErrorBilletera, conectar, firmarMensaje, useBilletera } from "@/lib/wallet";
 import { Aviso } from "./panel";
@@ -30,10 +32,10 @@ export function useTextoError() {
   };
 }
 
-/** Wallet state for the screens that sign: who is connected and whether it is the supplier. */
+/** Wallet state for the screens that sign: who is connected and which desk is theirs. */
 export function useFirma() {
-  const { datos } = useEstado();
-  const billetera = useBilletera(datos?.cuentas.proveedor.evm);
+  const { modo, cuenta, mesa } = useMesa();
+  const { conectando } = useBilletera();
   const textoError = useTextoError();
   const [error, setError] = useState<string | null>(null);
 
@@ -46,10 +48,17 @@ export function useFirma() {
     }
   }
 
+  const propia =
+    modo === "propia" && mesa !== null && cuenta !== null &&
+    mesa.proveedor.toLowerCase() === cuenta.toLowerCase();
+
   return {
-    proveedorEvm: datos?.cuentas.proveedor.evm,
-    ...billetera,
-    puede: billetera.esProveedor,
+    modo,
+    cuenta,
+    mesa,
+    conectando,
+    /** Only on the connected wallet's own desk can the panel sign or command the agent. */
+    puede: propia,
     error,
     setError,
     textoError,
@@ -57,10 +66,11 @@ export function useFirma() {
   };
 }
 
-/** Header chip: connect, or show the connected account and whether it is the supplier's. */
+/** Header chip: connect, or show the connected account and its desk. */
 export function BilleteraChip() {
   const { t } = useT();
-  const { cuenta, esProveedor, conectando, conectar: alConectar, error } = useFirma();
+  const { cuenta, puede, conectando, conectar: alConectar, error } = useFirma();
+  const { datos } = useEstado();
 
   if (!cuenta) {
     return (
@@ -88,27 +98,38 @@ export function BilleteraChip() {
       className="inline-flex min-h-9 items-center gap-2 rounded-full border border-line px-3 text-xs whitespace-nowrap"
       title={cuenta}
     >
-      <span
-        className={`size-1.5 rounded-full ${esProveedor ? "bg-ok" : "bg-accent"}`}
-        aria-hidden
-      />
+      <span className={`size-1.5 rounded-full ${puede ? "bg-ok" : "bg-accent"}`} aria-hidden />
       <span className="font-mono">{corta(cuenta)}</span>
-      <span className="hidden text-ink-soft 2xl:inline">
-        {esProveedor ? t.billetera.esProveedor : t.billetera.otraCuenta}
-      </span>
+      {puede && datos ? (
+        <a
+          href={enlaces.contrato(datos.contrato.id)}
+          target="_blank"
+          rel="noreferrer"
+          className="hidden font-mono text-[10px] text-ink-soft underline-offset-4 hover:text-ink hover:underline sm:inline"
+        >
+          {datos.contrato.id}
+        </a>
+      ) : null}
     </span>
   );
 }
 
-/** Shown next to a signing button when the wallet cannot sign yet. */
+/**
+ * Replaces any button that signs or commands the agent when the panel is not
+ * on the connected wallet's own desk: says why, and offers the next step.
+ */
 export function PedirBilletera() {
   const { t } = useT();
   const { cuenta, puede, conectando, conectar: alConectar, error } = useFirma();
   if (puede) return null;
   return (
     <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-ink-soft">
-      <span>{cuenta ? t.billetera.cuentaEquivocada : t.billetera.para}</span>
-      {cuenta ? null : (
+      <span>{cuenta ? t.mesa.otraMesa : t.mesa.invitacion}</span>
+      {cuenta ? (
+        <Button variant="outline" className="min-h-9" onClick={() => ofrecerMesa(cuenta)}>
+          {t.mesa.abrirBoton}
+        </Button>
+      ) : (
         <Button variant="outline" className="min-h-9" onClick={alConectar} disabled={conectando}>
           {conectando ? t.billetera.conectando : t.billetera.conectar}
         </Button>
@@ -155,9 +176,10 @@ export function useLlamada<T>(alExito?: (resultado: T) => void | Promise<void>) 
   /** Sign in, then repeat the call that was refused. */
   async function entrar(): Promise<T | undefined> {
     const repetir = pendiente.current;
-    if (!firma.proveedorEvm || !repetir) return undefined;
+    if (!firma.cuenta || !repetir) return undefined;
+    const mesa = { proveedor: firma.cuenta, trueque: firma.mesa?.trueque ?? "" };
     try {
-      await iniciarSesion((mensaje) => firmarMensaje(firma.proveedorEvm!, mensaje));
+      await iniciarSesion(firma.cuenta, (mensaje) => firmarMensaje(mesa, mensaje));
     } catch (falla) {
       setError(
         falla instanceof ErrorBilletera ? firma.textoError(falla) : textoApi(falla, t.comun.errorAgente),

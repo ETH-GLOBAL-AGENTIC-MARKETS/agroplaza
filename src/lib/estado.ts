@@ -10,6 +10,7 @@ import type {
 } from "./chain/types";
 import { getCliente } from "./clientes";
 import { calcularLibro } from "./exposicion";
+import { useMesa } from "./mesa";
 
 /**
  * The supplier's book, read from `/api/estado` and refreshed every 15 seconds
@@ -104,23 +105,44 @@ async function pedir<T>(url: string): Promise<T> {
   return (await respuesta.json()) as T;
 }
 
-const almacenEstado = crearAlmacen<EstadoChain>((fresco) =>
-  pedir<EstadoChain>(fresco ? "/api/estado?fresco=1" : "/api/estado"),
-);
+/** One store per desk, so switching account never shows one desk's data under another. */
+const almacenes = new Map<string, ReturnType<typeof crearAlmacen<never>>>();
 
-const almacenDecisiones = crearAlmacen<DecisionRegistrada[]>(async () => {
-  const { decisiones } = await pedir<{ decisiones: DecisionRegistrada[] }>(
-    "/api/agente/decisiones?limite=50",
+function almacenDe<T>(
+  clave: string,
+  leer: (fresco: boolean) => Promise<T>,
+): ReturnType<typeof crearAlmacen<T>> {
+  let almacen = almacenes.get(clave);
+  if (!almacen) {
+    almacen = crearAlmacen<T>(leer) as unknown as ReturnType<typeof crearAlmacen<never>>;
+    almacenes.set(clave, almacen);
+  }
+  return almacen as unknown as ReturnType<typeof crearAlmacen<T>>;
+}
+
+/** The book as it stands on the network, for the desk being looked at. */
+export function useEstado() {
+  const { clave, consulta } = useMesa();
+  return useLectura(
+    almacenDe<EstadoChain>(`estado:${clave}`, (fresco) =>
+      pedir<EstadoChain>(
+        `/api/estado${[consulta, fresco ? "fresco=1" : ""].filter(Boolean).reduce((s, p, i) => s + (i ? "&" : "?") + p, "")}`,
+      ),
+    ),
   );
-  return decisiones;
-});
+}
 
-/** The book as it stands on the network. */
-export const useEstado = () => useLectura(almacenEstado);
-
-/** The agent's decisions, newest first, as read back from the topic. */
+/** The agent's decisions, newest first, as read back from the desk's topic. */
 export function useDecisiones() {
-  const lectura = useLectura(almacenDecisiones);
+  const { clave, consulta } = useMesa();
+  const lectura = useLectura(
+    almacenDe<DecisionRegistrada[]>(`decisiones:${clave}`, async () => {
+      const { decisiones } = await pedir<{ decisiones: DecisionRegistrada[] }>(
+        `/api/agente/decisiones?limite=50${consulta ? `&${consulta}` : ""}`,
+      );
+      return decisiones;
+    }),
+  );
   const decisiones = lectura.datos
     ? [...lectura.datos].sort((a, b) => b.secuencia - a.secuencia)
     : null;
@@ -144,6 +166,7 @@ export class ErrorApi extends Error {
   constructor(
     readonly clase: "no-existe" | "sesion" | "permiso" | "ocupado" | "servidor" | "red" | "datos",
     readonly detalle?: string,
+    readonly estado?: number,
   ) {
     super(clase);
   }
@@ -174,8 +197,8 @@ export async function enviar<T>(url: string, cuerpo?: unknown): Promise<T> {
       // The body was not JSON.
     }
     // Another agent run is in progress: the server's own message says so.
-    if (respuesta.status === 429) throw new ErrorApi("ocupado", detalle);
-    throw new ErrorApi(respuesta.status >= 500 ? "servidor" : "datos", detalle);
+    if (respuesta.status === 429) throw new ErrorApi("ocupado", detalle, 429);
+    throw new ErrorApi(respuesta.status >= 500 ? "servidor" : "datos", detalle, respuesta.status);
   }
   try {
     return (await respuesta.json()) as T;
@@ -195,13 +218,22 @@ export function textoApi(falla: unknown, textos: { [clase: string]: string }) {
 }
 
 /**
- * Open a session: the server gives a text, the supplier's wallet signs it and
- * the server sets a cookie. `firmar` is the wallet's `signMessage`.
+ * Open a session for `cuenta`: the server gives a text, the wallet signs it
+ * (a free signature) and the server sets a cookie. Does nothing when this
+ * wallet already has a session.
  */
-export async function iniciarSesion(firmar: (mensaje: string) => Promise<string>) {
-  const { mensaje } = await pedir<{ activa: boolean; mensaje: string }>("/api/sesion");
-  const firma = await firmar(mensaje);
-  await enviar("/api/sesion", { mensaje, firma });
+export async function iniciarSesion(
+  cuenta: string,
+  firmar: (mensaje: string) => Promise<string>,
+) {
+  const sesion = await pedir<{ activa: boolean; cuenta?: string | null; mensaje: string }>(
+    "/api/sesion",
+  );
+  if (sesion.activa && sesion.cuenta && sesion.cuenta.toLowerCase() === cuenta.toLowerCase()) {
+    return;
+  }
+  const firma = await firmar(sesion.mensaje);
+  await enviar("/api/sesion", { mensaje: sesion.mensaje, firma });
 }
 
 export interface RespuestaDecisiones {

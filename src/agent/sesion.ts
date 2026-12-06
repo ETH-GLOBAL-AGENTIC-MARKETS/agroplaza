@@ -8,7 +8,7 @@
 import type { Client } from "@hiero-ledger/sdk";
 import { RENDIMIENTO } from "../lib/agent";
 import { clientes, type ClienteFicha } from "../lib/clientes";
-import { leerEstado } from "../lib/chain/lectura";
+import { leerEstado, type Mesa } from "../lib/chain/lectura";
 import { calcularLibro } from "../lib/exposicion";
 import type { Decision, EstadoChain } from "../lib/chain/types";
 import type { Grano, Mercado } from "../lib/types";
@@ -47,19 +47,23 @@ export class Sesion {
   bloqueadasRegistradas = 0;
   /** Records that could not be written to the topic. */
   fallosRegistro: string[] = [];
-  readonly contrato = contratoDe("AGENT_PRIVATE_KEY");
+  readonly contrato;
   readonly hedera: Client = clienteAgente();
   private cola: Promise<unknown> = Promise.resolve();
 
   private constructor(
+    readonly mesa: Mesa,
     public estado: EstadoChain,
     public mercado: Mercado,
     readonly solicitud?: Solicitud,
-  ) {}
+  ) {
+    this.contrato = contratoDe("AGENT_PRIVATE_KEY", mesa.trueque);
+  }
 
-  static async abrir(solicitud?: Solicitud) {
-    const [estado, mercado] = await Promise.all([leerEstado(), leerMercado()]);
-    return new Sesion(estado, mercado, solicitud);
+  /** Opens a run on one desk: every read and write of the run goes to that desk's contract and topic. */
+  static async abrir(solicitud: Solicitud | undefined, mesa: Mesa) {
+    const [estado, mercado] = await Promise.all([leerEstado(mesa), leerMercado()]);
+    return new Sesion(mesa, estado, mercado, solicitud);
   }
 
   /** Capital out, capital left and concentration, as the screens compute them (pending proposals included). */
@@ -77,7 +81,7 @@ export class Sesion {
   /** Writes a decision to the topic and keeps it. A failed write leaves the decision flagged, not lost. */
   async registrar(decision: Decision) {
     try {
-      await escribirTema(this.hedera, decision);
+      await escribirTema(this.hedera, this.mesa.tema, decision);
     } catch (error) {
       decision.sinRegistro = true;
       this.fallosRegistro.push(error instanceof Error ? error.message.slice(0, 200) : "error");
@@ -98,7 +102,7 @@ export class Sesion {
   }
 
   async refrescar() {
-    this.estado = await leerEstado();
+    this.estado = await leerEstado(this.mesa);
   }
 
   cerrar() {

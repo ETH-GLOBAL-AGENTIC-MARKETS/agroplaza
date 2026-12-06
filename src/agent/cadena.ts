@@ -16,8 +16,9 @@ const GAS_FIJO = 1_500_000n;
 
 type Metodo = string;
 
-export const contratoDe = (variable: "AGENT_PRIVATE_KEY" | "SILO_PRIVATE_KEY") =>
-  contrato(new Wallet(secreto(variable), proveedorRpc()));
+/** The contract of a desk, signed with a server key. The agent and the silo are the same accounts for every desk. */
+export const contratoDe = (variable: "AGENT_PRIVATE_KEY" | "SILO_PRIVATE_KEY", trueque: string) =>
+  contrato(new Wallet(secreto(variable), proveedorRpc()), trueque);
 
 /** All the text an error carries about why a call reverted. */
 function textoDeError(error: unknown): string {
@@ -151,10 +152,10 @@ export function ajustar(decision: Decision): string {
 }
 
 /** Writes one decision to the topic. Returns its sequence number. */
-export async function escribirTema(cliente: Client, decision: Decision): Promise<number> {
-  if (!despliegue.tema) throw new ErrorAgente("El contrato no tiene tema de decisiones", 500);
+export async function escribirTema(cliente: Client, tema: string | null, decision: Decision): Promise<number> {
+  if (!tema) throw new ErrorAgente("La mesa no tiene tema de decisiones", 500);
   const respuesta = await new TopicMessageSubmitTransaction()
-    .setTopicId(despliegue.tema)
+    .setTopicId(tema)
     .setMessage(ajustar(decision))
     .execute(cliente);
   const recibo = await respuesta.getReceipt(cliente);
@@ -162,9 +163,9 @@ export async function escribirTema(cliente: Client, decision: Decision): Promise
 }
 
 /** The latest decisions, newest first, read back from the mirror node. */
-export async function leerTema(limite = 50): Promise<DecisionRegistrada[]> {
-  if (!despliegue.tema) return [];
-  const url = `${MIRROR}/api/v1/topics/${despliegue.tema}/messages?order=desc&limit=${Math.min(Math.max(limite, 1), 100)}`;
+export async function leerTema(tema: string | null, limite = 50): Promise<DecisionRegistrada[]> {
+  if (!tema) return [];
+  const url = `${MIRROR}/api/v1/topics/${tema}/messages?order=desc&limit=${Math.min(Math.max(limite, 1), 100)}`;
   const respuesta = await fetch(url, { cache: "no-store" });
   if (!respuesta.ok) throw new ErrorAgente(`El nodo espejo respondió ${respuesta.status}`, 502);
   const cuerpo = (await respuesta.json()) as {

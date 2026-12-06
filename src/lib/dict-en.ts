@@ -134,6 +134,7 @@ export const en = {
     decide: "How it answers",
     sponsorsTitle: "What we use, and why",
     deployTitle: "Contract, tokens and record",
+    deployNota: "Every supplier has its own contract and its own topic of decisions, found in the registry by wallet. The four tokens are one shared set. The contract and topic listed here belong to the sample desk.",
     scopeTitle: "What's real and what's next",
     cols: {
       sponsor: "Provider",
@@ -194,25 +195,25 @@ export const en = {
       },
     ],
     sponsorsUso: [
-      "Credit contract: clients, credits, price locks, deliveries, cessions and the supplier's signature.",
-      "Grain tokens, one per tonne held, and a test digital dollar for the buyers' fund.",
-      "The public record: every decision of the agent, with its reason.",
+      "Credit contract, one per supplier: clients, credits, price locks, deliveries, cessions and the supplier's signature.",
+      "Grain tokens, one per tonne held, and a test digital dollar for the buyers' fund. They are one shared set, held by the registry.",
+      "The public record, one topic per supplier: every decision of the agent, with its reason.",
       "The agent's tools and the policies that keep it inside its limits.",
     ],
     despliegues: [
-      { componente: "Credit contract", tipo: "EVM contract" },
+      { componente: "Registry of desks and token treasury", tipo: "EVM contract" },
       { componente: "Soy token", tipo: "HTS token" },
       { componente: "Corn token", tipo: "HTS token" },
       { componente: "Wheat token", tipo: "HTS token" },
       { componente: "Test digital dollar", tipo: "HTS token" },
-      { componente: "Record of decisions", tipo: "HCS topic" },
+      { componente: "Sample desk: credit contract", tipo: "EVM contract" },
+      { componente: "Sample desk: record of decisions", tipo: "HCS topic" },
       { componente: "Agent account", tipo: "Account" },
-      { componente: "Supplier account", tipo: "Account" },
     ],
     realYDemo: [
       {
-        real: "The contract, the grain tokens and the record of decisions are deployed on Hedera testnet. The panel reads the book from them.",
-        demo: "It is a test network: the tokens and the digital dollar have no value.",
+        real: "Each supplier who connects a wallet gets a contract of its own and a topic of decisions on Hedera testnet. The panel reads the book from them.",
+        demo: "It is a test network: the tokens and the digital dollar have no value. The desk shown without a wallet is a read-only sample.",
       },
       {
         real: "Grain prices are daily closes of Chicago futures, in dollars per tonne.",
@@ -251,6 +252,27 @@ export const en = {
     ],
   },
 
+  mesa: {
+    eyebrow: "Your desk",
+    muestra: "This is a sample desk. Connect your wallet to open your own.",
+    falloBusqueda: "We could not look up your desk. Showing the sample desk.",
+    invitacion: "This is a sample desk. Connect your wallet to open your own and sign.",
+    otraMesa: "You are looking at the sample desk. Open your own desk to sign.",
+    buscando: "Looking for your desk…",
+    abrirTitulo: "Open my desk",
+    abrirTexto:
+      "We deploy a contract of your own on Hedera testnet with your wallet as its owner, load a sample book of clients and credits, and send your wallet a little test HBAR for gas. It takes about a minute.",
+    abrirBoton: "Open my desk",
+    firmando: "Waiting for your wallet…",
+    firmandoNota: "Sign the short message in your wallet. It is free and only proves the account is yours.",
+    abriendoCorto: "Opening your desk…",
+    abriendo:
+      "Opening your desk on Hedera. This is one operation and takes about a minute; keep this page open.",
+    ocupada: "Another desk is being opened right now. Try again in a few seconds.",
+    sinFondos: "There are no test funds left to open new desks. You can look at the sample desk.",
+    verMuestra: "See the sample desk",
+  },
+
   comun: {
     cargando: "Reading the book from the network…",
     errorRed: "We could not read the network. We will try again in a moment.",
@@ -281,9 +303,6 @@ export const en = {
   billetera: {
     conectar: "Connect wallet",
     conectando: "Connecting…",
-    esProveedor: "Supplier's account",
-    otraCuenta: "Not the supplier's account",
-    para: "To sign, connect the supplier's wallet.",
     sinBilletera: "There is no wallet in this browser. Install MetaMask to sign.",
     rechazada: "You cancelled the signature. Nothing changed.",
     cuentaEquivocada:

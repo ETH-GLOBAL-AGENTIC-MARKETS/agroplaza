@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { EntrarConWallet, useLlamada } from "@/components/billetera";
+import { EntrarConWallet, PedirBilletera, useLlamada } from "@/components/billetera";
 import { DecisionCard } from "@/components/decision-card";
 import { Aviso, Cargando, Dato, Vacio } from "@/components/panel";
 import { campo } from "@/components/panel";
@@ -30,6 +30,7 @@ export function EvaluarView() {
     void recargar(true);
   });
   const trabajando = llamada.trabajando;
+  const puede = llamada.puede;
   const a = t.evaluar;
 
   const ficha = clientes.find((c) => c.id === id);
@@ -113,9 +114,13 @@ export function EvaluarView() {
             </div>
           </div>
 
-          <Button type="submit" variant="primary" disabled={trabajando}>
-            {a.enviar}
-          </Button>
+          {puede ? (
+            <Button type="submit" variant="primary" disabled={trabajando}>
+              {a.enviar}
+            </Button>
+          ) : (
+            <PedirBilletera />
+          )}
           {error || llamada.error ? <Aviso>{error ?? llamada.error}</Aviso> : null}
           {llamada.necesitaSesion ? (
             <EntrarConWallet entrar={() => void llamada.entrar()} trabajando={trabajando} />

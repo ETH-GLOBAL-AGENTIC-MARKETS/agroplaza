@@ -6,7 +6,6 @@
  */
 import { BrowserProvider, Contract } from "ethers";
 import { useSyncExternalStore } from "react";
-import despliegue from "./chain/deployment.json";
 import abi from "./chain/trueque.abi.json";
 import { GRANO_ID, type Grano } from "./chain/types";
 
@@ -96,8 +95,8 @@ function alCambiar(cuentas: unknown) {
 
 const mismo = (a: string | null, b: string) => a !== null && a.toLowerCase() === b.toLowerCase();
 
-/** The connected account, and whether it is the supplier's. */
-export function useBilletera(proveedorEvm: string | undefined) {
+/** The connected account. */
+export function useBilletera() {
   const actual = useSyncExternalStore(
     subscribe,
     () => estado,
@@ -106,7 +105,6 @@ export function useBilletera(proveedorEvm: string | undefined) {
   return {
     cuenta: actual.cuenta,
     conectando: actual.conectando,
-    esProveedor: proveedorEvm ? mismo(actual.cuenta, proveedorEvm) : false,
     conectar,
   };
 }
@@ -154,22 +152,28 @@ export async function conectar() {
   }
 }
 
-/** The contract with the supplier's signer. Refuses any other account. */
-async function contratoFirmado(proveedorEvm: string) {
+/** The desk a call goes to: its contract, and the wallet that owns it. */
+export interface MesaFirma {
+  proveedor: string;
+  trueque: string;
+}
+
+/** The desk's contract with the owner's signer. Refuses any other account. */
+async function contratoFirmado(mesa: MesaFirma) {
   const eth = ethereum();
   if (!eth) throw new ErrorBilletera("sin-billetera");
   await asegurarRed(eth);
   const proveedor = new BrowserProvider(eth);
   const firmante = await proveedor.getSigner();
-  if (!mismo(await firmante.getAddress(), proveedorEvm)) {
+  if (!mismo(await firmante.getAddress(), mesa.proveedor)) {
     throw new ErrorBilletera("cuenta-equivocada");
   }
-  return new Contract(despliegue.trueque, abi, firmante);
+  return new Contract(mesa.trueque, abi, firmante);
 }
 
-async function llamar(proveedorEvm: string, funcion: string, args: unknown[]): Promise<string> {
+async function llamar(mesa: MesaFirma, funcion: string, args: unknown[]): Promise<string> {
   try {
-    const c = await contratoFirmado(proveedorEvm);
+    const c = await contratoFirmado(mesa);
     const tx = await c[funcion](...args, { gasLimit: GAS });
     await tx.wait();
     return tx.hash as string;
@@ -179,20 +183,20 @@ async function llamar(proveedorEvm: string, funcion: string, args: unknown[]): P
 }
 
 /** Each returns the transaction hash once the network has confirmed it. */
-export const aprobar = (proveedorEvm: string, id: number) => llamar(proveedorEvm, "aprobar", [id]);
-export const rechazar = (proveedorEvm: string, id: number) => llamar(proveedorEvm, "rechazar", [id]);
-export const retirarUsd = (proveedorEvm: string, usd: number) =>
-  llamar(proveedorEvm, "retirarUsd", [aMicroUsd(usd)]);
-export const retirarTokens = (proveedorEvm: string, grano: Grano, toneladas: number) =>
-  llamar(proveedorEvm, "retirarTokens", [GRANO_ID[grano], aKg(toneladas)]);
+export const aprobar = (mesa: MesaFirma, id: number) => llamar(mesa, "aprobar", [id]);
+export const rechazar = (mesa: MesaFirma, id: number) => llamar(mesa, "rechazar", [id]);
+export const retirarUsd = (mesa: MesaFirma, usd: number) =>
+  llamar(mesa, "retirarUsd", [aMicroUsd(usd)]);
+export const retirarTokens = (mesa: MesaFirma, grano: Grano, toneladas: number) =>
+  llamar(mesa, "retirarTokens", [GRANO_ID[grano], aKg(toneladas)]);
 
 /** Sign a text with the supplier's wallet, to open a session with the server. */
-export async function firmarMensaje(proveedorEvm: string, mensaje: string): Promise<string> {
+export async function firmarMensaje(mesa: MesaFirma, mensaje: string): Promise<string> {
   try {
     const eth = ethereum();
     if (!eth) throw new ErrorBilletera("sin-billetera");
     const firmante = await new BrowserProvider(eth).getSigner();
-    if (!mismo(await firmante.getAddress(), proveedorEvm)) {
+    if (!mismo(await firmante.getAddress(), mesa.proveedor)) {
       throw new ErrorBilletera("cuenta-equivocada");
     }
     return await firmante.signMessage(mensaje);

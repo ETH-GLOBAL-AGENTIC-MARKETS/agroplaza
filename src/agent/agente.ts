@@ -15,7 +15,7 @@ import { ChatAnthropic } from "@langchain/anthropic";
 import { createAgent } from "langchain";
 import { clientes, getCliente } from "../lib/clientes";
 import { LIMITES, type Decision } from "../lib/chain/types";
-import { despliegue } from "../lib/chain/lectura";
+import { despliegue, type Mesa } from "../lib/chain/lectura";
 import { COMPROMETIBLE } from "../lib/agent";
 import { objetivo, proveedor } from "../lib/proveedor";
 import { granos } from "../lib/precios";
@@ -229,18 +229,18 @@ function toolkitDe(s: Sesion) {
 }
 
 /** A client asks for credit. */
-export function solicitar(solicitud: Solicitud): Promise<Resultado> {
-  return exclusivo(() => solicitarSinCola(solicitud));
+export function solicitar(solicitud: Solicitud, mesa: Mesa): Promise<Resultado> {
+  return exclusivo(() => solicitarSinCola(solicitud, mesa));
 }
 
-async function solicitarSinCola(solicitud: Solicitud): Promise<Resultado> {
+async function solicitarSinCola(solicitud: Solicitud, mesa: Mesa): Promise<Resultado> {
   if (!getCliente(solicitud.cliente)) throw new ErrorAgente(`El cliente ${solicitud.cliente} no está en el directorio`, 404);
   if (!(solicitud.montoUsd > 0)) throw new ErrorAgente("montoUsd debe ser mayor que cero", 400);
   const minimo = modoDemo() ? 0.001 : proveedor.plazoMinimoDias;
   if (!(solicitud.plazoDias >= minimo) || solicitud.plazoDias > proveedor.plazoMaximoDias) {
     throw new ErrorAgente(`plazoDias debe estar entre ${minimo} y ${proveedor.plazoMaximoDias}`, 400);
   }
-  const s = await Sesion.abrir(solicitud);
+  const s = await Sesion.abrir(solicitud, mesa);
   try {
     const tarea = `Solicitud de crédito: el cliente ${solicitud.cliente} pide ${solicitud.montoUsd} US$ a ${solicitud.plazoDias} días. Decide y actúa. La tarea termina con una decisión de crédito sobre este cliente: abrir_credito (lo pedido o menos) o rechazar_credito. Antes, si hace falta, publica el precio del grano, fija la capacidad del cliente o cede una promesa para liberar capital.`;
     const tieneCredito = (d: Decision[]) => d.some((x) => x.tipo === "credito" && x.cliente === solicitud.cliente && x.montoUsd !== undefined);
@@ -251,12 +251,12 @@ async function solicitarSinCola(solicitud: Solicitud): Promise<Resultado> {
 }
 
 /** The periodic review. */
-export function revisarLibro(): Promise<Resultado> {
-  return exclusivo(revisarSinCola);
+export function revisarLibro(mesa: Mesa): Promise<Resultado> {
+  return exclusivo(() => revisarSinCola(mesa));
 }
 
-async function revisarSinCola(): Promise<Resultado> {
-  const s = await Sesion.abrir();
+async function revisarSinCola(mesa: Mesa): Promise<Resultado> {
+  const s = await Sesion.abrir(undefined, mesa);
   try {
     const tarea = `Revisión periódica del libro. Mira, en este orden: (1) precio de referencia de cada grano: publícalo si falta, está vencido o se movió respecto del cierre de Chicago menos flete; (2) fijar precio a futuro de parte de alguna promesa si el precio está alto frente a su media y el proveedor carga mucho riesgo de precio sin cubrir; (3) ceder promesas al fondo si el capital libre es escaso y compensa el descuento; (4) canjear grano que el proveedor tenga en el contrato, o mantenerlo; (5) resolver promesas vencidas. Decide cada punto; si nada conviene, usa esperar y di por qué.`;
     return await ejecutar(s, tarea, (d) => d.length > 0, (api, causa) => respaldoRevision(s, api, causa));

@@ -3,8 +3,9 @@
  *
  *   npx tsx scripts/hedera.mts compilar    build ABI and bytecode
  *   npx tsx scripts/hedera.mts cuentas     create agent, silo and buyer accounts
- *   npx tsx scripts/hedera.mts desplegar   deploy the contract and create its tokens
- *   npx tsx scripts/hedera.mts tema        create the HCS topic for agent decisions
+ *   npx tsx scripts/hedera.mts registro    deploy the registry of desks and create the shared tokens (once)
+ *   npx tsx scripts/hedera.mts desplegar   deploy the show desk with its topic, owned by the operator
+ *   npx tsx scripts/hedera.mts mesa <0x>   open a desk with the opening book for a wallet
  *   npx tsx scripts/hedera.mts escenario   run the whole cycle and check every balance
  *   npx tsx scripts/hedera.mts estado      print the book as the app reads it
  *   npx tsx scripts/hedera.mts sembrar [s] load the supplier's opening book on a fresh contract;
@@ -61,6 +62,8 @@ type Despliegue = {
   tokens: Record<string, { evm: string; id: string }>;
   cuentas: Record<string, { evm: string; id: string }>;
   tema?: string;
+  /** The Mesas contract: which desk belongs to which supplier. */
+  registro?: string;
 };
 
 /** Hedera account or contract id (0.0.x) for an EVM address. */
@@ -99,11 +102,12 @@ async function compilar() {
   const require = createRequire(import.meta.url);
   const solc = require("solc");
   const fuente = readFileSync(resolve(raiz, "contracts/Trueque.sol"), "utf8");
+  const fuenteMesas = readFileSync(resolve(raiz, "contracts/Mesas.sol"), "utf8");
   const salida = JSON.parse(
     solc.compile(
       JSON.stringify({
         language: "Solidity",
-        sources: { "Trueque.sol": { content: fuente } },
+        sources: { "Trueque.sol": { content: fuente }, "Mesas.sol": { content: fuenteMesas } },
         settings: {
           optimizer: { enabled: true, runs: 200 },
           viaIR: true,
@@ -120,7 +124,42 @@ async function compilar() {
   const c = salida.contracts["Trueque.sol"].Trueque;
   escribirJson(SALIDA, { abi: c.abi, bytecode: "0x" + c.evm.bytecode.object });
   escribirJson(ABI, c.abi);
+  const m = salida.contracts["Mesas.sol"].Mesas;
+  escribirJson(resolve(raiz, "contracts/out/Mesas.json"), { abi: m.abi, bytecode: "0x" + m.evm.bytecode.object });
+  escribirJson(resolve(raiz, "src/lib/chain/mesas.abi.json"), m.abi);
   console.log(`Compilado. Código desplegado: ${c.evm.deployedBytecode.object.length / 2} bytes (límite 24576)`);
+}
+
+/**
+ * Deploys the registry of desks, which is also the treasury of the tokens,
+ * and creates the four tokens in it. Once: redeploying forgets every desk.
+ */
+async function registro() {
+  const { abi, bytecode } = leerJson<{ abi: ethers.InterfaceAbi; bytecode: string }>(resolve(raiz, "contracts/out/Mesas.json"));
+  const operador = cartera("HEDERA_PRIVATE_KEY");
+  const desplegado = await new ethers.ContractFactory(abi, bytecode, operador).deploy({ gasLimit: 3_000_000n });
+  await desplegado.waitForDeployment();
+  const direccion = await desplegado.getAddress();
+  const c = new ethers.Contract(direccion, abi, operador);
+  console.log(`Registro: ${direccion}`);
+
+  const tokens: Despliegue["tokens"] = {};
+  const lista: [string, number, string, string, number][] = [
+    ["soya", GRANOS.soya, "AgroPlaza Soya", "SOYA", 3],
+    ["maiz", GRANOS.maiz, "AgroPlaza Maiz", "MAIZ", 3],
+    ["trigo", GRANOS.trigo, "AgroPlaza Trigo", "TRIGO", 3],
+    ["dolar", DOLAR, "AgroPlaza Dolar de prueba", "USDP", 6],
+  ];
+  for (const [nombre, tipo, largo, simbolo, decimales] of lista) {
+    await enviar(c, "crearToken", [tipo, largo, simbolo, decimales], { value: ethers.parseEther("25"), gasLimit: 1_500_000n });
+    const evm: string = await c.token(tipo);
+    tokens[nombre] = { evm, id: idToken(evm) };
+    console.log(`  ${nombre}: ${tokens[nombre].id}`);
+  }
+  const despliegue = leerJson<Despliegue>(DESPLIEGUE);
+  despliegue.registro = direccion;
+  despliegue.tokens = tokens;
+  escribirJson(DESPLIEGUE, despliegue);
 }
 
 async function cuentas() {
@@ -143,82 +182,28 @@ async function cuentas() {
   }
 }
 
+/** Deploys the show desk, owned by the operator account, with no book. */
 async function desplegar() {
-  const { abi, bytecode } = leerJson<{ abi: ethers.InterfaceAbi; bytecode: string }>(SALIDA);
+  const { crearMesa } = await import("../src/agent/mesa");
   const operador = cartera("HEDERA_PRIVATE_KEY");
-  const agente = cartera("AGENT_PRIVATE_KEY");
-  const silo = cartera("SILO_PRIVATE_KEY");
-  const comprador = cartera("BUYER_PRIVATE_KEY");
-
-  const fabrica = new ethers.ContractFactory(abi, bytecode, operador);
-  const contrato = await fabrica.deploy(agente.address, { gasLimit: 6_000_000n });
-  await contrato.waitForDeployment();
-  const trueque = await contrato.getAddress();
-  console.log(`Trueque: ${trueque}`);
-  const c = new ethers.Contract(trueque, abi, operador);
-
-  const tokens: Despliegue["tokens"] = {};
-  const lista: [string, number, string, string][] = [
-    ["soya", GRANOS.soya, "AgroPlaza Soya", "SOYA"],
-    ["maiz", GRANOS.maiz, "AgroPlaza Maiz", "MAIZ"],
-    ["trigo", GRANOS.trigo, "AgroPlaza Trigo", "TRIGO"],
-    ["dolar", DOLAR, "AgroPlaza Dolar de prueba", "USDP"],
-  ];
-  for (const [nombre, tipo, largo, simbolo] of lista) {
-    await enviar(c, "crearToken", [tipo, largo, simbolo], { value: ethers.parseEther("25"), gasLimit: 1_500_000n });
-    const evm: string = tipo === DOLAR ? await c.dolar() : await c.tokenGrano(tipo);
-    tokens[nombre] = { evm, id: idToken(evm) };
-    console.log(`  ${nombre}: ${tokens[nombre].id}`);
-  }
-
-  await enviar(c, "fijarSilo", [silo.address, true]);
-  await enviar(c, "retirarHbar", []);
-
-  const cuenta = async (w: ethers.Wallet) => ({ evm: w.address, id: await idDe(w.address) });
-  const despliegue: Despliegue = {
-    red: "testnet",
-    chainId: 296,
-    trueque,
-    truequeId: await idDe(trueque, "contracts"),
-    tokens,
-    cuentas: {
-      proveedor: await cuenta(operador),
-      agente: await cuenta(agente),
-      silo: await cuenta(silo),
-      comprador: await cuenta(comprador),
-    },
-    tema: existsSync(DESPLIEGUE) ? leerJson<Despliegue>(DESPLIEGUE).tema : undefined,
-  };
+  const mesa = await crearMesa(operador.address, { libro: false, decir: console.log });
+  const despliegue = leerJson<Despliegue>(DESPLIEGUE);
+  despliegue.trueque = mesa.trueque;
+  despliegue.truequeId = await idDe(mesa.trueque, "contracts");
+  despliegue.tema = mesa.tema ?? undefined;
   escribirJson(DESPLIEGUE, despliegue);
   console.log(`Desplegado: ${despliegue.truequeId}`);
 }
 
-async function tema() {
-  const { Client, PrivateKey, TopicCreateTransaction } = await import("@hiero-ledger/sdk");
-  const despliegue = leerJson<Despliegue>(DESPLIEGUE);
-  const operadorKey = PrivateKey.fromStringECDSA(clave("HEDERA_PRIVATE_KEY").replace(/^0x/, ""));
-  const agenteKey = PrivateKey.fromStringECDSA(clave("AGENT_PRIVATE_KEY").replace(/^0x/, ""));
-  const cliente = Client.forTestnet().setOperator(clave("HEDERA_ACCOUNT_ID"), operadorKey);
-  try {
-    // Only the agent can write; nobody can edit or delete the topic.
-    const respuesta = await new TopicCreateTransaction()
-      .setTopicMemo("AgroPlaza: decisiones del agente")
-      .setSubmitKey(agenteKey.publicKey)
-      .execute(cliente);
-    const recibo = await respuesta.getReceipt(cliente);
-    despliegue.tema = recibo.topicId!.toString();
-    escribirJson(DESPLIEGUE, despliegue);
-    console.log(`Tema: ${despliegue.tema}`);
-  } finally {
-    cliente.close();
-  }
+/** Opens a desk for any wallet, as the app does when one connects. */
+async function mesa() {
+  const { crearMesa } = await import("../src/agent/mesa");
+  const cuenta = process.argv[3];
+  if (!cuenta || !ethers.isAddress(cuenta)) throw new Error("Uso: mesa <dirección 0x de la wallet>");
+  const m = await crearMesa(cuenta, { decir: console.log });
+  console.log(`Mesa de ${cuenta}: ${m.trueque}, tema ${m.tema}`);
 }
 
-/**
- * The whole cycle on testnet, with every balance checked:
- * credit, cap and approval, price lock, cession, partial delivery, rollover
- * with surcharge, swap, withdrawal and burn.
- */
 async function escenario() {
   const abi = leerJson<ethers.InterfaceAbi>(ABI);
   const d = leerJson<Despliegue>(DESPLIEGUE);
@@ -391,65 +376,12 @@ async function estado() {
  * due. Run once on a fresh contract. Amounts are invented.
  */
 async function sembrar() {
-  const { hashCliente } = await import("../src/lib/clientes");
-  const { mercadoInicial, resumen } = await import("../src/lib/precios");
-  const abi = leerJson<ethers.InterfaceAbi>(ABI);
-  const d = leerJson<Despliegue>(DESPLIEGUE);
-  const como = (variable: string) => new ethers.Contract(d.trueque, abi, cartera(variable));
-  const proveedor = como("HEDERA_PRIVATE_KEY");
-  const agente = como("AGENT_PRIVATE_KEY");
-  const silo = como("SILO_PRIVATE_KEY");
-  if ((await proveedor.totalPromesas()) > 0n) throw new Error("El contrato ya tiene créditos: despliega uno nuevo.");
-
-  const usd = (n: number) => BigInt(Math.round(n * 1e6));
-  const dias = (n: number) => Math.floor(Date.now() / 1000) + Math.round(n * 86400);
-  const cond = { margenBps: 1100, recargoTempranoBps: 500, diasTemprano: 21, recargoTardioBps: 800, umbralBps: 8000 };
-
-  for (const p of resumen(mercadoInicial)) {
-    await enviar(agente, "publicarPrecio", [GRANOS[p.grano], usd(p.precio)]);
-    console.log(`precio ${p.grano}: ${p.precio}`);
-  }
-  await enviar(proveedor, "fondearPrueba", [d.cuentas.comprador.evm, usd(90_000)]);
-
-  // [client, capacity in tonnes, campaigns settled]
-  const fichas: [string, number, number][] = [
-    ["c-101", 150, 4],
-    ["c-102", 320, 3],
-    ["c-103", 80, 1],
-    ["c-104", 600, 5],
-    ["c-106", 120, 2],
-    // In the book with no capacity yet: the agent sets it when they ask.
-    ["c-105", 0, 0],
-    ["c-107", 0, 2],
-    ["c-108", 0, 1],
-  ];
-  for (const [id, toneladas, cumplidas] of fichas) {
-    await enviar(proveedor, "fijarCliente", [hashCliente(id), BigInt(toneladas * 1000)]);
-    await enviar(proveedor, "fijarHistorial", [hashCliente(id), cumplidas]);
-  }
-
-  const corto = Number(process.argv[3] ?? 600);
-  // [client, grain, amount in dollars, days to the due date]
-  const creditos: [string, keyof typeof GRANOS, number, number][] = [
-    ["c-102", "soya", 16_000, 75],
-    ["c-106", "trigo", 7_000, 45],
-    ["c-101", "soya", 9_000, 30],
-    ["c-103", "maiz", 2_500, corto / 86400],
-  ];
-  for (const [id, grano, monto, plazo] of creditos) {
-    await enviar(proveedor, "abrirPromesa", [hashCliente(id), GRANOS[grano], usd(monto), dias(plazo), cond]);
-    console.log(`crédito ${id}: US$ ${monto}, ${grano}`);
-  }
-
-  // The short credit gets 85% of its grain before the due date.
-  const ultimo = creditos.length - 1;
-  const debido: bigint = await proveedor.pendienteDe(ultimo);
-  const entrega = (debido * 85n) / 100n;
-  await enviar(silo, "registrarEntrega", [hashCliente("c-103"), GRANOS.maiz, entrega]);
-  console.log(`entrega de c-103: ${Number(entrega) / 1000} t de ${Number(debido) / 1000} t; vence en ${corto} s`);
+  const { sembrar: cargar } = await import("../src/agent/mesa");
+  const { MESA_MUESTRA } = await import("../src/lib/chain/lectura");
+  await cargar(MESA_MUESTRA, cartera("HEDERA_PRIVATE_KEY"), Number(process.argv[3] ?? 600), console.log);
 }
 
-const comandos: Record<string, () => Promise<void>> = { compilar, cuentas, desplegar, tema, escenario, estado, sembrar };
+const comandos: Record<string, () => Promise<void>> = { compilar, cuentas, registro, desplegar, mesa, escenario, estado, sembrar };
 const comando = comandos[process.argv[2] ?? ""];
 if (!comando) {
   console.log(`Uso: npx tsx scripts/hedera.mts <${Object.keys(comandos).join("|")}>`);

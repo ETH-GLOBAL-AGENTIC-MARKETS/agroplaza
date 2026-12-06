@@ -8,6 +8,9 @@ import { paginas } from "@/lib/config";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { BilleteraChip } from "./billetera";
+import { AbrirMesa, AvisoMuestra } from "./mesa";
+import { Cargando } from "./panel";
+import { useMesa } from "@/lib/mesa";
 import { LangToggle } from "./lang-toggle";
 import { Wordmark } from "./wordmark";
 
@@ -23,6 +26,7 @@ const icons = {
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { t } = useT();
+  const { modo } = useMesa();
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -62,7 +66,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 pt-13 pb-34 sm:pt-21 md:pb-34">
-        {children}
+        {modo === "sin-mesa" ? (
+          <AbrirMesa />
+        ) : modo === "buscando" ? (
+          <Cargando texto={t.mesa.buscando} />
+        ) : (
+          <>
+            <AvisoMuestra />
+            {children}
+          </>
+        )}
       </main>
 
       <nav

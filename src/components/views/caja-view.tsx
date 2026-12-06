@@ -160,7 +160,7 @@ function Retiros({
   alTerminar: () => Promise<void>;
 }) {
   const { t } = useT();
-  const { puede, proveedorEvm, textoError } = useFirma();
+  const { puede, mesa, textoError } = useFirma();
   const [usd, setUsd] = useState("");
   const [cual, setCual] = useState<Grano>("soya");
   const [toneladas, setToneladas] = useState("");
@@ -169,7 +169,7 @@ function Retiros({
   const a = t.caja;
 
   async function retirar(que: "usd" | "grano") {
-    if (!proveedorEvm) return;
+    if (!mesa) return;
     const cantidad = numero(que === "usd" ? usd : toneladas);
     const maximo = que === "usd" ? cajaUsd : grano[cual];
     if (!(cantidad > 0) || cantidad > maximo) {
@@ -181,8 +181,8 @@ function Retiros({
     try {
       const tx =
         que === "usd"
-          ? await retirarUsd(proveedorEvm, cantidad)
-          : await retirarTokens(proveedorEvm, cual, cantidad);
+          ? await retirarUsd(mesa, cantidad)
+          : await retirarTokens(mesa, cual, cantidad);
       setAviso({ ok: true, texto: a.hecho, tx });
       if (que === "usd") setUsd("");
       else setToneladas("");
@@ -198,6 +198,14 @@ function Retiros({
     } finally {
       setHaciendo(null);
     }
+  }
+
+  if (!puede) {
+    return (
+      <div className="mt-13">
+        <PedirBilletera />
+      </div>
+    );
   }
 
   return (
@@ -219,9 +227,11 @@ function Retiros({
           onChange={(e) => setUsd(e.target.value)}
           className={campo}
         />
-        <Button type="submit" variant="outline" className="mt-4" disabled={!puede || haciendo !== null}>
-          {haciendo === "usd" ? a.firmando : a.retirarBoton}
-        </Button>
+        {puede ? (
+          <Button type="submit" variant="outline" className="mt-4" disabled={haciendo !== null}>
+            {haciendo === "usd" ? a.firmando : a.retirarBoton}
+          </Button>
+        ) : null}
       </form>
 
       <form
@@ -262,9 +272,11 @@ function Retiros({
             />
           </div>
         </div>
-        <Button type="submit" variant="outline" className="mt-4" disabled={!puede || haciendo !== null}>
-          {haciendo === "grano" ? a.firmando : a.retirarBoton}
-        </Button>
+        {puede ? (
+          <Button type="submit" variant="outline" className="mt-4" disabled={haciendo !== null}>
+            {haciendo === "grano" ? a.firmando : a.retirarBoton}
+          </Button>
+        ) : null}
       </form>
 
       <div className="md:col-span-2">

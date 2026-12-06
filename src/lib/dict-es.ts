@@ -136,6 +136,7 @@ export const es: Dict = {
     decide: "Cómo responde",
     sponsorsTitle: "Qué usamos y para qué",
     deployTitle: "Contrato, tokens y registro",
+    deployNota: "Cada proveedor tiene su propio contrato y su propio tema de decisiones, que se encuentran en el registro por wallet. Los cuatro tokens son un solo juego. El contrato y el tema de esta tabla son los de la mesa de ejemplo.",
     scopeTitle: "Qué es real y qué sigue",
     cols: {
       sponsor: "Proveedor",
@@ -196,25 +197,25 @@ export const es: Dict = {
       },
     ],
     sponsorsUso: [
-      "Contrato de crédito: clientes, créditos, fijación de precio, entregas, ventas de créditos y la firma del proveedor.",
-      "Tokens de grano, uno por tonelada guardada, y un dólar digital de prueba para el fondo de compradores.",
-      "El registro público: cada decisión del agente, con su motivo.",
+      "Contrato de crédito, uno por proveedor: clientes, créditos, fijación de precio, entregas, ventas de créditos y la firma del proveedor.",
+      "Tokens de grano, uno por tonelada guardada, y un dólar digital de prueba para el fondo de compradores. Son un solo juego, en manos del registro.",
+      "El registro público, un tema por proveedor: cada decisión del agente, con su motivo.",
       "Las herramientas del agente y las políticas que lo mantienen dentro de sus límites.",
     ],
     despliegues: [
-      { componente: "Contrato de crédito", tipo: "Contrato EVM" },
+      { componente: "Registro de mesas y tesorería de tokens", tipo: "Contrato EVM" },
       { componente: "Token de soya", tipo: "Token HTS" },
       { componente: "Token de maíz", tipo: "Token HTS" },
       { componente: "Token de trigo", tipo: "Token HTS" },
       { componente: "Dólar digital de prueba", tipo: "Token HTS" },
-      { componente: "Registro de decisiones", tipo: "Tema HCS" },
+      { componente: "Mesa de ejemplo: contrato de crédito", tipo: "Contrato EVM" },
+      { componente: "Mesa de ejemplo: registro de decisiones", tipo: "Tema HCS" },
       { componente: "Cuenta del agente", tipo: "Cuenta" },
-      { componente: "Cuenta del proveedor", tipo: "Cuenta" },
     ],
     realYDemo: [
       {
-        real: "El contrato, los tokens de grano y el registro de decisiones están desplegados en la red de pruebas de Hedera. El panel lee la cartera de ahí.",
-        demo: "Es una red de pruebas: los tokens y el dólar digital no valen nada.",
+        real: "Cada proveedor que conecta una wallet recibe un contrato propio y un tema de decisiones en la red de pruebas de Hedera. El panel lee la cartera de ahí.",
+        demo: "Es una red de pruebas: los tokens y el dólar digital no valen nada. La mesa que se ve sin wallet es un ejemplo de solo lectura.",
       },
       {
         real: "Los precios del grano son cierres diarios de futuros de Chicago, en dólares por tonelada.",
@@ -253,6 +254,27 @@ export const es: Dict = {
     ],
   },
 
+  mesa: {
+    eyebrow: "Tu mesa",
+    muestra: "Esta es una mesa de ejemplo. Conecta tu wallet para abrir la tuya.",
+    falloBusqueda: "No pudimos buscar tu mesa. Mostramos la mesa de ejemplo.",
+    invitacion: "Esta es una mesa de ejemplo. Conecta tu wallet para abrir la tuya y firmar.",
+    otraMesa: "Estás viendo la mesa de ejemplo. Abre tu propia mesa para firmar.",
+    buscando: "Buscando tu mesa…",
+    abrirTitulo: "Abrir mi mesa",
+    abrirTexto:
+      "Desplegamos un contrato propio en la red de pruebas de Hedera con tu wallet como dueña, cargamos una cartera de ejemplo con clientes y créditos, y enviamos a tu wallet un poco de HBAR de prueba para el gas. Toma cerca de un minuto.",
+    abrirBoton: "Abrir mi mesa",
+    firmando: "Esperando a tu wallet…",
+    firmandoNota: "Firma el mensaje corto en tu wallet. No cuesta nada y solo prueba que la cuenta es tuya.",
+    abriendoCorto: "Abriendo tu mesa…",
+    abriendo:
+      "Abriendo tu mesa en Hedera. Es una sola operación y tarda cerca de un minuto; deja esta página abierta.",
+    ocupada: "Se está abriendo otra mesa en este momento. Intenta de nuevo en unos segundos.",
+    sinFondos: "Ya no quedan fondos de prueba para abrir mesas nuevas. Puedes ver la mesa de ejemplo.",
+    verMuestra: "Ver la mesa de ejemplo",
+  },
+
   comun: {
     cargando: "Leyendo la cartera en la red…",
     errorRed: "No pudimos leer la red. Volvemos a intentar en un momento.",
@@ -283,9 +305,6 @@ export const es: Dict = {
   billetera: {
     conectar: "Conectar billetera",
     conectando: "Conectando…",
-    esProveedor: "Cuenta del proveedor",
-    otraCuenta: "No es la cuenta del proveedor",
-    para: "Para firmar, conecta la billetera del proveedor.",
     sinBilletera: "No hay una billetera en este navegador. Instala MetaMask para firmar.",
     rechazada: "Cancelaste la firma. No se cambió nada.",
     cuentaEquivocada:

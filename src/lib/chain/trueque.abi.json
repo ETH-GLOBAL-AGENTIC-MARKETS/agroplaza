@@ -3,7 +3,17 @@
     "inputs": [
       {
         "internalType": "address",
+        "name": "proveedor_",
+        "type": "address"
+      },
+      {
+        "internalType": "address",
         "name": "agente_",
+        "type": "address"
+      },
+      {
+        "internalType": "address",
+        "name": "tesoro_",
         "type": "address"
       }
     ],
@@ -418,25 +428,6 @@
     "type": "event"
   },
   {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "uint8",
-        "name": "tipo",
-        "type": "uint8"
-      },
-      {
-        "indexed": false,
-        "internalType": "address",
-        "name": "token",
-        "type": "address"
-      }
-    ],
-    "name": "TokenCreado",
-    "type": "event"
-  },
-  {
     "inputs": [],
     "name": "DIAS_TEMPRANO_MAX",
     "outputs": [
@@ -746,6 +737,13 @@
     "type": "function"
   },
   {
+    "inputs": [],
+    "name": "cerrarMontaje",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
     "inputs": [
       {
         "internalType": "bytes32",
@@ -806,29 +804,6 @@
   {
     "inputs": [
       {
-        "internalType": "uint8",
-        "name": "tipo",
-        "type": "uint8"
-      },
-      {
-        "internalType": "string",
-        "name": "nombre",
-        "type": "string"
-      },
-      {
-        "internalType": "string",
-        "name": "simbolo",
-        "type": "string"
-      }
-    ],
-    "name": "crearToken",
-    "outputs": [],
-    "stateMutability": "payable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
         "internalType": "uint64",
         "name": "usd",
         "type": "uint64"
@@ -860,19 +835,6 @@
         "internalType": "uint32",
         "name": "",
         "type": "uint32"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [],
-    "name": "dolar",
-    "outputs": [
-      {
-        "internalType": "address",
-        "name": "",
-        "type": "address"
       }
     ],
     "stateMutability": "view",
@@ -1039,6 +1001,19 @@
     "name": "fondearPrueba",
     "outputs": [],
     "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "montador",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
     "type": "function"
   },
   {
@@ -1221,13 +1196,6 @@
     "type": "function"
   },
   {
-    "inputs": [],
-    "name": "retirarHbar",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
     "inputs": [
       {
         "internalType": "uint8",
@@ -1302,17 +1270,11 @@
     "type": "function"
   },
   {
-    "inputs": [
-      {
-        "internalType": "uint8",
-        "name": "",
-        "type": "uint8"
-      }
-    ],
-    "name": "tokenGrano",
+    "inputs": [],
+    "name": "tesoro",
     "outputs": [
       {
-        "internalType": "address",
+        "internalType": "contract ITesoro",
         "name": "",
         "type": "address"
       }

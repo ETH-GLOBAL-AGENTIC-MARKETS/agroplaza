@@ -1,55 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
-/// Hedera Token Service system contract (0x167). Only what Trueque uses.
-interface IHTS {
-    struct KeyValue {
-        bool inheritAccountKey;
-        address contractId;
-        bytes ed25519;
-        bytes ECDSA_secp256k1;
-        address delegatableContractId;
-    }
-
-    struct TokenKey {
-        uint256 keyType;
-        KeyValue key;
-    }
-
-    struct Expiry {
-        int64 second;
-        address autoRenewAccount;
-        int64 autoRenewPeriod;
-    }
-
-    struct HederaToken {
-        string name;
-        string symbol;
-        address treasury;
-        string memo;
-        bool tokenSupplyType;
-        int64 maxSupply;
-        bool freezeDefault;
-        TokenKey[] tokenKeys;
-        Expiry expiry;
-    }
-
-    function createFungibleToken(HederaToken memory token, int64 initialTotalSupply, int32 decimals)
-        external
-        payable
-        returns (int64 responseCode, address tokenAddress);
-
-    function mintToken(address token, int64 amount, bytes[] memory metadata)
-        external
-        returns (int64 responseCode, int64 newTotalSupply, int64[] memory serialNumbers);
-
-    function burnToken(address token, int64 amount, int64[] memory serialNumbers)
-        external
-        returns (int64 responseCode, int64 newTotalSupply);
-
-    function transferToken(address token, address sender, address recipient, int64 amount)
-        external
-        returns (int64 responseCode);
+/// The shared treasury of grain and dollar tokens (see Mesas.sol).
+interface ITesoro {
+    function emitir(uint8 tipo, uint64 cantidad) external;
+    function enviar(uint8 tipo, address a, uint64 cantidad) external;
+    function quemar(uint8 tipo, uint64 cantidad) external;
+    function traer(uint8 tipo, address de, uint64 cantidad) external;
 }
 
 /// Harvest-backed credit for one supplier.
@@ -63,8 +20,6 @@ interface IHTS {
 /// dollars with 6 decimals, prices in dollars (6 decimals) per tonne, rates in
 /// basis points.
 contract Trueque {
-    address private constant HTS = address(0x167);
-    int64 private constant HTS_OK = 22;
     uint8 public constant DOLAR = 255;
 
     // ---- limits the agent cannot leave -------------------------------------
@@ -82,6 +37,9 @@ contract Trueque {
 
     // ---- roles -------------------------------------------------------------
     address public proveedor;
+    /// Whoever deployed the contract may act for the supplier while it loads
+    /// the opening book, until it calls `cerrarMontaje`.
+    address public montador;
     address public agente;
     mapping(address => bool) public esSilo;
 
@@ -94,8 +52,8 @@ contract Trueque {
     uint32 public diasArrastre = 180;
 
     // ---- tokens and prices -------------------------------------------------
-    address public dolar;
-    mapping(uint8 => address) public tokenGrano;
+    /// Holds the tokens for every supplier's desk and mints them on request.
+    ITesoro public tesoro;
 
     struct Precio {
         uint64 usd;
@@ -202,7 +160,6 @@ contract Trueque {
     bytes32 private constant CLAVE_FIJAR = keccak256("fijar");
 
     // ---- events ------------------------------------------------------------
-    event TokenCreado(uint8 indexed tipo, address token);
     event PrecioPublicado(uint8 indexed grano, uint64 usd);
     event ClienteFijado(bytes32 indexed cliente, uint64 capacidadKg);
     event ClienteBloqueado(bytes32 indexed cliente, bool bloqueado);
@@ -224,7 +181,7 @@ contract Trueque {
     event PropuestaResuelta(uint256 indexed id, bool aprobada);
 
     modifier soloProveedor() {
-        require(msg.sender == proveedor, "solo proveedor");
+        require(_esProveedor(), "solo proveedor");
         _;
     }
 
@@ -233,9 +190,20 @@ contract Trueque {
         _;
     }
 
-    constructor(address agente_) {
-        proveedor = msg.sender;
+    constructor(address proveedor_, address agente_, address tesoro_) {
+        tesoro = ITesoro(tesoro_);
+        proveedor = proveedor_;
+        montador = msg.sender;
         agente = agente_;
+    }
+
+    function cerrarMontaje() external {
+        require(msg.sender == montador, "sin permiso");
+        montador = address(0);
+    }
+
+    function _esProveedor() private view returns (bool) {
+        return msg.sender == proveedor || msg.sender == montador;
     }
 
     receive() external payable {}
@@ -259,48 +227,13 @@ contract Trueque {
         diasArrastre = diasArrastre_;
     }
 
-    /// Creates a native token with this contract as treasury and only minter.
-    /// `tipo` is a grain id, or DOLAR for the test dollar. Send HBAR to cover
-    /// the network's creation fee; what is left stays here (see `retirarHbar`).
-    function crearToken(uint8 tipo, string calldata nombre, string calldata simbolo) external payable soloProveedor {
-        require(_token(tipo) == address(0), "ya existe");
-
-        IHTS.HederaToken memory t;
-        t.name = nombre;
-        t.symbol = simbolo;
-        t.treasury = address(this);
-        t.memo = "AgroPlaza";
-        t.tokenKeys = new IHTS.TokenKey[](1);
-        // 16 = supply key: only this contract mints and burns.
-        t.tokenKeys[0] = IHTS.TokenKey(16, IHTS.KeyValue(false, address(this), "", "", address(0)));
-        t.expiry = IHTS.Expiry(0, address(this), 7776000);
-
-        (bool ok, bytes memory r) = HTS.call{value: msg.value}(
-            abi.encodeWithSelector(
-                IHTS.createFungibleToken.selector, t, int64(0), tipo == DOLAR ? int32(6) : int32(3)
-            )
-        );
-        require(ok, "HTS: crear");
-        (int64 rc, address token) = abi.decode(r, (int64, address));
-        require(rc == HTS_OK && token != address(0), "HTS: crear rc");
-
-        if (tipo == DOLAR) dolar = token;
-        else tokenGrano[tipo] = token;
-        emit TokenCreado(tipo, token);
-    }
-
-    function retirarHbar() external soloProveedor {
-        (bool ok,) = proveedor.call{value: address(this).balance}("");
-        require(ok, "hbar");
-    }
-
     // ========================================================================
     // Agent: prices and clients
     // ========================================================================
 
     function publicarPrecio(uint8 grano, uint64 usd) external {
-        require(msg.sender == agente || msg.sender == proveedor, "sin permiso");
-        require(tokenGrano[grano] != address(0) && usd > 0, "grano");
+        require(msg.sender == agente || _esProveedor(), "sin permiso");
+        require(grano < 3 && usd > 0, "grano");
         if (msg.sender == agente && precio[grano].usd > 0) {
             // Measured from the price that stood at the start of the day, so
             // several publications cannot add up to a larger move.
@@ -316,11 +249,11 @@ contract Trueque {
     /// Sets how much grain a client may have pledged. The client id is a hash:
     /// names and identity numbers never go on the network.
     function fijarCliente(bytes32 cliente, uint64 capacidadKg) external {
-        require(msg.sender == proveedor || msg.sender == agente, "sin permiso");
+        require(msg.sender == agente || _esProveedor(), "sin permiso");
         Cliente storage c = clientes[cliente];
         if (!c.existe) {
             // Only the supplier adds a client to the book.
-            require(msg.sender == proveedor, "cliente desconocido");
+            require(_esProveedor(), "cliente desconocido");
             c.existe = true;
             listaClientes.push(cliente);
         }
@@ -455,7 +388,7 @@ contract Trueque {
 
         uint64 aplicado = kg - resto;
         require(aplicado > 0, "sin promesas que pagar");
-        _mint(tokenGrano[grano], aplicado);
+        tesoro.emitir(grano, aplicado);
         emit Entrega(cliente, grano, aplicado);
     }
 
@@ -543,28 +476,26 @@ contract Trueque {
 
     /// A buyer puts dollars in the fund. Needs a prior `approve` on the token.
     function depositar(uint64 usd) external {
-        (bool ok, bytes memory r) =
-            dolar.call(abi.encodeWithSelector(0x23b872dd, msg.sender, address(this), uint256(usd)));
-        require(ok && (r.length == 0 || abi.decode(r, (bool))), "transferencia");
+        tesoro.traer(DOLAR, msg.sender, usd);
         _acreditar(msg.sender, usd);
     }
 
     /// Testnet only: mints test dollars straight into a buyer's balance.
     function fondearPrueba(address comprador, uint64 usd) external soloProveedor {
-        _mint(dolar, usd);
+        tesoro.emitir(DOLAR, usd);
         _acreditar(comprador, usd);
     }
 
     function retirarUsd(uint64 usd) external {
         saldoUsd[msg.sender] -= usd;
-        _enviar(dolar, msg.sender, usd);
+        tesoro.enviar(DOLAR, msg.sender, usd);
         emit RetiroUsd(msg.sender, usd);
     }
 
     /// Takes grain tokens out to the caller's own account.
     function retirarTokens(uint8 grano, uint64 kg) external {
         saldoGrano[msg.sender][grano] -= kg;
-        _enviar(tokenGrano[grano], msg.sender, kg);
+        tesoro.enviar(grano, msg.sender, kg);
         emit RetiroTokens(msg.sender, grano, kg);
     }
 
@@ -572,10 +503,7 @@ contract Trueque {
     /// releases the tonnes.
     function retirarGrano(uint8 grano, uint64 kg) external {
         saldoGrano[msg.sender][grano] -= kg;
-        (bool ok, bytes memory r) = HTS.call(
-            abi.encodeWithSelector(IHTS.burnToken.selector, tokenGrano[grano], _i64(kg), new int64[](0))
-        );
-        require(ok && abi.decode(r, (int64)) == HTS_OK, "HTS: quemar");
+        tesoro.quemar(grano, kg);
         emit GranoRetirado(msg.sender, grano, kg);
     }
 
@@ -710,7 +638,7 @@ contract Trueque {
     /// The supplier, or a call it approved, has no cap. The agent has one,
     /// for each `clave`: what it uses comes back evenly over a day.
     function _autorizar(uint64 kg, bytes32 clave) private {
-        if (msg.sender == proveedor || msg.sender == address(this)) return;
+        if (_esProveedor() || msg.sender == address(this)) return;
         require(msg.sender == agente, "sin permiso");
         Uso storage u = usoAgente[clave];
         uint256 vuelve = (uint256(topeAgenteKg) * (block.timestamp - u.inicio)) / 1 days;
@@ -718,10 +646,6 @@ contract Trueque {
         u.inicio = uint64(block.timestamp);
         require(uint256(u.kg) + kg <= topeAgenteKg, "supera el tope: proponer");
         u.kg += kg;
-    }
-
-    function _token(uint8 tipo) private view returns (address) {
-        return tipo == DOLAR ? dolar : tokenGrano[tipo];
     }
 
     function _precio(uint8 grano) private view returns (uint64) {
@@ -814,20 +738,4 @@ contract Trueque {
         promesas[id].fijadoKg = 0;
     }
 
-    function _mint(address token, uint64 cantidad) private {
-        (bool ok, bytes memory r) =
-            HTS.call(abi.encodeWithSelector(IHTS.mintToken.selector, token, _i64(cantidad), new bytes[](0)));
-        require(ok && abi.decode(r, (int64)) == HTS_OK, "HTS: acunar");
-    }
-
-    function _enviar(address token, address a, uint64 cantidad) private {
-        (bool ok, bytes memory r) =
-            HTS.call(abi.encodeWithSelector(IHTS.transferToken.selector, token, address(this), a, _i64(cantidad)));
-        require(ok && abi.decode(r, (int64)) == HTS_OK, "HTS: enviar");
-    }
-
-    function _i64(uint64 v) private pure returns (int64) {
-        require(v <= uint64(type(int64).max), "int64");
-        return int64(v);
-    }
 }

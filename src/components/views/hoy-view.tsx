@@ -112,7 +112,7 @@ function Firma({
   alTerminar: () => Promise<void>;
 }) {
   const { t, fmt } = useT();
-  const { puede, proveedorEvm, textoError } = useFirma();
+  const { puede, mesa, textoError } = useFirma();
   const [haciendo, setHaciendo] = useState<"aprobar" | "rechazar" | null>(null);
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string; tx?: string } | null>(null);
   const a = t.hoy;
@@ -178,11 +178,11 @@ function Firma({
   if (!frase) frase = propuesta.funcion;
 
   async function firmar(accion: "aprobar" | "rechazar") {
-    if (!proveedorEvm) return;
+    if (!mesa) return;
     setHaciendo(accion);
     setAviso(null);
     try {
-      const tx = await (accion === "aprobar" ? aprobar : rechazar)(proveedorEvm, propuesta.id);
+      const tx = await (accion === "aprobar" ? aprobar : rechazar)(mesa, propuesta.id);
       setAviso({ ok: true, texto: accion === "aprobar" ? a.aprobada : a.rechazada, tx });
       await alTerminar();
     } catch (falla) {
@@ -208,22 +208,24 @@ function Firma({
         {fmt.fechaHora(propuesta.fecha)} ·{" "}
         {a.porque(fmt.peso(estado.parametros.topeAgenteToneladas))}
       </p>
+      {puede ? (
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <Button
           variant="primary"
-          disabled={!puede || haciendo !== null || propuesta.funcion === "desconocida"}
+          disabled={haciendo !== null || propuesta.funcion === "desconocida"}
           onClick={() => void firmar("aprobar")}
         >
           {haciendo === "aprobar" ? a.firmando : a.aprobar}
         </Button>
         <Button
           variant="outline"
-          disabled={!puede || haciendo !== null}
+          disabled={haciendo !== null}
           onClick={() => void firmar("rechazar")}
         >
           {haciendo === "rechazar" ? a.firmando : a.rechazar}
         </Button>
       </div>
+      ) : null}
       {aviso ? (
         <div className="mt-3 space-y-2">
           <Aviso tono={aviso.ok ? "ok" : "error"}>{aviso.texto}</Aviso>
@@ -245,6 +247,15 @@ function Revisar({ alTerminar }: { alTerminar: () => Promise<void> }) {
     await Promise.all([alTerminar(), recargar(true)]);
   });
   const a = t.hoy;
+  const { puede } = useFirma();
+
+  if (!puede) {
+    return (
+      <section aria-label={a.revisar} className="mb-21">
+        <PedirBilletera />
+      </section>
+    );
+  }
 
   return (
     <section aria-label={a.revisar} className="mb-21">

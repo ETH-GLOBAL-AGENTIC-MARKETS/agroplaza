@@ -25,3 +25,10 @@ export async function cuerpo(request: Request): Promise<Record<string, unknown>>
   }
   throw new ErrorAgente("El cuerpo debe ser un objeto JSON", 400);
 }
+
+/** The JSON body if there is one, an empty object if not. */
+export async function cuerpoOpcional(request: Request): Promise<Record<string, unknown>> {
+  const texto = await request.text();
+  if (!texto.trim()) return {};
+  return cuerpo(new Request(request.url, { method: "POST", body: texto }));
+}

@@ -26,12 +26,14 @@ export const despliegues: {
   id: string | null;
   explorador: TipoDespliegue | null;
 }[] = [
-  { red: "Hedera testnet", id: despliegue.truequeId, explorador: "contract" },
+  // The registry holds each wallet's desk and the treasury of the shared tokens.
+  { red: "Hedera testnet", id: despliegue.registro, explorador: "contract" },
   { red: "Hedera testnet", id: despliegue.tokens.soya.id, explorador: "token" },
   { red: "Hedera testnet", id: despliegue.tokens.maiz.id, explorador: "token" },
   { red: "Hedera testnet", id: despliegue.tokens.trigo.id, explorador: "token" },
   { red: "Hedera testnet", id: despliegue.tokens.dolar.id, explorador: "token" },
+  // The show desk: read-only, owned by the project.
+  { red: "Hedera testnet", id: despliegue.truequeId, explorador: "contract" },
   { red: "Hedera testnet", id: despliegue.tema ?? null, explorador: "topic" },
   { red: "Hedera testnet", id: despliegue.cuentas.agente.id, explorador: "account" },
-  { red: "Hedera testnet", id: despliegue.cuentas.proveedor.id, explorador: "account" },
 ];

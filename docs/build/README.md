@@ -88,3 +88,29 @@ Stateless: codes and cookies are HMACs with `SESSION_SECRET`. Without that varia
 - `abrirPromesa` checks capacity before the cap.
 - `/api/demo/entrega` also needs demo mode or `AGROPLAZA_SILO_DEMO=1`.
 - An undecodable proposal has `funcion: "desconocida"` and cannot be approved from the panel.
+
+## One desk per wallet (current design — overrides anything above that says one contract)
+
+Whoever connects a wallet gets their own credit desk: their own `Trueque` contract with that wallet as `proveedor`, their own HCS topic, and the opening book. No supplier key exists on the server.
+
+- `contracts/Mesas.sol` (address in `deployment.json` → `registro`) is the registry (`de(wallet) → { trueque, tema }`, `esMesa(trueque)`) and the shared treasury of the four tokens (`deployment.json` → `tokens`). Desks mint and move tokens through it; `Trueque` no longer has `crearToken`, `dolar()`, `tokenGrano()` or `retirarHbar`. A buyer's `approve` before `depositar` goes to the registry address.
+- `Trueque` has a `montador` (the deployer) that may act as supplier while it loads the book, then calls `cerrarMontaje()`. After that only the wallet and the agent can act.
+- `src/lib/chain/lectura.ts`: `Mesa { proveedor, trueque, tema }`, `MESA_MUESTRA` (the show desk in `deployment.json`, owned by the operator; nobody signs for it in the app, it is read-only), `mesaDe(wallet)`, `leerEstado(mesa)`, `contrato(runner, trueque)`, `registro(runner)`.
+- `src/agent/mesa.ts`: `crearMesa(wallet)` deploys, creates the topic, registers, loads the book, closes setup and sends the wallet 3 test HBAR for gas. About one minute and 11 HBAR of the operator's balance; it refuses (503) when the operator has under 30 HBAR. It signs with the operator key, so only one may run at a time.
+- Server keys (`HEDERA_PRIVATE_KEY` operator, `AGENT_PRIVATE_KEY`, `SILO_PRIVATE_KEY`) come from the environment: `.env.local` on a developer's machine, the host's secret store on a deployment. `BUYER_PRIVATE_KEY` is not needed at run time.
+
+### Routes
+
+Everything is keyed by the supplier's wallet address, called `cuenta`.
+
+| Route | Who | Does |
+|---|---|---|
+| `GET /api/sesion` | anyone | `{ activa, cuenta: string \| null, mensaje }` |
+| `POST /api/sesion { mensaje, firma }` | anyone | Any wallet may sign in. The cookie carries the signer's address (inside the HMAC). `{ activa: true, cuenta }` |
+| `GET /api/mesa?cuenta=0x…` | anyone | `{ mesa: Mesa \| null }` — the wallet's desk, or null |
+| `POST /api/mesa` | session | Opens the desk of the session's wallet. 200 `{ mesa }`; 409 if it has one; 429 if another is being opened; 503 without funds. `maxDuration = 300`. |
+| `GET /api/estado?cuenta=0x…` | anyone | That wallet's book. Without `cuenta`, or when it has no desk, the show desk. Cache per desk. |
+| `GET /api/agente/decisiones?cuenta=0x…` | anyone | Same rule, from that desk's topic. |
+| `POST /api/agente/solicitudes`, `/tick`, `/api/demo/entrega` | session | Act on the desk of the session's wallet, never another. With `AGROPLAZA_DEMO=1` (local) or the bearer secret there may be no session: then the body's `cuenta` picks the desk, default the show desk. |
+
+The process-wide lock on agent runs stays (one agent key, one nonce). Decisions, policies and tools are unchanged; they only need to know which desk they act on.

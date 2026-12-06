@@ -79,6 +79,7 @@ export function Docs() {
 
       <Banda id="despliegue">
         <Encabezado etiqueta={d.index.despliegue} titulo={d.deployTitle} />
+        <p className="mt-4 max-w-2xl text-sm text-ink-soft">{d.deployNota}</p>
         <Tabla
           minimo="40rem"
           columnas={[d.cols.componente, d.cols.tipo, d.cols.red, d.cols.id]}
